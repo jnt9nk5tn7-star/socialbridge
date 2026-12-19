@@ -135,3 +135,24 @@ export type PostRecord = {
   author: string;
   panel: PostRecordPanel;
 };
+
+/** One network in "44 / Přehled sítí" and "46 / Souhrn značky": each judged by its own goal. */
+export type BrandNetworkRow = {
+  network: Network;
+  main: { label: string; value: string };
+  delta: Delta;
+  success: { label: string; value: string };
+  complete: string;
+  next: string;
+  /** Only networks with their own results screen link to it (the pilot has Instagram). */
+  href?: string;
+};
+
+export type BrandResults = {
+  period: ResultPeriod;
+  range: string;
+  networks: string;
+  coverage: string;
+  rows: BrandNetworkRow[];
+  summary: { headline: string; text: string; footer: string };
+};

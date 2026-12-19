@@ -1,6 +1,8 @@
-import { resultPostHref } from "@/components/results/routes";
+import { RESULTS, resultPostHref, withPeriod } from "@/components/results/routes";
 import type { PostDetail } from "./domain";
 import type {
+  BrandNetworkRow,
+  BrandResults,
   ChartMetric,
   NetworkReport,
   NetworkResults,
@@ -451,3 +453,67 @@ export function demoPostRecord(post: PostDetail): PostRecord {
     panel,
   };
 }
+
+const NEXT_STEP = {
+  instagram: "V dalším Reelu otestovat výzvu k uložení.",
+  facebook: "Ověřit, jestli odkaz na trasu přivede víc návštěv.",
+  linkedin: "Navázat na příběh týmu z přípravy výpravy.",
+  tiktok: "Zkusit kratší úvod a porovnat dokoukanost.",
+};
+
+function brandRow(
+  network: BrandNetworkRow["network"],
+  main: [string, string],
+  delta: string,
+  success: [string, string],
+  complete: string,
+  period: ResultPeriod,
+): BrandNetworkRow {
+  return {
+    network,
+    main: { label: main[0], value: main[1] },
+    delta: { text: delta, trend: delta.startsWith("+") ? "up" : "down" },
+    success: { label: success[0], value: success[1] },
+    complete,
+    next: NEXT_STEP[network],
+    href: network === "instagram" ? withPeriod(RESULTS, period) : undefined,
+  };
+}
+
+/** "44 / Přehled sítí za 28 dní", "45 / … za 7 dní" and their summaries "46", "47" (Figma 10:1139–10:1142). */
+export const demoBrandResults: Record<ResultPeriod, BrandResults> = {
+  "28": {
+    period: "28",
+    range: "14. 11. – 11. 12. 2026",
+    networks: "4 sítě",
+    coverage: "47 z 50 příspěvků má úplná data.",
+    rows: [
+      brandRow("instagram", ["Součet dosahů", "289 640"], "+18,5 %", ["Míra uložení", "3,34 %"], "18 z 19", "28"),
+      brandRow("facebook", ["Zobrazení", "156 230"], "+6,3 %", ["Kliknutí na odkaz", "2 340"], "12 z 12", "28"),
+      brandRow("linkedin", ["Zobrazení", "48 750"], "+9,4 %", ["Kliknutí", "1 790"], "8 z 8", "28"),
+      brandRow("tiktok", ["Přehrání", "212 415"], "−3,2 %", ["Dokoukanost", "29,1 %"], "9 z 11", "28"),
+    ],
+    summary: {
+      headline: "Instagram má vyšší dosah. Na TikToku ubylo přehrání.",
+      text: "Na LinkedInu vzrostla zobrazení o 9,4 %. Navážeme dalšími příběhy ze zákulisí.",
+      footer: "Modelová data    /    47 z 50 příspěvků    /    Srovnání se 17. 10. – 13. 11.    /    Prvních 72 hodin po vydání",
+    },
+  },
+  "7": {
+    period: "7",
+    range: "5.–11. 12. 2026",
+    networks: "4 sítě",
+    coverage: "11 z 12 příspěvků má úplná data.",
+    rows: [
+      brandRow("instagram", ["Součet dosahů", "94 280"], "+30,3 %", ["Míra uložení", "3,89 %"], "4 ze 4", "7"),
+      brandRow("facebook", ["Zobrazení", "37 850"], "−4,2 %", ["Kliknutí na odkaz", "501"], "3 ze 3", "7"),
+      brandRow("linkedin", ["Zobrazení", "15 320"], "+12,1 %", ["Kliknutí", "604"], "2 ze 2", "7"),
+      brandRow("tiktok", ["Přehrání", "52 106"], "+1,8 %", ["Dokoukanost", "31,4 %"], "2 ze 3", "7"),
+    ],
+    summary: {
+      headline: "Instagram získal o 63,1 % více uložení.",
+      text: "U Facebooku se počet zobrazení proti předchozímu týdnu snížil o 4,2 %.",
+      footer: "Modelová data    /    11 z 12 příspěvků    /    Srovnání s 28. 11. – 4. 12.    /    Prvních 72 hodin po vydání",
+    },
+  },
+};
