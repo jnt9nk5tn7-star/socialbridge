@@ -2,7 +2,7 @@ import { fromKey, longDate, weekdayShortDate } from "@/lib/calendar";
 import type { PostDraft, PublishPlan } from "@/lib/domain";
 import { FlowButton, FlowHeader, HeaderAction, Panel, VariantIdentity } from "./parts";
 import { PostStepper } from "./PostStepper";
-import { byTime, draftSteps, type DraftState, TERMS, timeHref, TIMELINE, variantsCount, variantTime, withState } from "./routes";
+import { byTime, draftSteps, type DraftState, REQUEST, TERMS, timeHref, TIMELINE, variantsCount, variantTime, withState } from "./routes";
 import { adviceFor, hourWindow } from "./schedule";
 
 /** "JČ" from "Jakub Čech": the approver's avatar. */
@@ -36,7 +36,7 @@ export function TimeReview({ draft, plan, state }: { draft: PostDraft; plan: Pub
         <HeaderAction tone="secondary" href={withState(TERMS, state)} x={967} y={111} width={178} height={45}>
           Upravit termíny
         </HeaderAction>
-        <HeaderAction tone="primary" x={1158} y={111} width={234} height={45}>
+        <HeaderAction tone="primary" href={withState(REQUEST, state)} x={1158} y={111} width={234} height={45}>
           {"Ke schválení  →"}
         </HeaderAction>
       </FlowHeader>
@@ -139,7 +139,7 @@ export function TimeReview({ draft, plan, state }: { draft: PostDraft; plan: Pub
           <p className="absolute top-[390px] left-[25px] w-[445px] text-[16px] leading-[23px] font-medium tracking-[-0.01em] text-text">
             Každá síť má svůj termín. Když se jedna varianta vrátí k úpravě, druhá může vyjít podle plánu.
           </p>
-          <FlowButton tone="primary" className="absolute top-[549px] left-[23px] h-[48px] w-[456px]">
+          <FlowButton tone="primary" href={withState(REQUEST, state)} className="absolute top-[549px] left-[23px] h-[48px] w-[456px]">
             Zkontrolovat žádost
           </FlowButton>
           <FlowButton href={withState(TERMS, state)} tone="secondary" className="absolute top-[611px] left-[23px] h-[44px] w-[456px]">

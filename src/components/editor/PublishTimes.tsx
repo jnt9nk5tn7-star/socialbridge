@@ -6,6 +6,7 @@ import {
   byTime,
   draftSteps,
   type DraftState,
+  REQUEST,
   TERMS,
   timeHref,
   TIMELINE,
@@ -34,8 +35,7 @@ export function PublishTimes({ draft, plan, state }: { draft: PostDraft; plan: P
         title="Kdy příspěvek vydat?"
         subtitle={`${draft.title}    /    ${longDate(fromKey(draft.date))}    /    Praha, SEČ`}
       >
-        {/* Keeping one's own times leads to the approval request, which comes with the approval screens. */}
-        <HeaderAction tone="secondary" x={941} y={110} width={204} height={46}>
+        <HeaderAction tone="secondary" href={withState(REQUEST, state)} x={941} y={110} width={204} height={46}>
           Ponechat moje časy
         </HeaderAction>
         <HeaderAction tone="primary" href={withState(`${TERMS}/kontrola`, state, recommended)} x={1159} y={110} width={233} height={46}>

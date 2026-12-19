@@ -4,7 +4,7 @@ import { NetworkBadge } from "@/components/ui/NetworkBadge";
 import { fromKey, weekdayShortDate } from "@/lib/calendar";
 import { NETWORK_LABEL, POST_FORMAT_LABEL, type PostDraft, type PublishPlan } from "@/lib/domain";
 import { ArrowLink, CheckDot, type ChipTone, FlowButton, FlowHeader, HeaderAction, Panel, profileHandle, StatusChip } from "./parts";
-import { byTime, type DraftState, HISTORY, NEW_POST, TERMS, variantHref, variantTime, withState } from "./routes";
+import { byTime, type DraftState, HISTORY, NEW_POST, REQUEST, TERMS, variantHref, variantTime, withState } from "./routes";
 
 type Row = {
   key: string;
@@ -69,8 +69,7 @@ export function PostTimeline({ draft, plan, state }: { draft: PostDraft; plan: P
       marker: <StageNumber n={4} />,
       title: "Rozhodnutí o vydání",
       detail: `${draft.approver}  ·  nejpozději do ${plan.decideBy.time}`,
-      // The approval request comes with the approval screens.
-      chip: { tone: "idle", label: "Čeká na žádost" },
+      chip: { tone: "idle", label: "Čeká na žádost", href: withState(REQUEST, state) },
     },
     ...variants.map((variant) => {
       const name = draft.profile[variant.network]?.name ?? draft.brand;

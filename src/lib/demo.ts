@@ -1,6 +1,8 @@
 import type {
+  DraftApproval,
   DraftChange,
   LibraryItem,
+  Member,
   Network,
   PlannedPost,
   PostDetail,
@@ -8,6 +10,8 @@ import type {
   PostFormat,
   PostState,
   PublishPlan,
+  ReviewPost,
+  TeamActivity,
 } from "./domain";
 
 /**
@@ -432,3 +436,102 @@ export const demoDraftHistory: DraftChange[] = [
     link: { label: "Otevřít výsledek", to: "result" },
   },
 ];
+
+// People of the approval screens (10–17, 26, 27, 53–55).
+const KLARA: Member = {
+  name: "Klára Veselá",
+  initials: "KV",
+  feminine: true,
+  tone: "lilac",
+  firstName: "Klára",
+  firstNameGenitive: "Kláry",
+  firstNameDative: "Kláře",
+  nameAccusative: "Kláru Veselou",
+};
+
+const JAKUB: Member = {
+  name: "Jakub Čech",
+  initials: "JČ",
+  role: "Vedoucí marketingu",
+  feminine: false,
+  tone: "espresso",
+  firstName: "Jakub",
+  firstNameGenitive: "Jakuba",
+  firstNameDative: "Jakubovi",
+  nameAccusative: "Jakuba Čecha",
+};
+
+const MICHAELA: Member = {
+  name: "Michaela Nová",
+  initials: "MN",
+  feminine: true,
+  tone: "mint",
+  firstName: "Michaela",
+  firstNameGenitive: "Michaely",
+  firstNameDative: "Michaele",
+  nameAccusative: "Michaelu Novou",
+};
+
+/** Posts in "13 / Schvalování" (Figma 4:14), in the order of the queue. */
+export const demoReviewPosts: ReviewPost[] = [
+  {
+    id: "co-sbalit-na-trek",
+    title: "Co sbalit na trek",
+    network: "instagram",
+    format: "reel",
+    formatName: "Instagram Reel",
+    profile: "sever.outdoor",
+    date: "2026-12-16",
+    time: "19:00",
+    manual: false,
+    owner: KLARA,
+    approver: JAKUB,
+    decideBy: { date: "2026-12-15", time: "16:00" },
+    media: { kind: "photo", src: IMAGE.trek },
+    caption: "Tři věci, které se vyplatí vzít i na krátký trek. Poslední ti zachrání večer.",
+    duration: "0:18",
+    note: { author: KLARA, text: "Na konci videa ukazujeme čelovku. Můžeme krátkou verzi poslat ven už ve středu?" },
+    returnComment: {
+      author: JAKUB,
+      text: "Kláro, prosím doplň do popisku seznam všech tří věcí. Lidé si tak můžou příspěvek uložit jako praktický seznam na cestu.",
+    },
+  },
+  {
+    id: "pohled-od-jezera",
+    title: "Pohled od jezera",
+    network: "instagram",
+    format: "story",
+    formatName: "Instagram Stories",
+    profile: "sever.outdoor",
+    date: "2026-12-15",
+    time: "10:00",
+    manual: true,
+    owner: MICHAELA,
+    approver: JAKUB,
+    media: { kind: "photo", src: IMAGE.jezero },
+    story: { title: "Pohled od jezera", question: "Kde tě zastihla první zima?" },
+    note: { author: MICHAELA, text: "Příběh jsem doplnila o anketu přímo na Instagramu. Je na profilu od 10:02." },
+  },
+];
+
+/** "Aktivita týmu" next to the queue, newest first. */
+export const demoTeamActivity: TeamActivity[] = [
+  { who: KLARA, text: "Klára poslala ke schválení", post: "Co sbalit na trek", at: "2026-12-15T11:24" },
+  { who: MICHAELA, text: "Michaela dostala připomínku", post: "Pohled od jezera", at: "2026-12-15T10:00" },
+  { who: JAKUB, text: "Jakub schválil příspěvek", post: "Z deníku výprav", at: "2026-12-14T15:12" },
+];
+
+/** Approval of the "Noc pod hvězdami" draft (10–12, 53–55). */
+export const demoDraftApproval: DraftApproval = {
+  approver: JAKUB,
+  author: KLARA,
+  note: "Prosím o kontrolu obou textů. Na Instagramu chci otestovat výzvu k uložení a na LinkedInu ukázat zákulisí.",
+  returned: {
+    network: "instagram",
+    comment: "Kláro, přidej prosím konkrétní tip, jak vybrat místo pro pozorování oblohy. Výzvu k uložení nech na konci.",
+  },
+  revision: {
+    version: 2,
+    text: "Chceš vidět Mléčnou dráhu? Najdi místo za městem, kde tě neruší světla. Ulož si náš tip a vrať se k němu před příští jasnou nocí.",
+  },
+};

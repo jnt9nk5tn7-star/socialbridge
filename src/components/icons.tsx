@@ -138,6 +138,17 @@ export const BookmarkIcon = make(
 );
 
 // 19 px back arrow of editor pages ("Ikona / left")
+export const ArrowRightIcon = make(16, 1.23333, <path d="M3.33333 8H12.6667M8 12.6667L12.6667 8L8 3.33333" />);
+
+export const InfoIcon = make(
+  21,
+  1.61875,
+  <>
+    <path d="M19.25 10.5C19.25 15.3325 15.3325 19.25 10.5 19.25C5.66751 19.25 1.75 15.3325 1.75 10.5C1.75 5.66751 5.66751 1.75 10.5 1.75C15.3325 1.75 19.25 5.66751 19.25 10.5Z" />
+    <path d="M10.5 14V10.5M10.5 7H10.5088" />
+  </>,
+);
+
 export const ArrowLeftIcon = make(19, 1.50417, <path d="M15.0417 9.5H3.95833M9.5 3.95833L3.95833 9.5L9.5 15.0417" />);
 
 // 14 px chip icons ("Ikona / play", "Ikona / file")

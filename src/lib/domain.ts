@@ -36,7 +36,7 @@ export const POST_STATE_SHORT_LABEL: Record<PostState, string> = {
 };
 
 /** Media format of a variant ("Formát" in the post list). */
-export const POST_FORMATS = ["photo", "carousel", "reel", "video"] as const;
+export const POST_FORMATS = ["photo", "carousel", "reel", "video", "story"] as const;
 export type PostFormat = (typeof POST_FORMATS)[number];
 
 export const POST_FORMAT_LABEL: Record<PostFormat, string> = {
@@ -44,6 +44,7 @@ export const POST_FORMAT_LABEL: Record<PostFormat, string> = {
   carousel: "Karusel",
   reel: "Reel",
   video: "Video",
+  story: "Příběh",
 };
 
 /** One network variant of a post placed in the plan. */
@@ -191,4 +192,89 @@ export type DraftChange = {
   text: string;
   /** The page the change links to. */
   link: { label: string; to: "timeline" | "texts" | "brief" | "result" };
+};
+
+/** Colour of a person's initials circle in comments ("Profil / KV" lilac, "JČ" espresso, "MN" mint). */
+export type AvatarTone = "hint" | "lilac" | "mint" | "espresso";
+
+/**
+ * A member of the workspace as the approval screens name them. Czech needs a few cases of
+ * the name ("Poznámka od Kláry", "vrátí Kláře", "pro Kláru Veselou") and the gender of
+ * past-tense verbs ("schválil", "poslala").
+ */
+export type Member = {
+  name: string;
+  initials: string;
+  /** "Vedoucí marketingu" */
+  role?: string;
+  feminine: boolean;
+  tone: AvatarTone;
+  /** First name and its genitive and dative ("Klára", "Kláry", "Kláře"), full name in the accusative. */
+  firstName: string;
+  firstNameGenitive: string;
+  firstNameDative: string;
+  nameAccusative: string;
+};
+
+/** A comment on a post under review ("Komentář", "Zpětná vazba"). */
+export type ReviewComment = { author: Member; text: string };
+
+/**
+ * A single post waiting for a decision in "Schvalování": approval of an automatic post
+ * (14–17) or confirmation that a manual one went out (26, 27).
+ */
+export type ReviewPost = {
+  id: string;
+  title: string;
+  network: Network;
+  format: PostFormat;
+  /** "Instagram Reel", "Instagram Stories": the subtitle and the stepper's "Příspěvek". */
+  formatName: string;
+  /** YYYY-MM-DD and HH:MM of publication, workspace time zone. */
+  date: string;
+  time: string;
+  /** The profile it goes out from, as the network shows it ("sever.outdoor"). */
+  profile: string;
+  /** Manual posts are published by a person and confirmed here; the others go out automatically. */
+  manual: boolean;
+  /** Who wrote the post ("Autorka") or publishes it by hand ("Zodpovídá"). */
+  owner: Member;
+  approver: Member;
+  /** Approval deadline, or for a manual post the moment the reminder went out. */
+  decideBy?: { date: string; time: string };
+  media: PostMedia;
+  /** The text on a Reel's last frame, with the video length. */
+  caption?: string;
+  duration?: string;
+  /** Title card of a story ("Pohled od jezera", "Kde tě zastihla první zima?"). */
+  story?: { title: string; question: string };
+  /** The owner's note to the approver. */
+  note: ReviewComment;
+  /** What the approver returns the post with (15, 16); manual posts are not returned. */
+  returnComment?: ReviewComment;
+};
+
+/** One line of "Aktivita týmu" next to the approval queue. */
+export type TeamActivity = {
+  who: Member;
+  /** "Klára poslala ke schválení" */
+  text: string;
+  post: string;
+  /** Local date-time, YYYY-MM-DDTHH:MM. */
+  at: string;
+};
+
+/**
+ * The approval of a draft with variants for several networks (10–12, 53–55): who decides,
+ * the author's note, and what happens when one variant is returned and rewritten.
+ */
+export type DraftApproval = {
+  approver: Member;
+  author: Member;
+  /** "Prosím o kontrolu obou textů…" */
+  note: string;
+  /** The variant the approver returns in "Rozhodnout po sítích", with the comment. */
+  returned: { network: Network; comment: string };
+  /** The rewritten text of that variant ("Verze 2"). */
+  revision: { version: number; text: string };
 };

@@ -65,7 +65,8 @@ const FEED_STARS: Star[] = [
   [42.78, 38.71, false],
 ];
 
-const STARS = { card: CARD_STARS, feed: FEED_STARS, thumb: FEED_STARS.slice(0, 7) } as const;
+/** Small pictures in the approval screens keep the card layout's first seven stars. */
+const STARS = { card: CARD_STARS, cardThumb: CARD_STARS.slice(0, 7), feed: FEED_STARS, thumb: FEED_STARS.slice(0, 7) } as const;
 
 /**
  * A post's picture filling its box. The typographic tile uses container units, so it looks the

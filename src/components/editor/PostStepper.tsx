@@ -32,12 +32,15 @@ export function PostStepper({
   steps,
   active,
   fullHref,
+  queueHref,
   className,
 }: {
   steps: Step[];
   active: number;
   /** "Celá osa  →": the post's whole timeline. */
   fullHref?: string;
+  /** "Fronta" in place of "Celá osa" on a single post's approval (14–17, 26, 27): back to the queue. */
+  queueHref?: string;
   className?: string;
 }) {
   return (
@@ -113,7 +116,14 @@ export function PostStepper({
         })}
       </ol>
       <span aria-hidden="true" className="absolute top-[15px] left-[1185px] h-[47px] w-px bg-line" />
-      {fullHref ? (
+      {queueHref ? (
+        <Link
+          href={queueHref}
+          className="absolute top-[18px] left-[1199px] flex h-[41px] w-[129px] items-center justify-center rounded-[10px] text-[15px] leading-[21px] font-bold tracking-[-0.01em] whitespace-nowrap text-text transition-colors duration-200 hover:bg-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          Fronta
+        </Link>
+      ) : fullHref ? (
         <Link
           href={fullHref}
           className="absolute top-[18px] left-[1198px] flex h-[41px] w-[132px] items-center justify-center rounded-[10px] text-[15px] leading-[21px] font-bold tracking-[-0.01em] whitespace-pre text-text transition-colors duration-200 hover:bg-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"

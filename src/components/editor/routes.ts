@@ -62,6 +62,9 @@ export const TERMS = `${NEW_POST}/terminy`;
 export const TIMELINE = `${NEW_POST}/osa`;
 /** "Historie úprav" and "Porovnat texty Reelu" */
 export const HISTORY = `${NEW_POST}/historie`;
+/** "10 / Žádost o schválení" and "12 / Termíny potvrzeny": sending the draft for approval and the result. */
+export const REQUEST = `${NEW_POST}/schvaleni`;
+export const SCHEDULED = `${NEW_POST}/naplanovano`;
 export const HISTORY_TEXTS = `${HISTORY}/texty`;
 
 /**
@@ -112,14 +115,22 @@ export function timeHref(network: Network, state: DraftState, page: "" | "proc" 
  * The six stages of "Časová osa vydání" for a draft. `content` and `terms` are the second
  * lines of "Obsah" and "Termíny", which name what the page works on ("Instagram", "Vybrat
  * časy"). As in the prototype, the stages up to the one after the current lead to their
- * pages; later ones open "Časová osa příspěvku". Schválení gets its page with approvals.
+ * pages; later ones open "Časová osa příspěvku", as do Vydání and Výsledky.
  */
 export function draftSteps(
   draft: PostDraft,
   { content, terms, active, state = { times: {} } }: { content: string; terms?: string; active: number; state?: DraftState },
 ): Step[] {
-  const pages = [withState(NEW_POST, state), variantHref(draft.variants[0].network, "", state), withState(TERMS, state), undefined];
-  const href = (i: number) => (i <= active + 1 ? pages[i] : withState(TIMELINE, state));
+  const timeline = withState(TIMELINE, state);
+  const pages = [
+    withState(NEW_POST, state),
+    variantHref(draft.variants[0].network, "", state),
+    withState(TERMS, state),
+    withState(REQUEST, state),
+    timeline,
+    timeline,
+  ];
+  const href = (i: number) => (i <= active + 1 ? pages[i] : timeline);
   return [
     { label: "Zadání", detail: draft.author, href: href(0) },
     { label: "Obsah", detail: content, href: href(1) },
