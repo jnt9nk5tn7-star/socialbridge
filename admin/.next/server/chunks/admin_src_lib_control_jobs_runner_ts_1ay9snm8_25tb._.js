@@ -1,0 +1,12 @@
+module.exports=[31441,a=>{"use strict";var b=a.i(29047),c=a.i(75295),d=a.i(20341),e=a.i(3544),f=a.i(83734),g=a.i(42704);async function h(a,b,e){await a.db.transaction(async a=>{if("succeeded"===e.kind)await a.query(`update control.provisioning_jobs
+            set status = 'succeeded', finished_at = now(), locked_until = null, last_error = null
+          where id = $1::uuid`,[b.id]);else if("waiting"===e.kind)await a.query(`update control.provisioning_jobs
+            set status = 'waiting', attempts = greatest(attempts - 1, 0), locked_until = null,
+                run_after = now() + make_interval(secs => $2), last_error = $3
+          where id = $1::uuid`,[b.id,e.retryInSeconds,e.message]);else{let c=e.permanent||b.attempts>=b.max_attempts;await a.query(`update control.provisioning_jobs
+            set status = $2::control.job_status, locked_until = null, last_error = $3,
+                run_after = now() + make_interval(secs => $4),
+                finished_at = case when $2 = 'failed' then now() else null end
+          where id = $1::uuid`,[b.id,c?"failed":"queued",`${e.step}: ${e.error}`,(0,f.S)(b.attempts)]),c&&"create"===b.type&&await (0,d.i)(a,b.instance_id,"failed")}"waiting"!==e.kind&&await (0,c.f)(a,{kind:"system",id:null},{action:`job.${e.kind}`,targetType:"job",targetId:b.id,diff:{type:b.type,instance_id:b.instance_id,..."failed"===e.kind?{error:e.error}:{}}})})}a.s(["f",0,async function(a,c={}){let i=Date.now(),j=c.budgetMs??45e3,k=[];for(;k.length<(c.limit??10)&&Date.now()-i<j;){let[c]=await a.db.query(`select ${d.C} from control.claim_jobs(1, $1)`,[300]);if(!c)break;k.push({jobId:c.id,instanceId:c.instance_id,type:c.type,result:await async function(a,c){let i,j=await (0,d._)(a.db,c.instance_id);if(!j){let b={kind:"failed",step:"load",error:"Instance neexistuje",permanent:!0};return await h(a,c,b),b}try{let e=(0,g.m)(a,c,j);i=await (0,f.j)(e,{job:c,instance:j,deployment:await (0,d.S)(a.db,j.id)},async d=>{await a.db.query("update control.provisioning_jobs set steps = $2::jsonb where id = $1::uuid",[c.id,(0,b.y)(d)])},()=>new Date,async()=>({instance:await (0,d._)(a.db,j.id)??j,deployment:await (0,d.S)(a.db,j.id)}))}catch(a){i={kind:"failed",step:"plan",error:a instanceof Error?a.message:String(a),permanent:a instanceof e.f}}return await h(a,c,i),i}(a,c)})}return k}])}];
+
+//# sourceMappingURL=admin_src_lib_control_jobs_runner_ts_1ay9snm8_25tb._.js.map

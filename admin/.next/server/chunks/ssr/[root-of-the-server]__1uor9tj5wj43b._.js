@@ -1,0 +1,3 @@
+module.exports=[(()=>{"use strict";return[33466,(a,b,c)=>{b.exports=a.r(18622)},61909,(a,b,c)=>{b.exports=a.r(33466).vendored["react-rsc"].ReactJsxRuntime},60519,a=>{var b=a.i(61909);a.s(["default",0,function({children:a}){return(0,b.jsx)("html",{lang:"cs",children:(0,b.jsx)("body",{style:{fontFamily:"system-ui, sans-serif",background:"#fbfaf7",color:"#302523",margin:0},children:a})})},"metadata",0,{title:"Social Bridge Admin",robots:{index:!1,follow:!1}}])}]})(),18622,(a,b,c)=>{b.exports=a.x("next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",()=>require("next/dist/compiled/next-server/app-page-turbo.runtime.prod.js"))},94544,function(a){a.n(a.i(60519))}];
+
+//# sourceMappingURL=%5Broot-of-the-server%5D__1uor9tj5wj43b._.js.map

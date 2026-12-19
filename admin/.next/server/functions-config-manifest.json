@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "functions": {
+    "/api/cron/jobs": {
+      "maxDuration": 60
+    },
+    "/api/cron/monitoring": {
+      "maxDuration": 60
+    }
+  }
+}
