@@ -10,7 +10,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Stores an inquiry for the annual subscription (Figma 20–23, M08–M08d).
- * Writes to public.inquiries, which anonymous visitors may only insert into.
+ * Writes to public.inquiries (migration in PR #4): visitors may only insert, and
+ * status and source keep their defaults.
  */
 export async function submitInquiry(input: InquiryInput): Promise<InquiryResult> {
   const name = input.name?.trim() ?? "";
@@ -38,7 +39,6 @@ export async function submitInquiry(input: InquiryInput): Promise<InquiryResult>
     contact_name: name,
     contact_email: email,
     organization,
-    source: "web",
   });
   if (error) {
     console.error("submitInquiry", error);
