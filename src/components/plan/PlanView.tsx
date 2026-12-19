@@ -91,7 +91,7 @@ export function PlanView({
 
         {renewNetwork && (
           <Link
-            href="/nastaveni/site"
+            href={`/nastaveni/site/${renewNetwork}/obnovit`}
             className="flex h-10 items-center gap-[10px] rounded-[11px] bg-sand px-[14px] text-amber transition-[filter] duration-200 hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-primary"
           >
             <NetworkBadge network={renewNetwork} size={18} />

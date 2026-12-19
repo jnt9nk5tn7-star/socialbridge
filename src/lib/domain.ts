@@ -278,3 +278,29 @@ export type DraftApproval = {
   /** The rewritten text of that variant ("Verze 2"). */
   revision: { version: number; text: string };
 };
+
+/**
+ * What a network reported for one variant on the publication day (O06, O07, O09, O10):
+ * published with its own id, still waiting for its time, sent without a confirmation,
+ * or confirmed as failed with no copy on the profile.
+ */
+export type PublicationState = "published" | "scheduled" | "unconfirmed" | "missing";
+
+/** Result of one variant 72 hours after publication (O08). */
+export type VariantResult = {
+  network: Network;
+  /** "clicks": clicks out of impressions ("Míra prokliku"), "saves": saves out of reach ("Míra uložení"). */
+  metric: "clicks" | "saves";
+  /** Clicks or saves, and the impressions or reach they are counted from. */
+  count: number;
+  base: number;
+  /** The usual rate this one is compared with ("Medián v 9 h", "Medián 6 Reels"), in %. */
+  median: { label: string; rate: number };
+};
+
+/** "Výsledek po 72 hodinách": each variant's result and what to test next. */
+export type PublicationReview = {
+  results: VariantResult[];
+  /** "Co otestovat příště" */
+  nextTest: string;
+};

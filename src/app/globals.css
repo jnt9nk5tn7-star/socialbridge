@@ -92,6 +92,8 @@
   --step-line: #e6dfda;
   --step-line-done: #cb967c;
   --bar: #eed4c5; /* bars of the hours that are not recommended ("Medián podle hodiny") */
+  --meter-track: #f2ede8; /* result meters of "Výsledek po 72 hodinách": track and the median bar */
+  --meter-median: #e3b59b;
   /* "Médium / 8": the night-sky overlay of "Noc pod hvězdami" */
   --night: #14255f;
   --star: #ffffff;
@@ -159,6 +161,8 @@
   --step-line: #51453c;
   --step-line-done: #b8795b;
   --bar: #4d3a30;
+  --meter-track: #3a322d;
+  --meter-median: #7a5240;
   --night: #211c19;
   --star: #302a26;
   --video-chip: #211c19a6;

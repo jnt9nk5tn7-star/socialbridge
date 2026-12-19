@@ -66,6 +66,15 @@ export const HISTORY = `${NEW_POST}/historie`;
 export const REQUEST = `${NEW_POST}/schvaleni`;
 export const SCHEDULED = `${NEW_POST}/naplanovano`;
 export const HISTORY_TEXTS = `${HISTORY}/texty`;
+/** "O06–O10 / Den vydání": the publication day walked through as a demo, and its outcomes. */
+export const PUBLICATION = `${NEW_POST}/vydani`;
+/** "O08 / Výsledek po 72 hodinách" */
+export const RESULT = `${NEW_POST}/vysledek`;
+/** Pages of the results and settings sections these screens lead to (44 Výsledky značky, 21 Porovnání obsahu, S01 Sítě a účty, N11 Moje upozornění). */
+export const BRAND_RESULTS = "/vysledky/znacka";
+export const CONTENT_COMPARE = "/vysledky/porovnani";
+export const ACCOUNTS = "/nastaveni/site";
+export const NOTIFICATIONS = "/nastaveni/upozorneni";
 
 /**
  * What the draft pages carry in the URL until drafts are saved: the caption picked in
@@ -144,4 +153,20 @@ export function draftSteps(
 /** Variants in order of publication, as the schedule lists them. */
 export function byTime(variants: PostVariant[], state: DraftState = { times: {} }) {
   return [...variants].sort((a, b) => variantTime(a, state).localeCompare(variantTime(b, state)));
+}
+
+/** Outcomes walked through in the publication-day demo: O06, O07, O09 and O10. */
+export type PublicationStage = "first" | "both" | "unconfirmed" | "retry";
+
+/** Last segment of each outcome's page under /prispevky/novy/vydani. */
+export const PUBLICATION_SLUG: Record<PublicationStage, string> = {
+  first: "",
+  both: "potvrzeno",
+  unconfirmed: "neovereno",
+  retry: "kontrola",
+};
+
+export function publicationHref(stage: PublicationStage, state: DraftState) {
+  const slug = PUBLICATION_SLUG[stage];
+  return withState(slug ? `${PUBLICATION}/${slug}` : PUBLICATION, state);
 }
