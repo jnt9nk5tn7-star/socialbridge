@@ -1,0 +1,92 @@
+import { PencilIcon, PlusIcon } from "@/components/icons";
+import { networkList } from "@/components/settings/format";
+import { ChatIcon, CompareIcon, FileIcon, InfoIcon, SendIcon } from "@/components/settings/icons";
+import { Btn, Card, Chip, Initials, PageHeader, SettingsTabs } from "@/components/settings/parts";
+import { ROLE_LABEL } from "@/lib/domain-settings";
+import { demoBrand, demoTeam } from "@/lib/demo-settings";
+
+/** "N02 / Uživatelé" (Figma 24:2863). */
+export default function UsersPage() {
+  return (
+    <>
+      <PageHeader
+        title="Uživatelé a role"
+        subtitle={`${demoBrand.name}   /   Přístup kolegů k obsahu a účtům značky`}
+        back="/nastaveni"
+        actionsTop={9}
+        actions={
+          <>
+            <Btn href="/nastaveni/uzivatele/role" tone="outline" height={43} width={197} icon={<CompareIcon />}>
+              Porovnat role
+            </Btn>
+            <Btn href="/nastaveni/uzivatele/pozvat" tone="primary" height={43} width={198} icon={<PlusIcon size={17} />}>
+              Pozvat uživatele
+            </Btn>
+          </>
+        }
+      />
+      <SettingsTabs active="uzivatele" />
+
+      <Card className="mt-[30px] px-[22px] pt-[18px] pb-[22px]">
+        <table className="w-full border-collapse text-left">
+          <thead>
+            <tr className="h-[36px] align-top text-[14px] leading-[19px] font-semibold tracking-[-0.01em] text-muted">
+              <th className="w-[380px] pl-px font-semibold">Člen týmu</th>
+              <th className="w-[221px] font-semibold">Role</th>
+              <th className="w-[292px] font-semibold">Rozsah přístupu</th>
+              <th className="font-semibold">Stav</th>
+              <th>
+                <span className="sr-only">Akce</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {demoTeam.map((m) => (
+              <tr key={m.id} className="h-[92px] border-t border-line">
+                <td>
+                  <div className="flex items-center gap-[15px] pl-px">
+                    <Initials initials={m.initials} tone={m.tone} />
+                    <div className="flex flex-col gap-[5px] pt-px">
+                      <span className="text-[16px] leading-[22px] font-bold tracking-[-0.01em] text-ink">{m.name}</span>
+                      <span className="text-[14px] leading-[19px] font-medium tracking-[-0.01em] text-muted">{m.email}</span>
+                    </div>
+                  </div>
+                </td>
+                <td className="text-[16px] leading-[22px] font-semibold tracking-[-0.01em] text-ink">{ROLE_LABEL[m.role]}</td>
+                <td className="text-[16px] leading-[22px] font-medium tracking-[-0.01em] text-text">{networkList(m.networks)}</td>
+                <td>
+                  <Chip tone="mint">Aktivní</Chip>
+                </td>
+                <td className="pr-[7px] text-right">
+                  {m.isMe ? (
+                    <Btn href="/nastaveni/upozorneni" tone="ghost" height={40} width={170} style={{ marginRight: -3 }} icon={<ChatIcon />}>
+                      Moje upozornění
+                    </Btn>
+                  ) : (
+                    <Btn href={`/nastaveni/uzivatele/${m.id}`} tone="outline" height={40} width={146} icon={<PencilIcon size={17} />}>
+                      Upravit
+                    </Btn>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="mt-[9px] flex h-[69px] items-center gap-3 rounded-[13px] bg-well px-[17px] text-muted">
+          <SendIcon />
+          <span className="text-[15px] leading-[21px] font-semibold tracking-[-0.01em]">Žádné nevyřízené pozvánky</span>
+        </div>
+      </Card>
+
+      <div className="mt-5 flex h-[93px] items-center rounded-[16px] bg-hint pr-[28px] pl-[23px]">
+        <InfoIcon className="shrink-0 text-primary" />
+        <p className="ml-4 flex-1 text-[16px] leading-[22px] font-semibold tracking-[-0.01em] text-text">
+          Role určuje, co může člověk dělat. Rozsah přístupu vybírá profily, pro které tato role platí.
+        </p>
+        <Btn href="/nastaveni/uzivatele/role" tone="outline" height={43} width={164} icon={<FileIcon />}>
+          Porovnat role
+        </Btn>
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,68 @@
+import type { Network } from "./domain";
+
+/** Colour pair of an initials circle or an icon tile (background + text). */
+export type Tone = "espresso" | "lilac" | "mint" | "sand" | "hint";
+
+export const ROLES = ["admin", "author", "publisher", "analyst", "approver"] as const;
+export type Role = (typeof ROLES)[number];
+
+export const ROLE_LABEL: Record<Role, string> = {
+  admin: "Správce",
+  author: "Autor",
+  publisher: "Publikující",
+  analyst: "Analytik",
+  approver: "Schvalovatel",
+};
+
+export type MemberStatus = "active" | "paused";
+
+/** A person in the brand's team ("N02 / Uživatelé"). */
+export type TeamMember = {
+  id: string;
+  name: string;
+  email: string;
+  initials: string;
+  tone: Tone;
+  role: Role;
+  /** Profiles the role applies to; empty = all profiles. */
+  networks: Network[];
+  status: MemberStatus;
+  /** The signed-in user: no "Upravit", only "Moje upozornění". */
+  isMe?: boolean;
+};
+
+/** "Sever Outdoor / Čeština / Praha, SEČ" */
+export type BrandWorkspace = {
+  name: string;
+  shortName: string;
+  language: string;
+  timezone: string;
+};
+
+/** What a role lets a person do ("Připravuje příspěvky a posílá je k posouzení."). */
+export const ROLE_SUMMARY: Record<Role, string> = {
+  admin: "Spravuje uživatele, připojené profily a nastavení značky.",
+  author: "Připravuje příspěvky a posílá je k posouzení. Samostatně nic nevydá.",
+  analyst: "Sleduje výsledky a stahuje reporty. Obsah ani plán nemění.",
+  approver: "Posuzuje příspěvky, schvaluje je nebo je vrací k úpravě.",
+  publisher: "Plánuje a vydává schválené příspěvky na vybrané profily.",
+};
+
+/** The profile choices of an invitation ("Všechny profily", "Instagram a Facebook", "LinkedIn"). */
+export const INVITE_SCOPES = { vse: [], meta: ["instagram", "facebook"], linkedin: ["linkedin"] } as const satisfies Record<
+  string,
+  readonly Network[]
+>;
+export type InviteScope = keyof typeof INVITE_SCOPES;
+
+/** A pending invitation ("Eva Slámová", the prototype's model address). */
+export type Invitation = {
+  name: string;
+  firstName: string;
+  /** "přidat Evu" */
+  firstNameAccusative: string;
+  email: string;
+  initials: string;
+  role: Role;
+  scope: InviteScope;
+};
