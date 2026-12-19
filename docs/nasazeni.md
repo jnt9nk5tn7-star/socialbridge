@@ -49,7 +49,7 @@ Vercel nasazuje produkci z `main`. Každý PR dostane náhledové nasazení (Pre
    pošle jen pár e-mailů za hodinu a hodí se jen na zkoušku.
 6. **Settings → API Keys**: zkopírovat Publishable key a Secret key.
    **Connect → Transaction pooler**: zkopírovat URI (port 6543) pro admin.
-7. První admin: zaregistrovat se v aplikaci, zapnout si MFA a v SQL editoru spustit
+7. První admin (až bude k čemu, admin zatím nemá UI ani zápis MFA): zaregistrovat se v aplikaci a v SQL editoru spustit
    `insert into control.admin_users (user_id, role) values ('<auth.users.id>', 'owner');`
 
 ## Vercel (jednou)
