@@ -5,16 +5,34 @@ import type { PlannedPost } from "@/lib/domain";
 import { AddPostSlot, MonthPostCard } from "./PostCard";
 
 /**
- * "Měsíční mřížka": 1344 px wide, 41 px weekday header, 130 px week rows,
- * 1 px lines, 18 px outer radius.
+ * "Měsíční mřížka": 1344 px wide, 41 px weekday header, 1 px lines, 18 px outer radius.
+ * The weeks share 650 px, so a five-week month has 130 px rows, a six-week month
+ * 108.33 px and a four-week month 162.5 px (Figma 17:1530–17:1534).
  *
  * In the design every column is 192 px and the frame clips the first one by its 1 px border,
  * so at full width the first column is 191 px. Narrower screens share the width evenly.
  */
 const COLUMNS = "grid-cols-7 xl:grid-cols-[191px_repeat(6,192px)]";
 
-/** A day cell holds 95 px of posts: two 42 px cards with a 4 px gap. */
-const POSTS_PER_DAY = 2;
+const WEEKS_HEIGHT = 650;
+/** Posts start 33 px below the top of a day; cards are 42 px with a 4 px gap. */
+const POSTS_TOP = 33;
+const CARD_STEP = 46;
+
+/** How many cards fit in a day: two in 130 px and 162.5 px rows, one in 108.33 px rows. */
+function postsPerDay(cellHeight: number) {
+  return Math.max(1, Math.floor((cellHeight - POSTS_TOP - 1 + 4) / CARD_STEP));
+}
+
+/** First day after today with nothing planned: the prototype offers "Přidat příspěvek" there. */
+function nextFreeDay(todayKey: string, taken: Map<string, unknown>) {
+  const [y, m, d] = todayKey.split("-").map(Number);
+  for (let i = 1; i <= 366; i++) {
+    const key = toKey(new Date(y, m - 1, d + i));
+    if (!taken.has(key)) return key;
+  }
+  return undefined;
+}
 
 export function MonthGrid({
   year,
@@ -36,10 +54,10 @@ export function MonthGrid({
   for (const post of [...posts].sort((a, b) => a.time.localeCompare(b.time))) {
     byDay.set(post.date, [...(byDay.get(post.date) ?? []), post]);
   }
-  // The prototype offers "Přidat příspěvek" on the first empty day after today.
-  const freeDay = weeks
-    .flat()
-    .find((cell) => cell.inMonth && cell.key > todayKey && !byDay.has(cell.key))?.key;
+  const freeDay = nextFreeDay(todayKey, byDay);
+  const rowHeight = WEEKS_HEIGHT / weeks.length;
+  const cellHeight = rowHeight - 1;
+  const perDay = postsPerDay(cellHeight);
 
   return (
     <div role="grid" className="overflow-hidden rounded-[18px] border border-line bg-[var(--cal-bg)]">
@@ -75,8 +93,8 @@ export function MonthGrid({
                 key={cell.key}
                 role="gridcell"
                 aria-current={isToday ? "date" : undefined}
-                className={clsx("group relative h-[129px]", i > 0 && "border-l border-line")}
-                style={{ background }}
+                className={clsx("group relative", i > 0 && "border-l border-line")}
+                style={{ background, height: cellHeight }}
               >
                 {cell.inMonth && dayPosts.length === 0 && cell.key !== freeDay && (
                   // An empty day opens a new post for that date, as in the prototype.
@@ -106,24 +124,24 @@ export function MonthGrid({
                   {isToday && (
                     <span className="text-[12px] leading-[17px] font-bold tracking-[-0.005em] text-primary">Dnes</span>
                   )}
-                  {dayPosts.length > POSTS_PER_DAY && (
+                  {dayPosts.length > perDay && (
                     <span className="ml-auto pr-1 text-[11px] leading-[15px] font-semibold tracking-[-0.005em] text-muted">
-                      +{dayPosts.length - POSTS_PER_DAY} další
+                      +{dayPosts.length - perDay} další
                     </span>
                   )}
-                  {i === 0 && cell.inMonth && !isToday && dayPosts.length <= POSTS_PER_DAY && (
+                  {i === 0 && cell.inMonth && !isToday && dayPosts.length <= perDay && (
                     <span className="absolute top-[5px] left-[145px] text-[11px] leading-[15px] font-semibold tracking-[-0.005em] text-[var(--cal-week-label)]">
                       T{cell.isoWeek}
                     </span>
                   )}
                 </div>
 
-                {(dayPosts.length > 0 || cell.key === freeDay) && (
-                  <div className="absolute top-[33px] left-[6px] flex h-[95px] w-[178px] flex-col items-start gap-1">
-                    {dayPosts.slice(0, POSTS_PER_DAY).map((post) => (
+                {(dayPosts.length > 0 || (cell.inMonth && cell.key === freeDay)) && (
+                  <div className="absolute top-[33px] left-[6px] flex w-[178px] flex-col items-start gap-1">
+                    {dayPosts.slice(0, perDay).map((post) => (
                       <MonthPostCard key={post.id} post={post} />
                     ))}
-                    {cell.key === freeDay && <AddPostSlot date={cell.key} />}
+                    {cell.inMonth && cell.key === freeDay && <AddPostSlot date={cell.key} />}
                   </div>
                 )}
               </div>

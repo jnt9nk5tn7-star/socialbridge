@@ -28,6 +28,100 @@ const IMAGE = {
 
 type Row = [date: string, time: string, title: string, network: Network, state: PostState, image: keyof typeof IMAGE];
 
+// "Říjen 2026 (Figma 17:1530)"
+const OCTOBER_2026: Row[] = [
+  ["2026-10-01", "08:30", "Ráno u vody", "instagram", "published", "jezero"],
+  ["2026-10-03", "16:00", "Před cestou", "linkedin", "published", "batoh"],
+  ["2026-10-05", "12:15", "Série z terénu", "facebook", "published", "trek"],
+  ["2026-10-07", "18:30", "Víkend na skále", "tiktok", "published", "stena"],
+  ["2026-10-09", "09:00", "Proč chodíme", "instagram", "published", "trek"],
+  ["2026-10-10", "08:30", "Cestou domů", "linkedin", "published", "udoli"],
+  ["2026-10-12", "16:00", "Náš tým venku", "facebook", "published", "trek"],
+  ["2026-10-15", "12:15", "První chyt", "tiktok", "published", "stena"],
+  ["2026-10-17", "18:30", "Nad mraky", "instagram", "published", "ledovec"],
+  ["2026-10-18", "09:00", "Kolem ohně", "linkedin", "published", "ohen"],
+  ["2026-10-21", "08:30", "Bez signálu", "facebook", "published", "ohen"],
+  ["2026-10-22", "16:00", "Uvnitř batohu", "tiktok", "published", "batoh"],
+  ["2026-10-24", "12:15", "Hory zblízka", "instagram", "published", "ledovec"],
+  ["2026-10-26", "18:30", "Na nalehko", "linkedin", "published", "batoh"],
+  ["2026-10-28", "09:00", "Cesta údolím", "facebook", "published", "udoli"],
+];
+
+// "Listopad 2026 (Figma 17:1531)"
+const NOVEMBER_2026: Row[] = [
+  ["2026-11-01", "08:30", "Cesta údolím", "linkedin", "published", "udoli"],
+  ["2026-11-03", "16:00", "Mezi štíty", "facebook", "published", "udoli"],
+  ["2026-11-05", "12:15", "Mimo sezónu", "tiktok", "published", "jezero"],
+  ["2026-11-07", "18:30", "Poslední světlo", "instagram", "published", "ledovec"],
+  ["2026-11-09", "09:00", "Odraz v jezeře", "linkedin", "published", "jezero"],
+  ["2026-11-10", "08:30", "Ráno u vody", "facebook", "published", "jezero"],
+  ["2026-11-12", "16:00", "Před cestou", "tiktok", "published", "batoh"],
+  ["2026-11-15", "12:15", "Série z terénu", "instagram", "published", "trek"],
+  ["2026-11-17", "18:30", "Víkend na skále", "linkedin", "published", "stena"],
+  ["2026-11-18", "09:00", "Proč chodíme", "facebook", "published", "trek"],
+  ["2026-11-21", "08:30", "Cestou domů", "tiktok", "published", "udoli"],
+  ["2026-11-22", "16:00", "Náš tým venku", "instagram", "published", "trek"],
+  ["2026-11-24", "12:15", "První chyt", "linkedin", "published", "stena"],
+  ["2026-11-26", "18:30", "Nad mraky", "facebook", "published", "ledovec"],
+  ["2026-11-28", "09:00", "Kolem ohně", "tiktok", "published", "ohen"],
+];
+
+// "Leden 2027 (Figma 17:1532)"
+const JANUARY_2027: Row[] = [
+  ["2027-01-01", "08:30", "Proč chodíme", "tiktok", "draft", "trek"],
+  ["2027-01-03", "16:00", "Cestou domů", "instagram", "scheduled", "udoli"],
+  ["2027-01-05", "12:15", "Náš tým venku", "linkedin", "scheduled", "trek"],
+  ["2027-01-07", "18:30", "První chyt", "facebook", "pending_approval", "stena"],
+  ["2027-01-09", "09:00", "Nad mraky", "tiktok", "draft", "ledovec"],
+  ["2027-01-10", "08:30", "Kolem ohně", "instagram", "scheduled", "ohen"],
+  ["2027-01-12", "16:00", "Bez signálu", "linkedin", "pending_approval", "ohen"],
+  ["2027-01-15", "12:15", "Uvnitř batohu", "facebook", "scheduled", "batoh"],
+  ["2027-01-17", "18:30", "Hory zblízka", "tiktok", "draft", "ledovec"],
+  ["2027-01-18", "09:00", "Na nalehko", "instagram", "pending_approval", "batoh"],
+  ["2027-01-21", "08:30", "Cesta údolím", "linkedin", "scheduled", "udoli"],
+  ["2027-01-22", "16:00", "Mezi štíty", "facebook", "scheduled", "udoli"],
+  ["2027-01-24", "12:15", "Mimo sezónu", "tiktok", "draft", "jezero"],
+  ["2027-01-26", "18:30", "Poslední světlo", "instagram", "scheduled", "ledovec"],
+  ["2027-01-28", "09:00", "Odraz v jezeře", "linkedin", "scheduled", "jezero"],
+];
+
+// "Únor 2027 (Figma 17:1533)"
+const FEBRUARY_2027: Row[] = [
+  ["2027-02-01", "08:30", "Odraz v jezeře", "instagram", "draft", "jezero"],
+  ["2027-02-03", "16:00", "Ráno u vody", "linkedin", "scheduled", "jezero"],
+  ["2027-02-05", "12:15", "Před cestou", "facebook", "scheduled", "batoh"],
+  ["2027-02-07", "18:30", "Série z terénu", "tiktok", "pending_approval", "trek"],
+  ["2027-02-09", "09:00", "Víkend na skále", "instagram", "draft", "stena"],
+  ["2027-02-10", "08:30", "Proč chodíme", "linkedin", "scheduled", "trek"],
+  ["2027-02-12", "16:00", "Cestou domů", "facebook", "pending_approval", "udoli"],
+  ["2027-02-15", "12:15", "Náš tým venku", "tiktok", "scheduled", "trek"],
+  ["2027-02-17", "18:30", "První chyt", "instagram", "draft", "stena"],
+  ["2027-02-18", "09:00", "Nad mraky", "linkedin", "pending_approval", "ledovec"],
+  ["2027-02-21", "08:30", "Kolem ohně", "facebook", "scheduled", "ohen"],
+  ["2027-02-22", "16:00", "Bez signálu", "tiktok", "scheduled", "ohen"],
+  ["2027-02-24", "12:15", "Uvnitř batohu", "instagram", "draft", "batoh"],
+  ["2027-02-26", "18:30", "Hory zblízka", "linkedin", "scheduled", "ledovec"],
+  ["2027-02-28", "09:00", "Na nalehko", "facebook", "scheduled", "batoh"],
+];
+
+// "Březen 2027 (Figma 17:1534)"
+const MARCH_2027: Row[] = [
+  ["2027-03-01", "08:30", "Na nalehko", "linkedin", "draft", "batoh"],
+  ["2027-03-03", "16:00", "Cesta údolím", "facebook", "scheduled", "udoli"],
+  ["2027-03-05", "12:15", "Mezi štíty", "tiktok", "scheduled", "udoli"],
+  ["2027-03-07", "18:30", "Mimo sezónu", "instagram", "pending_approval", "jezero"],
+  ["2027-03-09", "09:00", "Poslední světlo", "linkedin", "draft", "ledovec"],
+  ["2027-03-10", "08:30", "Odraz v jezeře", "facebook", "scheduled", "jezero"],
+  ["2027-03-12", "16:00", "Ráno u vody", "tiktok", "pending_approval", "jezero"],
+  ["2027-03-15", "12:15", "Před cestou", "instagram", "scheduled", "batoh"],
+  ["2027-03-17", "18:30", "Série z terénu", "linkedin", "draft", "trek"],
+  ["2027-03-18", "09:00", "Víkend na skále", "facebook", "pending_approval", "stena"],
+  ["2027-03-21", "08:30", "Proč chodíme", "tiktok", "scheduled", "trek"],
+  ["2027-03-22", "16:00", "Cestou domů", "instagram", "scheduled", "udoli"],
+  ["2027-03-24", "12:15", "Náš tým venku", "linkedin", "draft", "trek"],
+  ["2027-03-26", "18:30", "První chyt", "facebook", "scheduled", "stena"],
+  ["2027-03-28", "09:00", "Nad mraky", "tiktok", "scheduled", "ledovec"],
+];
 // "Prosinec 2026 • měsíční kalendář" (Figma 4:2), in the order the cards appear.
 const DECEMBER_2026: Row[] = [
   ["2026-12-01", "08:30", "První sníh", "facebook", "published", "udoli"],
@@ -55,7 +149,14 @@ const DECEMBER_2026: Row[] = [
   ["2026-12-31", "09:00", "Rok u ohně", "tiktok", "pending_approval", "ohen"],
 ];
 
-export const demoPosts: PlannedPost[] = DECEMBER_2026.map(([date, time, title, network, state, image], i) => ({
+export const demoPosts: PlannedPost[] = [
+  ...OCTOBER_2026,
+  ...NOVEMBER_2026,
+  ...DECEMBER_2026,
+  ...JANUARY_2027,
+  ...FEBRUARY_2027,
+  ...MARCH_2027,
+].map(([date, time, title, network, state, image], i) => ({
   id: `demo-${date}-${i}`,
   title,
   network,
