@@ -5,6 +5,7 @@ import {
   byTime,
   draftSteps,
   type DraftState,
+  publicationHref,
   TERMS,
   TIMELINE,
   variantHref,
@@ -183,8 +184,7 @@ export function DraftDecision({
           {stage === "approved" && (
             <Decision
               primary={{ label: "Zobrazit v plánu", href: "/plan", icon: <CalendarIcon /> }}
-              // "Ukázat den vydání" opens "O06 / Den vydání", which comes with the publication screens.
-              secondary={{ label: "Ukázat den vydání", icon: <ChartIcon /> }}
+              secondary={{ label: "Ukázat den vydání", href: publicationHref("first", state), icon: <ChartIcon /> }}
             />
           )}
         </section>

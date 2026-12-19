@@ -9,6 +9,7 @@ import type {
   PostDraft,
   PostFormat,
   PostState,
+  PublicationReview,
   PublishPlan,
   ReviewPost,
   TeamActivity,
@@ -534,4 +535,14 @@ export const demoDraftApproval: DraftApproval = {
     version: 2,
     text: "Chceš vidět Mléčnou dráhu? Najdi místo za městem, kde tě neruší světla. Ulož si náš tip a vrať se k němu před příští jasnou nocí.",
   },
+};
+
+/** "O08 / Výsledek po 72 hodinách": the modelled results of the two variants of "Noc pod hvězdami". */
+export const demoPublicationReview: PublicationReview = {
+  results: [
+    { network: "linkedin", metric: "clicks", count: 420, base: 14000, median: { label: "Medián v 9 h", rate: 3.1 } },
+    { network: "instagram", metric: "saves", count: 1380, base: 30000, median: { label: "Medián 6 Reels", rate: 3.2 } },
+  ],
+  nextTest:
+    "Míra uložení je o 1,4 procentního bodu nad mediánem šesti starších Reels. Z jednoho příspěvku nelze určit, jestli pomohl čas nebo výzva k uložení.",
 };
