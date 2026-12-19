@@ -264,7 +264,7 @@ body {
 
 [data-theme="dark"] {
   --bar-previous: #4d3a30;
-  --bar-median: #b8795b;
+  --bar-median: #d49573; /* T05 "Medián 6 Reels" */
 }
 
 /* "Míra uložení / 7 Reels" in the plan's Instagram summary: the other Reels */
