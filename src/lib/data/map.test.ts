@@ -61,3 +61,42 @@ describe("time zones", () => {
     expect(utcRangeForLocalDays("2027-01-01", "2027-01-31")).toEqual({ gte: "2026-12-31T00:00:00.000Z", lt: "2027-02-02T00:00:00.000Z" });
   });
 });
+
+describe("editor mapping", () => {
+  it("builds the PostDraft the editor shows", async () => {
+    const { toPostDraft } = await import("./map");
+    const reel = { file_name: "sever-noc-reel.mp4", mime_type: "video/mp4", width: 1080, height: 1920, size_bytes: 9_000_000, duration_ms: 18_000, kind: "video", url: "https://v" };
+    const photo = { file_name: "noc.jpg", mime_type: "image/jpeg", width: 1080, height: 1350, size_bytes: 400_000, duration_ms: null, kind: "image", url: "https://p" };
+    const draft = toPostDraft({
+      post: { id: "p1", title: "Noc pod hvězdami", brief: "Námět", scheduled_at: "2027-01-10T08:00:00Z" },
+      timeZone: "Europe/Prague",
+      brand: "Sever Outdoor",
+      campaign: "Zimní výpravy",
+      author: { full_name: "Klára Veselá", full_name_genitive: "Kláry Veselé" },
+      approver: { full_name: "Jakub Čech" },
+      sharedMedia: [photo],
+      variants: [
+        { network: "instagram", format: "reel", ratio: null, scheduled_at: "2027-01-10T17:30:00Z", caption: "Text", text_options: [{ id: "q", title: "Otázka", text: "?", action: "Použít otázku" }], media: [reel], account: { name: "Sever Outdoor", handle: "@sever.outdoor" } },
+        { network: "linkedin", format: "text", ratio: null, scheduled_at: null, caption: "Li", text_options: [], media: [], account: { name: "Sever Outdoor s.r.o.", handle: null } },
+      ],
+    });
+    expect(draft).toMatchObject({
+      date: "2027-01-10",
+      authorGenitive: "Kláry Veselé",
+      approver: "Jakub Čech",
+      media: { kind: "photo", src: "https://p" },
+      profile: { instagram: { name: "sever.outdoor", detail: "Sever Outdoor" }, linkedin: { name: "Sever Outdoor s.r.o.", detail: "Sever Outdoor s.r.o." } },
+    });
+    expect(draft.variants[0]).toEqual({
+      network: "instagram",
+      format: "reel",
+      ratio: "9∶16",
+      time: "18:30",
+      text: "Text",
+      textOptions: [{ id: "q", title: "Otázka", text: "?", action: "Použít otázku" }],
+      file: { name: "sever-noc-reel.mp4", size: "1 080 × 1 920 px", type: "MP4" },
+      duration: "0:18",
+    });
+    expect(draft.variants[1]).toMatchObject({ time: "09:00", ratio: "4∶5", file: { name: "noc.jpg", type: "JPG" } });
+  });
+});

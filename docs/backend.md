@@ -9,8 +9,8 @@
 | `oauth_states` | One sign-in round trip: state, PKCE verifier, the offered profiles. Server only. |
 | `campaigns` | Campaigns with dates and a cover picture (month themes in the quarterly view). |
 | `media_assets` | The media library; files in the private Storage bucket `media`, path `<workspace_id>/…`. |
-| `posts` | One post: title, state (`post_state` = `POST_STATES`), publish time, campaign. |
-| `post_variants` | One variant per connected profile: text, format, first comment, link, network options. |
+| `posts` | One post: title, brief, state (`post_state` = `POST_STATES`), publish time, campaign, assigned approver. |
+| `post_variants` | One variant per connected profile: text, caption options, format, aspect ratio, its own publish time (null = the post's), first comment, link, network options. |
 | `post_media` | Media of a post; `variant_id` null = shared, else only for that variant. |
 | `post_approvals`, `post_comments` | Approval rounds and the discussion under a post. |
 | `publications`, `publication_attempts` | One publication per variant once scheduled, and every try at the network. |
@@ -79,7 +79,7 @@ or as a process: `npm run worker` (`-- --once` for one pass). The worker talks t
 
 ## Data functions for the screens (`src/lib/data`)
 
-`listPlannedPosts({ workspaceId, from, to, network? })` returns `PlannedPost[]` (one card per variant, local date and
+`getPostDraft(postId)` returns the editor's `PostDraft` and `savePostDraft(...)` saves the whole editor (post, variants with their own times, caption options, media). `listPlannedPosts({ workspaceId, from, to, network? })` returns `PlannedPost[]` (one card per variant, local date and
 time in the workspace's time zone), `listMonthThemes` returns `MonthTheme[]`, plus `getPostDetail`, `createPost`,
 `upsertVariants`, `setPostMedia`, `submitForApproval`, `decideApproval`, `schedulePost`, `unschedulePost`,
 `listPendingApprovals`, `listSocialAccounts`, `accountsNeedingRenewal`, `listPostResults`, `listAccountGrowth`,

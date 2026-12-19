@@ -1,7 +1,7 @@
 import type { PostState } from "@/lib/domain";
 import type { CampaignRow, PostFormatValue, PostRow, PostVariantRow } from "@/lib/supabase/database.types";
 import { zonedParts } from "./time";
-import type { MonthTheme, PlannedPost, PostFormat } from "./types";
+import type { MonthTheme, PlannedPost, PostDraft, PostFormat, PostVariant, TextOption } from "./types";
 
 /** The plan shows four formats; stories count as photos, text, link and document posts too. */
 export function planFormat(format: PostFormatValue): PostFormat {
@@ -13,7 +13,7 @@ export function planFormat(format: PostFormatValue): PostFormat {
  */
 export function toPlannedPosts(
   rows: (Pick<PostRow, "title" | "state" | "scheduled_at" | "published_at"> & {
-    post_variants: Pick<PostVariantRow, "id" | "network" | "format">[];
+    post_variants: (Pick<PostVariantRow, "id" | "network" | "format"> & { scheduled_at?: string | null })[];
     thumbnail: string | null;
   })[],
   timeZone: string,
@@ -21,11 +21,11 @@ export function toPlannedPosts(
 ): PlannedPost[] {
   const out: PlannedPost[] = [];
   for (const row of rows) {
-    const when = row.published_at ?? row.scheduled_at;
-    if (!when) continue;
-    const { date, time } = zonedParts(when, timeZone);
-    if (range && (date < range.from || date > range.to)) continue;
     for (const v of row.post_variants) {
+      const when = row.published_at ?? v.scheduled_at ?? row.scheduled_at;
+      if (!when) continue;
+      const { date, time } = zonedParts(when, timeZone);
+      if (range && (date < range.from || date > range.to)) continue;
       out.push({
         id: v.id,
         title: row.title,
@@ -56,4 +56,85 @@ export function toMonthThemes(
     if (pick) themes.push({ year, month, title: pick.name, image: pick.cover ?? "" });
   }
   return themes;
+}
+
+/** "9∶16" from a picture's size (the design writes ratios with U+2236). */
+export function ratioOf(width: number | null | undefined, height: number | null | undefined): string {
+  if (!width || !height) return "";
+  const known: [number, string][] = [[9 / 16, "9∶16"], [4 / 5, "4∶5"], [1, "1∶1"], [1.91, "1,91∶1"], [16 / 9, "16∶9"], [3 / 4, "3∶4"]];
+  const r = width / height;
+  const best = known.reduce((a, b) => (Math.abs(b[0] - r) < Math.abs(a[0] - r) ? b : a));
+  return Math.abs(best[0] - r) < 0.03 ? best[1] : `${width}∶${height}`;
+}
+
+const nbsp = (n: number) => n.toLocaleString("cs-CZ").replace(/\s/g, " ");
+
+export function fileLabel(m: { file_name: string; mime_type: string; width: number | null; height: number | null; size_bytes: number } | null) {
+  if (!m) return { name: "", size: "", type: "" };
+  const size = m.width && m.height ? `${nbsp(m.width)} × ${nbsp(m.height)} px` : `${nbsp(Math.round(m.size_bytes / 1024))} kB`;
+  const type = (m.mime_type.split("/")[1] ?? m.mime_type).replace("quicktime", "mov").replace("jpeg", "jpg").toUpperCase();
+  return { name: m.file_name, size, type };
+}
+
+export function durationLabel(ms: number | null | undefined): string | undefined {
+  if (!ms) return undefined;
+  const s = Math.round(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+type DraftMedia = { file_name: string; mime_type: string; width: number | null; height: number | null; size_bytes: number; duration_ms: number | null; kind: string; url: string };
+
+/** The editor's PostDraft from database rows (media already resolved to signed URLs). */
+export function toPostDraft(input: {
+  post: { id: string; title: string; brief: string; scheduled_at: string | null };
+  timeZone: string;
+  brand: string;
+  campaign: string | null;
+  author: { full_name: string; full_name_genitive: string | null } | null;
+  approver: { full_name: string } | null;
+  sharedMedia: DraftMedia[];
+  variants: {
+    network: PostVariantRow["network"];
+    format: PostFormatValue;
+    ratio: string | null;
+    scheduled_at: string | null;
+    caption: string;
+    text_options: unknown;
+    media: DraftMedia[];
+    account: { name: string; handle: string | null };
+  }[];
+}): PostDraft {
+  const { post, timeZone } = input;
+  const cover = input.sharedMedia.find((m) => m.kind === "image") ?? input.variants.flatMap((v) => v.media).find((m) => m.kind === "image");
+  const variants: PostVariant[] = input.variants.map((v) => {
+    const file = v.media[0] ?? input.sharedMedia[0] ?? null;
+    const when = v.scheduled_at ?? post.scheduled_at;
+    const options = Array.isArray(v.text_options) ? (v.text_options as TextOption[]) : [];
+    return {
+      network: v.network,
+      format: planFormat(v.format),
+      ratio: v.ratio ?? ratioOf(file?.width, file?.height),
+      time: when ? zonedParts(when, timeZone).time : "",
+      text: v.caption,
+      ...(options.length ? { textOptions: options } : {}),
+      file: fileLabel(file),
+      ...(durationLabel(file?.duration_ms) ? { duration: durationLabel(file?.duration_ms) } : {}),
+    };
+  });
+  return {
+    id: post.id,
+    title: post.title,
+    campaign: input.campaign ?? "",
+    brand: input.brand,
+    author: input.author?.full_name ?? "",
+    authorGenitive: input.author?.full_name_genitive ?? input.author?.full_name ?? "",
+    approver: input.approver?.full_name ?? "",
+    date: post.scheduled_at ? zonedParts(post.scheduled_at, timeZone).date : "",
+    brief: post.brief,
+    media: { kind: "photo", src: cover?.url ?? "" },
+    profile: Object.fromEntries(
+      input.variants.map((v) => [v.network, { name: (v.account.handle ?? v.account.name).replace(/^@/, ""), detail: v.account.name }]),
+    ),
+    variants,
+  };
 }

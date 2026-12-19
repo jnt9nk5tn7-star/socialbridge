@@ -2,9 +2,9 @@ import "server-only";
 import type { Network, PostState } from "@/lib/domain";
 import type { ApprovalDecision, PostFormatValue, PostRow } from "@/lib/supabase/database.types";
 import { check, db, ok, signedUrls, type Db } from "./client";
-import { toMonthThemes, toPlannedPosts } from "./map";
-import { utcRangeForLocalDays, zonedInstant } from "./time";
-import type { MonthTheme, PlannedPost, PostDetail } from "./types";
+import { toMonthThemes, toPlannedPosts, toPostDraft } from "./map";
+import { utcRangeForLocalDays, zonedInstant, zonedParts } from "./time";
+import type { MonthTheme, PlannedPost, PostDetail, PostDraft, TextOption } from "./types";
 
 async function workspaceTimeZone(client: Db, workspaceId: string) {
   const ws = check(await client.from("workspaces").select("time_zone").eq("id", workspaceId).single(), "workspace");
@@ -25,12 +25,12 @@ export async function listPlannedPosts(
 
   let q = c
     .from("posts")
-    .select("id, title, state, scheduled_at, published_at, post_variants!inner(id, network, format), post_media(position, variant_id, media_assets(storage_path, kind))")
+    .select("id, title, state, scheduled_at, published_at, post_variants!inner(id, network, format, scheduled_at), post_media(position, variant_id, media_assets(storage_path, kind))")
     .eq("workspace_id", params.workspaceId)
     .or(`and(scheduled_at.gte.${gte},scheduled_at.lt.${lt}),and(published_at.gte.${gte},published_at.lt.${lt})`);
   if (params.network) q = q.eq("post_variants.network", params.network);
   const rows = check(await q, "posts") as unknown as (Pick<PostRow, "id" | "title" | "state" | "scheduled_at" | "published_at"> & {
-    post_variants: { id: string; network: Network; format: PostFormatValue }[];
+    post_variants: { id: string; network: Network; format: PostFormatValue; scheduled_at: string | null }[];
     post_media: { position: number; variant_id: string | null; media_assets: { storage_path: string; kind: string } | null }[];
   })[];
 
@@ -138,6 +138,156 @@ export async function getPostDetail(postId: string, client?: Db): Promise<PostDe
   };
 }
 
+// --- Editor -------------------------------------------------------------------------------------
+
+type MediaJoin = { position: number; variant_id: string | null; media_assets: { kind: string; storage_path: string; file_name: string; mime_type: string; width: number | null; height: number | null; size_bytes: number; duration_ms: number | null } };
+
+/** The editor's PostDraft (same shape as the editor's mock data). */
+export async function getPostDraft(postId: string, client?: Db): Promise<PostDraft | null> {
+  const c = await db(client);
+  const res = await c
+    .from("posts")
+    .select(
+      `id, title, brief, scheduled_at, created_by, approver_id,
+       workspaces(name, time_zone),
+       campaigns(name),
+       post_variants(id, network, format, ratio, scheduled_at, caption, text_options, social_accounts(name, handle)),
+       post_media(position, variant_id, media_assets(kind, storage_path, file_name, mime_type, width, height, size_bytes, duration_ms))`,
+    )
+    .eq("id", postId)
+    .maybeSingle();
+  const row = ok(res, "post") as unknown as null | {
+    id: string; title: string; brief: string; scheduled_at: string | null; created_by: string | null; approver_id: string | null;
+    workspaces: { name: string; time_zone: string };
+    campaigns: { name: string } | null;
+    post_variants: { id: string; network: Network; format: PostFormatValue; ratio: string | null; scheduled_at: string | null; caption: string; text_options: unknown; social_accounts: { name: string; handle: string | null } }[];
+    post_media: MediaJoin[];
+  };
+  if (!row) return null;
+
+  const people = [row.created_by, row.approver_id].filter((x): x is string => Boolean(x));
+  const profiles = people.length
+    ? check(await c.from("profiles").select("id, full_name, full_name_genitive").in("id", people), "profiles")
+    : [];
+  const person = (id: string | null) => profiles.find((p) => p.id === id) ?? null;
+  const urls = await signedUrls(c, row.post_media.map((m) => m.media_assets.storage_path));
+  const media = (variantId: string | null) =>
+    row.post_media
+      .filter((m) => m.variant_id === variantId)
+      .sort((a, b) => a.position - b.position)
+      .map((m) => ({ ...m.media_assets, url: urls.get(m.media_assets.storage_path) ?? "" }));
+
+  return toPostDraft({
+    post: row,
+    timeZone: row.workspaces.time_zone,
+    brand: row.workspaces.name,
+    campaign: row.campaigns?.name ?? null,
+    author: person(row.created_by),
+    approver: person(row.approver_id),
+    sharedMedia: media(null),
+    variants: [...row.post_variants]
+      .sort((a, b) => a.network.localeCompare(b.network))
+      .map((v) => ({ ...v, media: media(v.id), account: v.social_accounts })),
+  });
+}
+
+export type DraftVariantInput = {
+  socialAccountId: string;
+  format: PostFormatValue;
+  /** HH:MM local; empty = the post's time */
+  time?: string;
+  text: string;
+  ratio?: string | null;
+  textOptions?: TextOption[];
+  selectedTextOption?: string | null;
+  firstComment?: string | null;
+  linkUrl?: string | null;
+  settings?: Record<string, unknown>;
+  /** Media only for this network; leave out to use the post's shared media. */
+  mediaAssetIds?: string[];
+};
+
+/**
+ * Saves the editor in one go: creates the post (no id) or updates it, its variants (profiles left
+ * out are removed) and media. The post's time is its earliest variant time on `date`.
+ */
+export async function savePostDraft(
+  input: {
+    workspaceId: string;
+    id?: string;
+    title: string;
+    brief?: string;
+    campaignId?: string | null;
+    approverId?: string | null;
+    /** YYYY-MM-DD local; leave out for a draft without a date */
+    date?: string | null;
+    mediaAssetIds?: string[];
+    variants: DraftVariantInput[];
+  },
+  client?: Db,
+): Promise<string> {
+  const c = await db(client);
+  const timeZone = await workspaceTimeZone(c, input.workspaceId);
+  const times = input.variants.map((v) => v.time).filter((t): t is string => Boolean(t)).sort();
+  const postTime = times[0] ?? "09:00";
+  const at = (time?: string) => (input.date ? zonedInstant(input.date, time || postTime, timeZone).toISOString() : null);
+  const fields = {
+    title: input.title,
+    brief: input.brief ?? "",
+    campaign_id: input.campaignId ?? null,
+    approver_id: input.approverId ?? null,
+    scheduled_at: at(postTime),
+  };
+
+  let postId = input.id;
+  if (postId) {
+    ok(await c.from("posts").update(fields).eq("id", postId), "update post");
+  } else {
+    const { data: user } = await c.auth.getUser();
+    if (!user.user) throw new Error("Nepřihlášený uživatel.");
+    postId = check(
+      await c.from("posts").insert({ ...fields, workspace_id: input.workspaceId, created_by: user.user.id }).select("id").single(),
+      "create post",
+    ).id;
+  }
+
+  const keep = input.variants.map((v) => v.socialAccountId);
+  let stale = c.from("post_variants").delete().eq("post_id", postId);
+  if (keep.length) stale = stale.not("social_account_id", "in", `(${keep.join(",")})`);
+  ok(await stale, "remove variants");
+
+  const saved = check(
+    await c
+      .from("post_variants")
+      .upsert(
+        input.variants.map((v) => ({
+          post_id: postId!,
+          social_account_id: v.socialAccountId,
+          format: v.format,
+          caption: v.text,
+          ratio: v.ratio ?? null,
+          scheduled_at: v.time && v.time !== postTime ? at(v.time) : null,
+          text_options: (v.textOptions ?? []) as never,
+          selected_text_option: v.selectedTextOption ?? null,
+          first_comment: v.firstComment ?? null,
+          link_url: v.linkUrl ?? null,
+          settings: (v.settings ?? {}) as never,
+        })),
+        { onConflict: "post_id,social_account_id" },
+      )
+      .select("id, social_account_id"),
+    "save variants",
+  );
+
+  if (input.mediaAssetIds) await setPostMedia(postId, input.mediaAssetIds, null, c);
+  for (const v of input.variants) {
+    if (!v.mediaAssetIds) continue;
+    const variantId = saved.find((x) => x.social_account_id === v.socialAccountId)?.id;
+    if (variantId) await setPostMedia(postId, v.mediaAssetIds, variantId, c);
+  }
+  return postId;
+}
+
 // --- Writes ------------------------------------------------------------------------------------
 
 export type VariantInput = {
@@ -182,7 +332,14 @@ export async function updatePost(
   if (patch.campaignId !== undefined) update.campaign_id = patch.campaignId;
   if (patch.date) {
     const post = check(await c.from("posts").select("workspace_id").eq("id", postId).single(), "post");
-    update.scheduled_at = zonedInstant(patch.date, patch.time ?? "09:00", await workspaceTimeZone(c, post.workspace_id)).toISOString();
+    const timeZone = await workspaceTimeZone(c, post.workspace_id);
+    update.scheduled_at = zonedInstant(patch.date, patch.time ?? "09:00", timeZone).toISOString();
+    // variants with their own time keep their local time on the new date
+    const variants = check(await c.from("post_variants").select("id, scheduled_at").eq("post_id", postId).not("scheduled_at", "is", null), "variants");
+    for (const v of variants) {
+      const time = zonedParts(v.scheduled_at!, timeZone).time;
+      ok(await c.from("post_variants").update({ scheduled_at: zonedInstant(patch.date, time, timeZone).toISOString() }).eq("id", v.id), "move variant");
+    }
   }
   ok(await c.from("posts").update(update).eq("id", postId), "update post");
 }

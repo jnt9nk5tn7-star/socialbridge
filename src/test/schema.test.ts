@@ -180,3 +180,31 @@ describe("inquiries", () => {
     expect(all.rows).toEqual([{ status: "new" }, { status: "new" }]);
   });
 });
+
+describe("per-network times", () => {
+  it("a variant with its own time is published then, and follows its own changes", async () => {
+    const postId = await newPost(ws.owner);
+    await asUser(pg, ws.owner, (tx) =>
+      tx.query("update public.post_variants set scheduled_at = '2027-01-10T15:00:00Z' where post_id = $1 and network = 'linkedin'", [postId]),
+    );
+    await asUser(pg, ws.owner, (tx) => tx.query("select public.schedule_post($1)", [postId]));
+    const at = async () =>
+      (await pg.query<{ network: string; next_attempt_at: Date }>(
+        "select network, next_attempt_at from public.publications where post_id = $1 and status = 'queued' order by network",
+        [postId],
+      )).rows.map((r) => [r.network, r.next_attempt_at.toISOString()]);
+    expect(await at()).toEqual([
+      ["instagram", "2027-01-10T09:00:00.000Z"],
+      ["linkedin", "2027-01-10T15:00:00.000Z"],
+    ]);
+    // moving the post moves only the variant without its own time
+    await asUser(pg, ws.owner, (tx) => tx.query("update public.posts set scheduled_at = '2027-01-11T09:00:00Z' where id = $1", [postId]));
+    await asUser(pg, ws.owner, (tx) =>
+      tx.query("update public.post_variants set scheduled_at = '2027-01-11T16:00:00Z' where post_id = $1 and network = 'linkedin'", [postId]),
+    );
+    expect(await at()).toEqual([
+      ["instagram", "2027-01-11T09:00:00.000Z"],
+      ["linkedin", "2027-01-11T16:00:00.000Z"],
+    ]);
+  });
+});

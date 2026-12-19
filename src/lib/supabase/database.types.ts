@@ -37,7 +37,15 @@ type Table<Row, R extends keyof Row, ReadOnly extends keyof Row = never> = {
   Relationships: [];
 };
 
-export type ProfileRow = { id: string; full_name: string; avatar_url: string | null; created_at: Timestamp; updated_at: Timestamp };
+export type ProfileRow = {
+  id: string;
+  full_name: string;
+  /** "Kláry Veselé" for Czech texts such as "Námět od …"; null = use full_name */
+  full_name_genitive: string | null;
+  avatar_url: string | null;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+};
 
 export type WorkspaceRow = {
   id: string;
@@ -132,6 +140,8 @@ export type PostRow = {
   state: PostStateValue;
   scheduled_at: Timestamp | null;
   published_at: Timestamp | null;
+  brief: string;
+  approver_id: string | null;
   created_by: string | null;
   created_at: Timestamp;
   updated_at: Timestamp;
@@ -147,6 +157,11 @@ export type PostVariantRow = {
   first_comment: string | null;
   link_url: string | null;
   settings: Json;
+  /** null = the post's time */
+  scheduled_at: Timestamp | null;
+  ratio: string | null;
+  text_options: Json;
+  selected_text_option: string | null;
   created_at: Timestamp;
   updated_at: Timestamp;
 };

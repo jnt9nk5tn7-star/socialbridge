@@ -96,3 +96,42 @@ export type PostResult = {
   engagement: number;
   capturedOn: string | null;
 };
+
+/** Editor shapes (PostDraft, PostVariant, TextOption, PostMedia in src/lib/domain.ts on feat/phase-2-plan). */
+export type TextOption = { id: string; title: string; text: string; action: string };
+
+export type PostMedia =
+  | { kind: "photo"; src: string }
+  | { kind: "night"; src: string }
+  | { kind: "tile"; lines: [string, string]; icon: "mountain" | "layers" };
+
+export type PostVariant = {
+  network: Network;
+  format: PostFormat;
+  /** e.g. "9∶16" */
+  ratio: string;
+  /** HH:MM on the post's date, in the workspace time zone. */
+  time: string;
+  text: string;
+  textOptions?: TextOption[];
+  /** "sever-noc-reel.mp4", "1 080 × 1 920 px", "MP4" */
+  file: { name: string; size: string; type: string };
+  /** "0:18" */
+  duration?: string;
+};
+
+export type PostDraft = {
+  id: string;
+  title: string;
+  campaign: string;
+  brand: string;
+  author: string;
+  authorGenitive: string;
+  approver: string;
+  /** YYYY-MM-DD in the workspace time zone. */
+  date: string;
+  brief: string;
+  media: PostMedia;
+  profile: Partial<Record<Network, { name: string; detail: string }>>;
+  variants: PostVariant[];
+};
