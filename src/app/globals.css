@@ -63,9 +63,21 @@
   --cal-head-weekend: var(--muted);
   --cal-outside: #f8f6f3;
   --cal-outside-text: #b4a9a1;
-  --cal-weekend-busy: #fdfbf9;
+  --cal-weekend: #fdfbf9;
   --cal-today: #fff8f3;
   --cal-week-label: #9b8d85;
+
+  /* post cards in the calendar ("Příspěvek dne"), tinted by state */
+  --card-published: #edf6f0;
+  --card-scheduled: #fdf0e9;
+  --card-pending: #fff4df;
+  --card-draft: #f2f0ee;
+  --card-changes: var(--state-changes-bg);
+  --card-confirm: var(--state-confirm-bg);
+  /* "Volný termín": dashed add-post slot */
+  --slot-bg: var(--hint);
+  --slot-border: #e7ae94;
+  --slot-text: var(--primary);
 
   --shadow-button: 0 2px 3px #0f1a3d17;
   --theme-transition: 320ms;
@@ -108,9 +120,15 @@
   --cal-head-weekend: #d4c5b9;
   --cal-outside: #1b1816;
   --cal-outside-text: #988a80;
-  --cal-weekend-busy: #201c1a;
+  --cal-weekend: #201c1a;
   --cal-today: #38271f;
   --cal-week-label: #b1a49b;
+
+  --card-published: #263c33;
+  --card-scheduled: #4a3025;
+  --card-pending: #493720;
+  --card-draft: #39332f;
+  --slot-border: #d98c66;
 
   /* dots from the dark legend; chip tints sampled from the dark calendar */
   --state-published-dot: #7dceab;

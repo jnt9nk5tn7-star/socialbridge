@@ -27,3 +27,24 @@ export const POST_STATE_LABEL: Record<PostState, string> = {
   changes_requested: "K úpravě",
   awaiting_confirmation: "Čeká na potvrzení",
 };
+
+/** Shorter labels where the calendar has little room ("Ke schv." in the month grid). */
+export const POST_STATE_SHORT_LABEL: Record<PostState, string> = {
+  ...POST_STATE_LABEL,
+  pending_approval: "Ke schv.",
+  awaiting_confirmation: "Potvrzení",
+};
+
+/** One network variant of a post placed in the plan. */
+export type PlannedPost = {
+  id: string;
+  title: string;
+  network: Network;
+  /** Local date in the workspace time zone, YYYY-MM-DD. */
+  date: string;
+  /** Local time, HH:MM. */
+  time: string;
+  state: PostState;
+  /** Thumbnail URL. */
+  image: string;
+};

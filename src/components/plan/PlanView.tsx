@@ -9,7 +9,7 @@ import { NetworkBadge } from "@/components/ui/NetworkBadge";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { StateLegend } from "@/components/ui/StateBadge";
 import { MONTHS } from "@/lib/calendar";
-import { NETWORK_LABEL, NETWORKS, type Network } from "@/lib/domain";
+import { NETWORK_LABEL, NETWORKS, type Network, type PlannedPost } from "@/lib/domain";
 import { MonthGrid } from "./MonthGrid";
 
 type Scale = "week" | "month" | "quarter" | "list";
@@ -31,12 +31,21 @@ const FILTER_WIDTH: Record<Network | "all", number> = {
 };
 
 /** `today` is the workspace date as YYYY-MM-DD, computed on the server. */
-export function PlanView({ today: todayKey, renewNetwork }: { today: string; renewNetwork?: Network }) {
+export function PlanView({
+  today: todayKey,
+  posts,
+  renewNetwork,
+}: {
+  today: string;
+  posts: PlannedPost[];
+  renewNetwork?: Network;
+}) {
   const [y, m, d] = todayKey.split("-").map(Number);
   const today = new Date(y, m - 1, d);
   const [cursor, setCursor] = useState({ year: today.getFullYear(), month: today.getMonth() });
   const [scale, setScale] = useState<Scale>("month");
   const [filter, setFilter] = useState<Network | "all">("all");
+  const visiblePosts = filter === "all" ? posts : posts.filter((post) => post.network === filter);
 
   const shiftMonth = (delta: number) =>
     setCursor(({ year, month }) => {
@@ -112,7 +121,13 @@ export function PlanView({ today: todayKey, renewNetwork }: { today: string; ren
 
       <div className="mt-5">
         {scale === "month" ? (
-          <MonthGrid year={cursor.year} month={cursor.month} today={today} />
+          <MonthGrid
+            year={cursor.year}
+            month={cursor.month}
+            today={today}
+            posts={visiblePosts}
+            onOpenWeek={() => setScale("week")}
+          />
         ) : (
           <div className="flex h-[300px] items-center justify-center rounded-[18px] border border-dashed border-line text-[15px] font-semibold text-muted">
             Zobrazení „{SCALES.find((s) => s.value === scale)?.label}“ přijde ve fázi 2.
