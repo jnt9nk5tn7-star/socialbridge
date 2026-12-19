@@ -88,3 +88,43 @@ export type LibraryItem = {
   /** Where the card opens: the post detail, or the editor for a draft without a date. */
   href: string;
 };
+
+/** An alternative caption offered in "Upravit text" ("Otázka pro publikum", "Praktický tip"). */
+export type TextOption = { id: string; title: string; text: string; /** "Použít otázku" */ action: string };
+
+/** One network's version of a post in the editor ("Varianta"). */
+export type PostVariant = {
+  network: Network;
+  format: PostFormat;
+  /** Aspect ratio as the design writes it, e.g. "9∶16". */
+  ratio: string;
+  /** Publication time HH:MM on the post's date, in the workspace time zone. */
+  time: string;
+  text: string;
+  /** Other captions to choose from; the first one is the variant's text. */
+  textOptions?: TextOption[];
+  /** The attached file: "sever-noc-reel.mp4", "1 080 × 1 920 px", "MP4". */
+  file: { name: string; size: string; type: string };
+  /** Length of a video, "0:18". */
+  duration?: string;
+};
+
+/** A post being prepared from a brief ("Zadání") into variants for each network. */
+export type PostDraft = {
+  id: string;
+  title: string;
+  campaign: string;
+  /** Brand the post speaks for: "Sever Outdoor". */
+  brand: string;
+  /** Who wrote the brief (also in the genitive, "Námět od Kláry Veselé"), and who approves the post. */
+  author: string;
+  authorGenitive: string;
+  approver: string;
+  /** YYYY-MM-DD in the workspace time zone. */
+  date: string;
+  brief: string;
+  media: PostMedia;
+  /** Profile the post is published from, per network: "sever.outdoor", "Sever Outdoor". */
+  profile: Partial<Record<Network, { name: string; detail: string }>>;
+  variants: PostVariant[];
+};

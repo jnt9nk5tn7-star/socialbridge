@@ -1,4 +1,4 @@
-import type { LibraryItem, Network, PlannedPost, PostDetail, PostFormat, PostState } from "./domain";
+import type { LibraryItem, Network, PlannedPost, PostDetail, PostDraft, PostFormat, PostState } from "./domain";
 
 /**
  * Demo workspace from the prototype (brand "Sever"). Replaced by Supabase data
@@ -289,3 +289,60 @@ export const demoLibrary: LibraryItem[] = [
     href: postHref("2026-12-17", "16:00"),
   },
 ];
+
+/** "Noc pod hvězdami": the brief and its two variants from the editor screens 07–09, 18, 48 and 49. */
+export const demoDraft: PostDraft = {
+  id: "noc-pod-hvezdami",
+  title: "Noc pod hvězdami",
+  campaign: "Zimní výpravy",
+  brand: "Sever Outdoor",
+  author: "Klára Veselá",
+  authorGenitive: "Kláry Veselé",
+  approver: "Jakub Čech",
+  date: "2026-12-18",
+  brief: "Na Instagramu pozveme lidi na noční výpravu. Na LinkedInu ukážeme, jak vznikaly fotografie pro zimní kampaň.",
+  media: { kind: "night", src: IMAGE.ledovec },
+  profile: {
+    instagram: { name: "sever.outdoor", detail: "Česká republika" },
+    linkedin: { name: "Sever Outdoor", detail: "Outdoorové vybavení" },
+  },
+  variants: [
+    {
+      network: "instagram",
+      format: "reel",
+      ratio: "9∶16",
+      time: "18:30",
+      text: "Kdy jsi naposledy viděl Mléčnou dráhu? Vyraz za tmy nad hranici lesa. Ulož si tip na příští jasnou noc.",
+      textOptions: [
+        {
+          id: "otazka",
+          title: "Otázka pro publikum",
+          action: "Použít otázku",
+          text: "Kdy jsi naposledy viděl Mléčnou dráhu? Vyraz za tmy nad hranici lesa. Ulož si tip na příští jasnou noc.",
+        },
+        {
+          id: "tip",
+          title: "Praktický tip",
+          action: "Použít praktický tip",
+          text: "Vydej se na místa, kde je ještě skutečná tma. Přibal čelovku a teplou vrstvu. Ulož si tenhle tip na příští jasnou noc.",
+        },
+      ],
+      file: { name: "sever-noc-reel.mp4", size: "1 080 × 1 920 px", type: "MP4" },
+      duration: "0:18",
+    },
+    {
+      network: "linkedin",
+      format: "photo",
+      ratio: "4∶5",
+      time: "08:15",
+      text: "Naše nová série Noc pod hvězdami začala jedinou otázkou. Kam ještě nedosáhne světlo z města? Podívejte se do zákulisí nočního focení v horách.",
+      file: { name: "sever-noc-foto.jpg", size: "1 080 × 1 350 px", type: "JPG" },
+    },
+  ],
+};
+
+/** "Inspirace z výsledků" next to a new post's brief (07): a published post worth repeating. */
+export const demoInspiration = {
+  title: "Ráno na hřebeni",
+  text: "Na 100 zasažených účtů připadlo 5 uložení. Zkus stejnou výzvu v novém příspěvku.",
+};

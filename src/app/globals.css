@@ -81,13 +81,30 @@
   /* week view cards and "Volno" ("Týdenní kalendář") */
   --week-card: var(--bg);
 
+  /* post editor ("Editor variant", "Časová osa vydání") */
+  --well: var(--bg); /* inset rows: variant switch, attached media, schedule rows */
+  --field: var(--paper); /* the post text box */
+  --mint: #e7f5eb;
+  --green: #29755b;
+  --lilac: var(--state-confirm-bg);
+  --purple: var(--state-confirm-fg);
+  --step-idle: #f3f0ed;
+  --step-line: #e6dfda;
+  --step-line-done: #cb967c;
+  /* "Médium / 8": the night-sky overlay of "Noc pod hvězdami" */
+  --night: #14255f;
+  --star: #ffffff;
+  --video-chip: #142040a6;
+  --on-video-chip: #ffffff;
+
   --shadow-button: 0 2px 3px #0f1a3d17;
+  --shadow-card: 0 3px 4.5px #0f1a3d08;
   --theme-transition: 320ms;
 }
 
 [data-theme="dark"] {
   --bg: #191614;
-  --paper: #211d1b;
+  --paper: #25211f; /* cards; the navigation keeps #211d1b */
   --ink: #fff6ea;
   --text: #e6d9ce;
   --muted: #d4c5b9;
@@ -132,6 +149,18 @@
   --card-draft: #39332f;
   --slot-border: #d98c66;
   --week-card: #302a26;
+
+  --well: #302a26;
+  --field: #302a26;
+  --mint: #203c31;
+  --green: #8cdcb0;
+  --step-idle: #403730;
+  --step-line: #51453c;
+  --step-line-done: #b8795b;
+  --night: #211c19;
+  --star: #302a26;
+  --video-chip: #211c19a6;
+  --on-video-chip: #fff6ea;
 
   /* dots from the dark legend; chip tints sampled from the dark calendar */
   --state-published-dot: #7dceab;
@@ -180,6 +209,16 @@
   --color-segment-text: var(--segment-text);
   --color-legend-text: var(--legend-text);
   --color-filter-text: var(--filter-text);
+  --color-espresso: var(--espresso);
+  --color-well: var(--well);
+  --color-field: var(--field);
+  --color-mint: var(--mint);
+  --color-green: var(--green);
+  --color-lilac: var(--lilac);
+  --color-purple: var(--purple);
+  --color-step-idle: var(--step-idle);
+  --color-step-line: var(--step-line);
+  --color-step-line-done: var(--step-line-done);
 
   --color-instagram: #df357d;
   --color-facebook: #1877f2;

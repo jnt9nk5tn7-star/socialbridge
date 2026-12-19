@@ -17,6 +17,22 @@ export const MONTHS = [
   "Prosinec",
 ] as const;
 
+/** Month names in the genitive, as dates are written: "18. prosince". */
+const MONTHS_GENITIVE = [
+  "ledna",
+  "února",
+  "března",
+  "dubna",
+  "května",
+  "června",
+  "července",
+  "srpna",
+  "září",
+  "října",
+  "listopadu",
+  "prosince",
+] as const;
+
 export type DayCell = {
   date: Date;
   key: string; // YYYY-MM-DD
@@ -87,6 +103,17 @@ export function fromKey(key: string) {
 /** "30. 11." */
 export function shortDate(date: Date) {
   return `${date.getDate()}. ${date.getMonth() + 1}.`;
+}
+
+/** "Pátek 18. prosince", or with the year "Pátek 18. prosince 2026". */
+export function longDate(date: Date, withYear = false) {
+  const text = `${WEEKDAYS[(date.getDay() + 6) % 7]} ${date.getDate()}. ${MONTHS_GENITIVE[date.getMonth()]}`;
+  return withYear ? `${text} ${date.getFullYear()}` : text;
+}
+
+/** "Pá 18. 12." */
+export function weekdayShortDate(date: Date) {
+  return `${WEEKDAYS_SHORT[(date.getDay() + 6) % 7]} ${shortDate(date)}`;
 }
 
 /** Week range as in the prototype: "30. 11. – 6. 12. 2026", "28. 12. – 3. 1. 2027". */
