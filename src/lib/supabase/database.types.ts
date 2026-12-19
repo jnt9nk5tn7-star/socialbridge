@@ -219,6 +219,18 @@ export type AccountMetricsDailyRow = {
   captured_at: Timestamp;
 };
 
+export type InquiryRow = {
+  id: string;
+  created_at: Timestamp;
+  team_size: "1" | "2-5" | "6-15" | "16+" | null;
+  profile_count: "1-3" | "4-10" | "11-30" | "31+" | null;
+  contact_name: string;
+  contact_email: string;
+  organization: string;
+  source: string;
+  status: "new" | "contacted" | "won" | "lost" | "spam";
+};
+
 type Ro = "id" | "created_at" | "updated_at";
 
 export type Database = {
@@ -239,6 +251,7 @@ export type Database = {
       publications: Table<PublicationRow, "workspace_id" | "post_id" | "variant_id" | "social_account_id" | "network" | "scheduled_at" | "next_attempt_at", Ro>;
       post_metrics: Table<PostMetricsRow, "publication_id" | "captured_on" | "workspace_id" | "social_account_id" | "network", "engagement">;
       account_metrics_daily: Table<AccountMetricsDailyRow, "social_account_id" | "day" | "workspace_id" | "network">;
+      inquiries: Table<InquiryRow, "contact_name" | "contact_email" | "organization", "id" | "created_at">;
     };
     Views: {
       publication_latest_metrics: { Row: PostMetricsRow; Relationships: [] };

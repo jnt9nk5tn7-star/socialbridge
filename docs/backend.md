@@ -16,6 +16,8 @@
 | `publications`, `publication_attempts` | One publication per variant once scheduled, and every try at the network. |
 | `post_metrics`, `account_metrics_daily` | Common metrics (impressions, reach, views, likes, comments, shares, saves, clicks, engagement) plus the raw answer, one row per post or profile per day. |
 
+`inquiries` (`20261219210200_inquiries.sql`) holds the website's inquiry form: anon and signed-in users may only insert a new one (status `new`, source `web`), only the service role reads.
+
 `workspaces` gains `suspended_at` (admin contract) and `requires_approval` (default on).
 
 ### Post states

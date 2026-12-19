@@ -152,3 +152,31 @@ describe("admin snapshot", () => {
     expect(rows[0].s.connections).toHaveLength(4);
   });
 });
+
+describe("inquiries", () => {
+  it("anyone can submit, nobody but the server reads", async () => {
+    const insert = (role: string) =>
+      pg.transaction(async (tx) => {
+        await tx.query(`set local role ${role}`);
+        await tx.query(
+          "insert into public.inquiries (team_size, profile_count, contact_name, contact_email, organization) values ('2-5', '4-10', 'Jana', 'jana@example.cz', 'Sever')",
+        );
+      });
+    await insert("anon");
+    await insert("authenticated");
+    await expect(
+      pg.transaction(async (tx) => {
+        await tx.query("set local role anon");
+        return tx.query("select * from public.inquiries");
+      }),
+    ).rejects.toThrow(/permission denied/);
+    await expect(
+      pg.transaction(async (tx) => {
+        await tx.query("set local role anon");
+        await tx.query("insert into public.inquiries (contact_name, contact_email, organization, status) values ('x', 'x@y.cz', 'o', 'won')");
+      }),
+    ).rejects.toThrow(/row-level security/);
+    const all = await pg.query("select status from public.inquiries");
+    expect(all.rows).toEqual([{ status: "new" }, { status: "new" }]);
+  });
+});
