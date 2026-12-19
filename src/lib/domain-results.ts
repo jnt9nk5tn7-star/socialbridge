@@ -1,4 +1,4 @@
-import type { Network } from "./domain";
+import type { Network, PostFormat, PostState } from "./domain";
 
 /**
  * Shapes of the "Výsledky" screens (19–24, 28–47 in the prototype). Values arrive formatted
@@ -106,4 +106,32 @@ export type NetworkReport = {
   advice: { title: string; finding: string; plan: string };
   /** "18 z 19 příspěvků   /   Srovnání se 17. 10. – 13. 11.   /   …" */
   footer: string;
+};
+
+/** What the left card of a post detail shows: a photo, or a typographic tile (Figma "Médium / 19"). */
+export type PostMedia = { image: string } | { tile: { lines: [string, string]; tone: "espresso" | "apricot" } };
+
+/**
+ * Right card of a post detail (screens 30–40): results of a published post, or the release
+ * details of one that is still waiting.
+ */
+export type PostRecordPanel =
+  | { kind: "performance"; window: "live" | "72h"; metrics: { label: string; value: string }[] }
+  | { kind: "release"; mode: "ready" | "missing_access" | "draft"; approval: string };
+
+/** A post opened from the plan or from the results ("30 / Východ nad ledovcem" … "40 / První cesta na stěnu"). */
+export type PostRecord = {
+  slug: string;
+  title: string;
+  network: Network;
+  format: PostFormat;
+  state: PostState;
+  /** YYYY-MM-DD and HH:MM in Europe/Prague, as PlannedPost. */
+  date: string;
+  time: string;
+  media: PostMedia;
+  caption: string;
+  campaign: string;
+  author: string;
+  panel: PostRecordPanel;
 };

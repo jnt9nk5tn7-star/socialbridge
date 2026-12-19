@@ -1,5 +1,15 @@
 import { resultPostHref } from "@/components/results/routes";
-import type { ChartMetric, NetworkReport, NetworkResults, PostResult, RankedPost, ResultChart, ResultPeriod } from "./domain-results";
+import type { PostDetail } from "./domain";
+import type {
+  ChartMetric,
+  NetworkReport,
+  NetworkResults,
+  PostRecord,
+  PostResult,
+  RankedPost,
+  ResultChart,
+  ResultPeriod,
+} from "./domain-results";
 
 /**
  * Demo results of "Sever Outdoor" from the prototype (Figma 4:20–4:41, 9:575, 10:1139–10:1142).
@@ -239,3 +249,205 @@ export const demoReports: Record<ResultPeriod, NetworkReport> = {
     footer: "4 ze 4 příspěvků   /   Srovnání s 28. 11. – 4. 12.   /   Prvních 72 hodin po vydání   /   Modelová data",
   },
 };
+
+const CAMPAIGN = { campaign: "Zimní výpravy", author: "Klára Veselá" };
+const APPROVED = "Jakub Čech   ·   14. 12.";
+
+function live(reach: string, saves: string, rate: string) {
+  return {
+    kind: "performance" as const,
+    window: "live" as const,
+    metrics: [
+      { label: "Dosah", value: reach },
+      { label: "Uložení", value: saves },
+      { label: "Míra uložení", value: rate },
+    ],
+  };
+}
+
+function after72h(reach: string, saves: string, rate: string) {
+  return { ...live(reach, saves, rate), window: "72h" as const };
+}
+
+/**
+ * Posts of the December plan opened from a card (30–38) or from "Vybrané Reels" (39, 40).
+ * Matched to the plan's demo posts by date and time; the titles are the full ones from the
+ * detail screens.
+ */
+export const demoPostRecords: PostRecord[] = [
+  {
+    slug: "vychod-nad-ledovcem",
+    title: "Východ nad ledovcem",
+    network: "instagram",
+    format: "reel",
+    state: "published",
+    date: "2026-12-14",
+    time: "07:30",
+    media: { image: IMAGE.ledovec },
+    caption: "První světlo na ledovci. Tak začíná naše zimní série z hor.",
+    ...CAMPAIGN,
+    panel: live("9 720", "283", "2,91 %"),
+  },
+  {
+    slug: "batoh-na-jeden-den",
+    title: "Batoh na jeden den",
+    network: "facebook",
+    format: "photo",
+    state: "published",
+    date: "2026-12-14",
+    time: "14:00",
+    media: { image: IMAGE.batoh },
+    caption: "Na jednodenní výlet stačí dvacet litrů. Co v batohu nikdy nenecháváte doma?",
+    ...CAMPAIGN,
+    panel: live("12 640", "253", "2,00 %"),
+  },
+  {
+    slug: "jezero-pred-zimou",
+    title: "Jezero před zimou",
+    network: "instagram",
+    format: "carousel",
+    state: "published",
+    date: "2026-12-15",
+    time: "09:00",
+    media: { image: IMAGE.jezero },
+    caption: "U jezera už je ráno pod nulou. Tři zastávky, ze kterých se ti nebude chtít domů.",
+    ...CAMPAIGN,
+    panel: live("8 610", "191", "2,22 %"),
+  },
+  {
+    slug: "po-praci-na-stenu",
+    title: "Po práci na stěnu",
+    network: "tiktok",
+    format: "video",
+    state: "scheduled",
+    date: "2026-12-15",
+    time: "17:30",
+    media: { image: IMAGE.stena },
+    caption: "Zavři notebook a vezmi lezečky. Dneska se potkáme na stěně.",
+    ...CAMPAIGN,
+    panel: { kind: "release", mode: "missing_access", approval: APPROVED },
+  },
+  {
+    slug: "z-deniku-vyprav",
+    title: "Z deníku výprav",
+    network: "linkedin",
+    format: "photo",
+    state: "scheduled",
+    date: "2026-12-16",
+    time: "08:45",
+    media: { tile: { lines: ["DENÍK", "VÝPRAV"], tone: "espresso" } },
+    caption: "Proč si ještě pořád vedeme papírový deník? O výpravách píšeme od první cesty do hor.",
+    ...CAMPAIGN,
+    panel: { kind: "release", mode: "ready", approval: APPROVED },
+  },
+  {
+    slug: "vecer-u-ohne",
+    title: "Večer u ohně",
+    network: "instagram",
+    format: "photo",
+    state: "scheduled",
+    date: "2026-12-17",
+    time: "16:00",
+    media: { image: IMAGE.ohen },
+    caption: "Poslední světlo večera, parta přátel a dobře rozdělaný oheň.",
+    ...CAMPAIGN,
+    panel: { kind: "release", mode: "ready", approval: APPROVED },
+  },
+  {
+    slug: "zimni-vybava",
+    title: "Zimní výbava",
+    network: "facebook",
+    format: "photo",
+    state: "scheduled",
+    date: "2026-12-19",
+    time: "10:00",
+    media: { tile: { lines: ["ZIMNÍ", "VÝBAVA"], tone: "apricot" } },
+    caption: "Jak se obléct na zimní přechod? Rozdělte si výbavu do tří vrstev.",
+    ...CAMPAIGN,
+    panel: { kind: "release", mode: "ready", approval: APPROVED },
+  },
+  {
+    slug: "cesta-k-jezeru",
+    title: "Cesta k jezeru",
+    network: "instagram",
+    format: "reel",
+    state: "draft",
+    date: "2026-12-19",
+    time: "18:00",
+    media: { image: IMAGE.jezero },
+    caption: "Vydejte se po břehu k poslednímu domu s výhledem.",
+    ...CAMPAIGN,
+    panel: { kind: "release", mode: "draft", approval: "Zatím neodesláno" },
+  },
+  {
+    slug: "vikend-v-udoli",
+    title: "Víkend v údolí",
+    network: "instagram",
+    format: "carousel",
+    state: "scheduled",
+    date: "2026-12-20",
+    time: "10:30",
+    media: { image: IMAGE.udoli },
+    caption: "Pět zastávek v údolí, kam se vždycky rádi vracíme.",
+    ...CAMPAIGN,
+    panel: { kind: "release", mode: "ready", approval: APPROVED },
+  },
+  {
+    slug: "podzim-v-udoli",
+    title: "Podzim v údolí",
+    network: "instagram",
+    format: "reel",
+    state: "published",
+    date: "2026-12-07",
+    time: "08:15",
+    media: { image: IMAGE.udoli },
+    caption: "Průvodce naším oblíbeným údolím před prvním sněhem.",
+    ...CAMPAIGN,
+    panel: after72h("26 200", "1 048", "4,00 %"),
+  },
+  {
+    slug: "prvni-cesta-na-stenu",
+    title: "První cesta na stěnu",
+    network: "instagram",
+    format: "reel",
+    state: "published",
+    date: "2026-12-09",
+    time: "06:30",
+    media: { image: IMAGE.stena },
+    caption: "Začínáš lézt? Tři postřehy z první lekce na skále.",
+    ...CAMPAIGN,
+    panel: after72h("21 600", "648", "3,00 %"),
+  },
+];
+
+/**
+ * Detail record of a plan post: the prototype's screen where there is one, otherwise the
+ * post's own data with the panel its state calls for.
+ */
+export function demoPostRecord(post: PostDetail): PostRecord {
+  const known = demoPostRecords.find((item) => item.date === post.date && item.time === post.time);
+  if (known) return known;
+  const panel: PostRecord["panel"] =
+    post.state === "published"
+      ? live("–", "–", "–")
+      : post.state === "draft"
+        ? { kind: "release", mode: "draft", approval: "Zatím neodesláno" }
+        : {
+            kind: "release",
+            mode: "ready",
+            approval: post.state === "scheduled" ? APPROVED : "Čeká na schválení",
+          };
+  return {
+    slug: post.id,
+    title: post.title,
+    network: post.network,
+    format: post.format,
+    state: post.state,
+    date: post.date,
+    time: post.time,
+    media: { image: post.image },
+    caption: post.caption,
+    ...CAMPAIGN,
+    panel,
+  };
+}
