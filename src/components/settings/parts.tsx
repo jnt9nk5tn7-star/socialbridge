@@ -100,12 +100,13 @@ export function SettingsTabs({ active }: { active: SettingsTab }) {
   );
 }
 
-export type ButtonTone = "primary" | "outline" | "ghost" | "danger" | "danger-soft";
+export type ButtonTone = "primary" | "outline" | "ghost" | "soft" | "danger" | "danger-soft";
 
 const BUTTON_TONE: Record<ButtonTone, string> = {
   primary: "bg-primary font-bold text-on-primary hover:brightness-[1.06]",
   outline: "border border-line bg-paper font-semibold text-ink hover:bg-hint",
   ghost: "font-semibold text-primary hover:bg-hint",
+  soft: "bg-hint font-semibold text-primary hover:brightness-[0.97]",
   danger: "bg-[var(--state-changes-fg)] font-semibold text-on-primary hover:brightness-[1.06]",
   "danger-soft": "bg-[var(--state-changes-bg)] font-semibold text-[var(--state-changes-fg)] hover:brightness-[0.97]",
 };

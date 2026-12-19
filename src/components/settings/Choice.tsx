@@ -12,6 +12,7 @@ export function Choice<T extends string>({
   onChange,
   label,
   small,
+  compact,
   className,
 }: {
   options: { value: T; label: string }[];
@@ -20,13 +21,16 @@ export function Choice<T extends string>({
   label: string;
   /** 50 px well with 42 px options ("deadline", "remind"). */
   small?: boolean;
+  /** 49 px well on the page background with 41 px options ("format", "tone" of the brand profile). */
+  compact?: boolean;
   className?: string;
 }) {
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      className={clsx("flex items-center gap-[3px] rounded-[12px] bg-well px-1", small ? "h-[50px]" : "h-[52px]", className)}
+      className={clsx("flex items-center gap-[3px] rounded-[12px] px-1",
+        compact ? "h-[49px] bg-bg" : small ? "h-[50px] bg-well" : "h-[52px] bg-well", className)}
     >
       {options.map((option) => {
         const active = option.value === value;
@@ -39,7 +43,7 @@ export function Choice<T extends string>({
             onClick={() => onChange(option.value)}
             className={clsx(
               "flex flex-1 items-center justify-center rounded-[9px] border text-[14px] leading-[19px] font-semibold tracking-[-0.01em] whitespace-nowrap text-text transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-primary",
-              small ? "h-[42px]" : "h-11",
+              compact ? "h-[41px]" : small ? "h-[42px]" : "h-11",
               active ? "border-[var(--choice-border)] bg-paper" : "border-transparent hover:text-ink",
             )}
           >
