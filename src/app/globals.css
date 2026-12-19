@@ -189,3 +189,131 @@ body {
     --theme-transition: 0ms;
   }
 }
+
+/*
+ * Presentation website, sign-in and inquiry (Figma page "Prezentační web").
+ * Light values come from the design context; dark values were sampled
+ * from the night variants of the same frames.
+ */
+:root {
+  --web-bg: #fffcf7;
+  --web-section: #ffffff;
+  --web-raised: #ffffff;
+  --web-steps: #faf6f0;
+  --web-body: #574944;
+  --web-outline: #e4dbd2;
+  --web-field-border: #ddd3ca;
+  --web-pill-border: #dccfc5;
+  --web-pill-text: #4a352a;
+  --web-pill-dot: #4a352a;
+  --web-link-strong: #903a20;
+  --web-step-arrow: #ad8f7d;
+  --web-step-number: #ebe2da;
+  --web-tabs: #f4ede5;
+  --web-progress: #e9ddd0;
+  --web-mint: #e7f5eb;
+  --web-green: #29755b;
+  --web-error-bg: #fce8e8;
+  --web-error: #ac3840;
+  --web-error-border: #e9a5a9;
+  --web-dark-section: #30221f;
+  --web-dark-heading: #ffffff;
+  --web-dark-body: #f8e7dd;
+  --web-apricot-text: #ffb975;
+  --web-hero-0: #fffcf7;
+  --web-hero-29: #fff9f1;
+  --web-hero-55: #ffe1c1;
+  --web-hero-72: #ffc791;
+  --web-hero-100: #fce4d0;
+  --web-offer-from: #fff1e2;
+  --web-offer-to: #ffd7b0;
+  --web-cta-from: #fefbf6;
+  --web-cta-to: #f6cdb0;
+  --web-shadow-card: 0 2px 6px #7338260a, 0 18px 55px #622b1521;
+  --web-shadow-soft: 0 2px 6px #73382608, 0 10px 34px #622b1514;
+  --web-shadow-float: 0 2px 6px #7338260d, 0 10px 30px #622b1524;
+  --web-mhero-38: #fff3e7;
+  --web-mhero-100: #ffd3a8;
+  --web-mcta-to: #ffdec2;
+}
+
+[data-theme="dark"] {
+  --web-bg: #191614;
+  --web-section: #26211f;
+  --web-raised: #342c28;
+  --web-steps: #241e1a;
+  --web-body: #d9cac0;
+  --web-outline: #655046;
+  --web-field-border: #4f433c;
+  --web-pill-border: #675347;
+  --web-pill-text: #ffd4ba;
+  --web-pill-dot: #ffb977;
+  --web-link-strong: #ffbf9e;
+  --web-step-arrow: #a08b7f;
+  --web-step-number: #3a312c;
+  --web-tabs: #241e1a;
+  --web-progress: #473c36;
+  --web-mint: #253e30;
+  --web-green: #7dceab;
+  --web-error-bg: #4a2629;
+  --web-error: #ff9fa3;
+  --web-error-border: #8a4a4f;
+  --web-dark-section: #15110f;
+  --web-dark-heading: #fff6ea;
+  --web-dark-body: #f8e7dd;
+  --web-apricot-text: #ffb98d;
+  --web-hero-0: #181513;
+  --web-hero-29: #1e1917;
+  --web-hero-55: #3d2820;
+  --web-hero-72: #583523;
+  --web-hero-100: #382720;
+  --web-offer-from: #342620;
+  --web-offer-to: #583220;
+  --web-cta-from: #181513;
+  --web-cta-to: #542f21;
+  --web-shadow-card: 0 2px 6px #0000001f, 0 18px 55px #00000052;
+  --web-shadow-soft: 0 2px 6px #00000014, 0 10px 34px #0000003d;
+  --web-shadow-float: 0 2px 6px #0000001a, 0 10px 30px #00000047;
+  --web-mhero-38: #27201b;
+  --web-mhero-100: #553527;
+  --web-mcta-to: #452f24;
+}
+
+@theme inline {
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+
+  --color-web-bg: var(--web-bg);
+  --color-web-section: var(--web-section);
+  --color-web-raised: var(--web-raised);
+  --color-web-steps: var(--web-steps);
+  --color-web-body: var(--web-body);
+  --color-web-outline: var(--web-outline);
+  --color-web-field-border: var(--web-field-border);
+  --color-web-pill-border: var(--web-pill-border);
+  --color-web-pill-text: var(--web-pill-text);
+  --color-web-pill-dot: var(--web-pill-dot);
+  --color-web-link-strong: var(--web-link-strong);
+  --color-web-step-arrow: var(--web-step-arrow);
+  --color-web-step-number: var(--web-step-number);
+  --color-web-tabs: var(--web-tabs);
+  --color-web-progress: var(--web-progress);
+  --color-web-mint: var(--web-mint);
+  --color-web-green: var(--web-green);
+  --color-web-error-bg: var(--web-error-bg);
+  --color-web-error: var(--web-error);
+  --color-web-error-border: var(--web-error-border);
+  --color-web-dark: var(--web-dark-section);
+  --color-web-dark-heading: var(--web-dark-heading);
+  --color-web-dark-body: var(--web-dark-body);
+  --color-web-apricot: var(--web-apricot-text);
+
+  --shadow-web-card: var(--web-shadow-card);
+  --shadow-web-soft: var(--web-shadow-soft);
+  --shadow-web-float: var(--web-shadow-float);
+}
+
+/* Images exported from Figma twice (day and night): show the one for the current theme. */
+html:not([data-theme="dark"]) .theme-dark-only,
+[data-theme="dark"] .theme-light-only {
+  display: none;
+}
