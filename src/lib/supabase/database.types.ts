@@ -42,6 +42,9 @@ export type ProfileRow = {
   full_name: string;
   /** "Kláry Veselé" for Czech texts such as "Námět od …"; null = use full_name */
   full_name_genitive: string | null;
+  feminine: boolean | null;
+  name_forms: Json;
+  avatar_tone: string | null;
   avatar_url: string | null;
   created_at: Timestamp;
   updated_at: Timestamp;
@@ -65,6 +68,7 @@ export type WorkspaceMemberRow = {
   user_id: string;
   role: WorkspaceRole;
   suspended_at: Timestamp | null;
+  job_title: string | null;
   created_at: Timestamp;
 };
 
@@ -162,6 +166,8 @@ export type PostVariantRow = {
   ratio: string | null;
   text_options: Json;
   selected_text_option: string | null;
+  manual: boolean;
+  owner_id: string | null;
   created_at: Timestamp;
   updated_at: Timestamp;
 };
@@ -179,6 +185,21 @@ export type PostApprovalRow = {
   decided_at: Timestamp | null;
   decision: ApprovalDecision | null;
   comment: string | null;
+  request_note: string | null;
+  decide_by: Timestamp | null;
+};
+
+export type PostApprovalVariantRow = { approval_id: string; variant_id: string; decision: ApprovalDecision; comment: string | null };
+export type PostVariantRevisionRow = { variant_id: string; version: number; caption: string; created_by: string | null; created_at: Timestamp };
+export type ActivityEventRow = {
+  id: number;
+  workspace_id: string;
+  post_id: string | null;
+  variant_id: string | null;
+  actor_id: string | null;
+  kind: string;
+  data: Json;
+  created_at: Timestamp;
 };
 
 export type PublicationRow = {
@@ -198,6 +219,8 @@ export type PublicationRow = {
   permalink: string | null;
   last_error: string | null;
   published_at: Timestamp | null;
+  manual: boolean;
+  confirmed_by: string | null;
   created_at: Timestamp;
   updated_at: Timestamp;
 };
@@ -266,6 +289,9 @@ export type Database = {
       publications: Table<PublicationRow, "workspace_id" | "post_id" | "variant_id" | "social_account_id" | "network" | "scheduled_at" | "next_attempt_at", Ro>;
       post_metrics: Table<PostMetricsRow, "publication_id" | "captured_on" | "workspace_id" | "social_account_id" | "network", "engagement">;
       account_metrics_daily: Table<AccountMetricsDailyRow, "social_account_id" | "day" | "workspace_id" | "network">;
+      post_approval_variants: Table<PostApprovalVariantRow, "approval_id" | "variant_id" | "decision">;
+      post_variant_revisions: Table<PostVariantRevisionRow, "variant_id" | "version" | "caption", "created_at">;
+      activity_events: Table<ActivityEventRow, "workspace_id" | "kind", "id" | "created_at">;
       inquiries: Table<InquiryRow, "contact_name" | "contact_email" | "organization", "id" | "created_at">;
     };
     Views: {
@@ -275,7 +301,14 @@ export type Database = {
       is_workspace_member: { Args: { target_workspace: string }; Returns: boolean };
       has_workspace_role: { Args: { target_workspace: string; roles: WorkspaceRole[] }; Returns: boolean };
       can_edit_content: { Args: { target_workspace: string }; Returns: boolean };
-      submit_post_for_approval: { Args: { target_post: string }; Returns: PostRow };
+      submit_post_for_approval:
+        | { Args: { target_post: string }; Returns: PostRow }
+        | { Args: { target_post: string; note: string; decide_by?: string | null }; Returns: PostRow };
+      decide_post_approval_by_network: {
+        Args: { target_post: string; decisions: { variant_id: string; decision: ApprovalDecision; comment: string | null }[]; comment?: string | null };
+        Returns: PostRow;
+      };
+      confirm_manual_publication: { Args: { target_publication: string; permalink?: string | null }; Returns: PublicationRow };
       decide_post_approval: {
         Args: { target_post: string; decision: ApprovalDecision; comment?: string | null };
         Returns: PostRow;

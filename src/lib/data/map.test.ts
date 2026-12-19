@@ -100,3 +100,18 @@ describe("editor mapping", () => {
     expect(draft.variants[1]).toMatchObject({ time: "09:00", ratio: "4∶5", file: { name: "noc.jpg", type: "JPG" } });
   });
 });
+
+describe("people", () => {
+  it("members and the feed's Czech sentences", async () => {
+    const { toMember, activityText, formatName } = await import("./people");
+    const klara = toMember(
+      { id: "k", full_name: "Klára Veselá", full_name_genitive: "Kláry Veselé", feminine: null, avatar_tone: "lilac", name_forms: { firstNameGenitive: "Kláry", firstNameDative: "Kláře", nameAccusative: "Kláru Veselou" } },
+      "Vedoucí marketingu",
+    );
+    expect(klara).toEqual({ name: "Klára Veselá", initials: "KV", role: "Vedoucí marketingu", feminine: true, tone: "lilac", firstName: "Klára", firstNameGenitive: "Kláry", firstNameDative: "Kláře", nameAccusative: "Kláru Veselou" });
+    const jakub = toMember({ id: "j", full_name: "Jakub Čech", full_name_genitive: null, feminine: false, avatar_tone: null, name_forms: {} });
+    expect(activityText("submitted", klara)).toBe("Klára poslala ke schválení");
+    expect(activityText("approved", jakub)).toBe("Jakub schválil příspěvek");
+    expect(formatName("instagram", "story")).toBe("Instagram Stories");
+  });
+});

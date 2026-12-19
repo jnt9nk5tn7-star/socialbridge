@@ -389,8 +389,13 @@ export async function addComment(postId: string, body: string, client?: Db) {
   ok(await c.from("post_comments").insert({ post_id: postId, body, author_id: user.user.id }), "comment");
 }
 
-export async function submitForApproval(postId: string, client?: Db): Promise<PostRow> {
-  return check(await (await db(client)).rpc("submit_post_for_approval", { target_post: postId }), "submit");
+/** Sends the post to the approver, with a note and a deadline (ISO instant) if given. */
+export async function submitForApproval(postId: string, opts: { note?: string; decideBy?: string | null } = {}, client?: Db): Promise<PostRow> {
+  const c = await db(client);
+  const args = opts.note !== undefined || opts.decideBy
+    ? { target_post: postId, note: opts.note ?? "", decide_by: opts.decideBy ?? null }
+    : { target_post: postId };
+  return check(await c.rpc("submit_post_for_approval", args), "submit");
 }
 
 export async function decideApproval(postId: string, decision: ApprovalDecision, comment?: string, client?: Db): Promise<PostRow> {

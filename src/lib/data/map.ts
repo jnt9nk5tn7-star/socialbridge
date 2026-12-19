@@ -3,9 +3,9 @@ import type { CampaignRow, PostFormatValue, PostRow, PostVariantRow } from "@/li
 import { zonedParts } from "./time";
 import type { MonthTheme, PlannedPost, PostDraft, PostFormat, PostVariant, TextOption } from "./types";
 
-/** The plan shows four formats; stories count as photos, text, link and document posts too. */
+/** The plan shows five formats; text, link and document posts count as photos. */
 export function planFormat(format: PostFormatValue): PostFormat {
-  return format === "carousel" || format === "reel" || format === "video" ? format : "photo";
+  return format === "carousel" || format === "reel" || format === "video" || format === "story" ? format : "photo";
 }
 
 /**

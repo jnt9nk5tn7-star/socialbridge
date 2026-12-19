@@ -38,6 +38,14 @@ Only these functions change the state: `submit_post_for_approval`, `decide_post_
 Members read everything in their workspace. Owners, admins and editors write content. Approvers comment and decide.
 Owners and admins connect and disconnect profiles. A suspended workspace locks its members out and the worker skips it.
 
+### Approval details (`20261219210400_approvals_detail.sql`)
+
+- An approval round keeps the author's note and a decision deadline; `decide_post_approval_by_network` records a decision per variant (one returned network returns the post).
+- Manual variants (`post_variants.manual`) are never sent by the worker: when due they wait in "Čeká na potvrzení" until someone calls `confirm_manual_publication`.
+- Every caption change is a new version in `post_variant_revisions`; `activity_events` is the team feed (state changes, comments, publishing).
+- People: `profiles.feminine`, `name_forms` (Czech cases), `avatar_tone`, `workspace_members.job_title`.
+- Data functions: `listReviewPosts` (ReviewPost), `listTeamActivity` (TeamActivity), `getDraftApproval` (DraftApproval), `decideByNetwork`, `confirmManualPublication`.
+
 ## Connectors (`src/lib/connectors`)
 
 Every network implements the same `Connector` interface: `authorizationUrl`, `connect`, `refresh`, `publish`,

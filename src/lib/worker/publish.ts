@@ -5,6 +5,8 @@ import { accountRef, freshTokens } from "./tokens";
 import type { ClaimedPublication } from "./types";
 
 export type PublishRunResult = {
+  /** manual publications that became due and now wait for a person */
+  manual: number;
   claimed: number;
   published: number;
   deferred: number;
@@ -18,12 +20,13 @@ export type PublishRunResult = {
  * with SKIP LOCKED) and on a schedule (every minute from Vercel Cron or the `npm run worker` loop).
  */
 export async function runPublishing(deps: WorkerDeps, opts: { limit?: number } = {}): Promise<PublishRunResult> {
+  const [manual] = await deps.rpc<number>("worker_due_manual_publications", {});
   const claimed = await deps.rpc<ClaimedPublication>("worker_claim_publications", {
     p_worker: deps.workerId,
     p_limit: opts.limit ?? 10,
     p_stale: "15 minutes",
   });
-  const result: PublishRunResult = { claimed: claimed.length, published: 0, deferred: 0, retrying: 0, failed: 0 };
+  const result: PublishRunResult = { manual: manual ?? 0, claimed: claimed.length, published: 0, deferred: 0, retrying: 0, failed: 0 };
   for (const item of claimed) {
     const outcome = await publishOne(deps, item);
     result[outcome]++;
@@ -31,7 +34,7 @@ export async function runPublishing(deps: WorkerDeps, opts: { limit?: number } =
   return result;
 }
 
-async function publishOne(deps: WorkerDeps, item: ClaimedPublication): Promise<keyof Omit<PublishRunResult, "claimed">> {
+async function publishOne(deps: WorkerDeps, item: ClaimedPublication): Promise<keyof Omit<PublishRunResult, "claimed" | "manual">> {
   const pub = item.publication;
   const isCheck = pub.status !== "publishing";
   const attemptId = isCheck

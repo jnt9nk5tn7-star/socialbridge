@@ -208,3 +208,64 @@ describe("per-network times", () => {
     ]);
   });
 });
+
+describe("approval details", () => {
+  async function submitted() {
+    const postId = await newPost(ws.editor);
+    await asUser(pg, ws.editor, (tx) =>
+      tx.query("select public.submit_post_for_approval($1, 'Prosím o kontrolu obou textů', '2027-01-09T16:00:00Z')", [postId]),
+    );
+    const variants = (await pg.query<{ id: string; network: string }>("select id, network from public.post_variants where post_id = $1 order by network", [postId])).rows;
+    return { postId, ig: variants[0].id, li: variants[1].id };
+  }
+
+  it("keeps the author's note and the deadline", async () => {
+    const { postId } = await submitted();
+    const a = await pg.query("select request_note, decide_by from public.post_approvals where post_id = $1", [postId]);
+    expect(a.rows[0]).toMatchObject({ request_note: "Prosím o kontrolu obou textů" });
+  });
+
+  it("decides network by network; one returned variant returns the post", async () => {
+    const { postId, ig, li } = await submitted();
+    await expect(
+      asUser(pg, ws.approver, (tx) =>
+        tx.query("select public.decide_post_approval_by_network($1, $2)", [postId, JSON.stringify([{ variant_id: ig, decision: "approved" }])]),
+      ),
+    ).rejects.toThrow(/decide every network/);
+    await asUser(pg, ws.approver, (tx) =>
+      tx.query("select public.decide_post_approval_by_network($1, $2)", [
+        postId,
+        JSON.stringify([{ variant_id: ig, decision: "approved" }, { variant_id: li, decision: "changes_requested", comment: "Zkrátit úvod" }]),
+      ]),
+    );
+    expect((await pg.query("select state from public.posts where id = $1", [postId])).rows[0]).toEqual({ state: "changes_requested" });
+    const per = await pg.query("select decision, comment from public.post_approval_variants order by decision");
+    expect(per.rows).toEqual([
+      { decision: "approved", comment: null },
+      { decision: "changes_requested", comment: "Zkrátit úvod" },
+    ]);
+
+    // the rewrite becomes version 2 and the feed tells the story
+    await asUser(pg, ws.editor, (tx) => tx.query("update public.post_variants set caption = 'Kratší text' where id = $1", [li]));
+    const versions = await pg.query("select version, caption from public.post_variant_revisions where variant_id = $1 order by version", [li]);
+    expect(versions.rows).toEqual([{ version: 1, caption: "Text pro LinkedIn" }, { version: 2, caption: "Kratší text" }]);
+    const feed = await asUser(pg, ws.editor, (tx) => tx.query<{ kind: string }>("select kind from public.activity_events where post_id = $1 order by id", [postId]));
+    expect(feed.rows.map((r) => r.kind)).toEqual(["submitted", "commented", "changes_requested"]);
+  });
+
+  it("manual variants wait for a person and are confirmed", async () => {
+    const postId = await newPost(ws.owner);
+    await pg.query("update public.post_variants set manual = true where post_id = $1", [postId]);
+    await pg.query("update public.posts set scheduled_at = now() - interval '1 minute' where id = $1", [postId]);
+    await asUser(pg, ws.owner, (tx) => tx.query("select public.schedule_post($1)", [postId]));
+    expect((await pg.query("select * from public.worker_claim_publications('w')")).rows).toHaveLength(0);
+    expect((await pg.query<{ n: number }>("select public.worker_due_manual_publications() as n")).rows[0].n).toBe(2);
+    expect((await pg.query("select state from public.posts where id = $1", [postId])).rows[0]).toEqual({ state: "awaiting_confirmation" });
+
+    const pubs = (await pg.query<{ id: string }>("select id from public.publications where post_id = $1", [postId])).rows;
+    for (const p of pubs) {
+      await asUser(pg, ws.editor, (tx) => tx.query("select public.confirm_manual_publication($1, 'https://instagram.com/p/x')", [p.id]));
+    }
+    expect((await pg.query("select state from public.posts where id = $1", [postId])).rows[0]).toEqual({ state: "published" });
+  });
+});

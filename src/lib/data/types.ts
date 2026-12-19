@@ -12,7 +12,7 @@ import type {
  * so the screens can switch to these functions without changes; once phase 2 is merged these
  * become re-exports.
  */
-export type PostFormat = "photo" | "carousel" | "reel" | "video";
+export type PostFormat = "photo" | "carousel" | "reel" | "video" | "story";
 
 /** One network variant of a post placed in the plan. */
 export type PlannedPost = {
@@ -98,7 +98,7 @@ export type PostResult = {
 };
 
 /** Editor shapes (PostDraft, PostVariant, TextOption, PostMedia in src/lib/domain.ts on feat/phase-2-plan). */
-export type TextOption = { id: string; title: string; text: string; action: string };
+export type TextOption = { id: string; title: string; text: string; action: string; note?: string };
 
 export type PostMedia =
   | { kind: "photo"; src: string }
@@ -134,4 +134,53 @@ export type PostDraft = {
   media: PostMedia;
   profile: Partial<Record<Network, { name: string; detail: string }>>;
   variants: PostVariant[];
+};
+
+/** Approval shapes (Member, ReviewPost, TeamActivity, DraftApproval in src/lib/domain.ts on feat/phase-2-plan). */
+export type AvatarTone = "hint" | "lilac" | "mint" | "espresso";
+
+export type Member = {
+  name: string;
+  initials: string;
+  role?: string;
+  feminine: boolean;
+  tone: AvatarTone;
+  firstName: string;
+  firstNameGenitive: string;
+  firstNameDative: string;
+  nameAccusative: string;
+};
+
+export type ReviewComment = { author: Member; text: string };
+
+export type ReviewPost = {
+  /** The post's id. */
+  id: string;
+  title: string;
+  network: Network;
+  format: PostFormat;
+  formatName: string;
+  date: string;
+  time: string;
+  profile: string;
+  manual: boolean;
+  owner: Member;
+  approver: Member;
+  decideBy?: { date: string; time: string };
+  media: PostMedia;
+  caption?: string;
+  duration?: string;
+  story?: { title: string; question: string };
+  note: ReviewComment;
+  returnComment?: ReviewComment;
+};
+
+export type TeamActivity = { who: Member; text: string; post: string; at: string };
+
+export type DraftApproval = {
+  approver: Member;
+  author: Member;
+  note: string;
+  returned: { network: Network; comment: string };
+  revision: { version: number; text: string };
 };
