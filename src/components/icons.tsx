@@ -119,3 +119,20 @@ export const AlertIcon = make(
     <path d="M7 4.66667V7M7 9.33333H7.00583" />
   </>,
 );
+
+// 18 px library filter icon ("Ikona / layers")
+export const LayersIcon = make(
+  18,
+  1.425,
+  <path d="M1.5 9L9 12.75L16.5 9M1.5 12.75L9 16.5L16.5 12.75M9 1.5L16.5 5.25L9 9L1.5 5.25L9 1.5Z" />,
+);
+
+// 19 px "open" arrow on library cards ("Ikona / up")
+export const ArrowUpRightIcon = make(19, 1.46458, <path d="M5.54167 13.4583L13.4583 5.54167M13.4583 13.4583V5.54167H5.54167" />);
+
+// 28 px tip icon ("Ikona / bookmark")
+export const BookmarkIcon = make(
+  28,
+  2.15833,
+  <path d="M22.1667 24.5L14 19.8333L5.83333 24.5V5.83333C5.83333 5.21449 6.07917 4.621 6.51675 4.18342C6.95434 3.74583 7.54783 3.5 8.16667 3.5H19.8333C20.4522 3.5 21.0457 3.74583 21.4832 4.18342C21.9208 4.621 22.1667 5.21449 22.1667 5.83333V24.5Z" />,
+);

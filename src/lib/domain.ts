@@ -68,3 +68,23 @@ export type PostDetail = PlannedPost & {
   account: string;
   location: string;
 };
+
+/**
+ * Picture of a post in the library and previews: a photo, a photo with the night-sky overlay
+ * ("Noc pod hvězdami") or a typographic tile such as "DENÍK VÝPRAV".
+ */
+export type PostMedia =
+  | { kind: "photo"; src: string }
+  | { kind: "night"; src: string }
+  | { kind: "tile"; lines: [string, string]; icon: "mountain" | "layers" };
+
+/** A card in "Knihovna obsahu". `meta` is shown as "Instagram  /  Reel". */
+export type LibraryItem = {
+  id: string;
+  title: string;
+  meta: [string, string];
+  state: PostState;
+  media: PostMedia;
+  /** Where the card opens: the post detail, or the editor for a draft without a date. */
+  href: string;
+};

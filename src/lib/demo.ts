@@ -1,4 +1,4 @@
-import type { Network, PlannedPost, PostDetail, PostFormat, PostState } from "./domain";
+import type { LibraryItem, Network, PlannedPost, PostDetail, PostFormat, PostState } from "./domain";
 
 /**
  * Demo workspace from the prototype (brand "Sever"). Replaced by Supabase data
@@ -215,4 +215,77 @@ export const demoThemes: MonthTheme[] = [
   { year: 2027, month: 0, title: "Zimní výpravy", image: IMAGE.ledovec },
   { year: 2027, month: 1, title: "Na stěnu", image: IMAGE.stena },
   { year: 2027, month: 2, title: "Jaro u vody", image: IMAGE.jezero },
+];
+
+function postHref(date: string, time: string) {
+  const post = demoPosts.find((item) => item.date === date && item.time === time);
+  return post ? `/prispevky/${post.id}` : "/plan";
+}
+
+/** "06 / Knihovna" (Figma 4:7), in the order of the cards. */
+export const demoLibrary: LibraryItem[] = [
+  {
+    id: "noc-pod-hvezdami",
+    title: "Noc pod hvězdami",
+    meta: ["Reel a fotka", "Zimní výpravy"],
+    state: "draft",
+    media: { kind: "night", src: IMAGE.ledovec },
+    href: "/prispevky/novy?koncept=noc-pod-hvezdami",
+  },
+  {
+    id: "cesta-k-jezeru",
+    title: "Cesta k jezeru",
+    meta: ["Instagram", "Reel"],
+    state: "draft",
+    media: { kind: "photo", src: IMAGE.jezero },
+    href: postHref("2026-12-19", "18:00"),
+  },
+  {
+    id: "co-sbalit-na-trek",
+    title: "Co sbalit na trek",
+    meta: ["Instagram", "Reel"],
+    state: "pending_approval",
+    media: { kind: "photo", src: IMAGE.trek },
+    href: postHref("2026-12-16", "19:00"),
+  },
+  {
+    id: "rano-na-hrebeni",
+    title: "Ráno na hřebeni",
+    meta: ["Instagram", "Reel"],
+    state: "published",
+    media: { kind: "photo", src: IMAGE.trek },
+    href: postHref("2026-12-10", "07:30"),
+  },
+  {
+    id: "jezero-pred-zimou",
+    title: "Jezero před zimou",
+    meta: ["Instagram", "Karusel"],
+    state: "published",
+    media: { kind: "photo", src: IMAGE.jezero },
+    href: postHref("2026-12-15", "09:00"),
+  },
+  {
+    id: "z-deniku-vyprav",
+    title: "Z deníku výprav",
+    meta: ["LinkedIn", "Fotka"],
+    state: "scheduled",
+    media: { kind: "tile", lines: ["DENÍK", "VÝPRAV"], icon: "mountain" },
+    href: postHref("2026-12-16", "08:45"),
+  },
+  {
+    id: "vychod-nad-ledovcem",
+    title: "Východ nad ledovcem",
+    meta: ["Instagram", "Reel"],
+    state: "published",
+    media: { kind: "photo", src: IMAGE.ledovec },
+    href: postHref("2026-12-14", "07:30"),
+  },
+  {
+    id: "vecer-u-ohne",
+    title: "Večer u ohně",
+    meta: ["Instagram", "Fotka"],
+    state: "scheduled",
+    media: { kind: "photo", src: IMAGE.ohen },
+    href: postHref("2026-12-17", "16:00"),
+  },
 ];

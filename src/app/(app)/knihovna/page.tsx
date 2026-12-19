@@ -1,5 +1,6 @@
-import { SectionHeader } from "@/components/layout/SectionHeader";
+import { LibraryView } from "@/components/library/LibraryView";
+import { demoLibrary, demoWorkspace } from "@/lib/demo";
 
-export default function Page() {
-  return <SectionHeader title="Knihovna obsahu" subtitle="Podklady, koncepty a publikované příspěvky" />;
+export default function LibraryPage() {
+  return <LibraryView view="all" items={demoLibrary} brand={demoWorkspace.name} />;
 }
