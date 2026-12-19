@@ -156,3 +156,28 @@ export type BrandResults = {
   rows: BrandNetworkRow[];
   summary: { headline: string; text: string; footer: string };
 };
+
+/**
+ * Results strip under the week plan of one network ("03 / Plán Instagramu", "50"–"52"):
+ * the best Reel of the pilot network, or the network's 28-day overview.
+ */
+export type PlanResultsSummary =
+  | {
+      kind: "top";
+      network: Network;
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      image: string;
+      metrics: { label: string; value: string }[];
+      /** Bar heights of the last seven Reels' save rates, oldest first; the last is this one. */
+      bars: number[];
+      href: string;
+    }
+  | {
+      kind: "overview";
+      network: Network;
+      subtitle: string;
+      metrics: { label: string; value: string }[];
+      href: string;
+    };

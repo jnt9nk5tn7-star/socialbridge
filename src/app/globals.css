@@ -266,3 +266,12 @@ body {
   --bar-previous: #4d3a30;
   --bar-median: #b8795b;
 }
+
+/* "Míra uložení / 7 Reels" in the plan's Instagram summary: the other Reels */
+:root {
+  --bar-reel: #e2c3b1;
+}
+
+[data-theme="dark"] {
+  --bar-reel: #5c4336;
+}

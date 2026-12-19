@@ -1,4 +1,4 @@
-import { RESULTS, resultPostHref, withPeriod } from "@/components/results/routes";
+import { BRAND_RESULTS, RESULTS, resultPostHref, withPeriod } from "@/components/results/routes";
 import type { PostDetail } from "./domain";
 import type {
   BrandNetworkRow,
@@ -6,6 +6,7 @@ import type {
   ChartMetric,
   NetworkReport,
   NetworkResults,
+  PlanResultsSummary,
   PostRecord,
   PostResult,
   RankedPost,
@@ -517,3 +518,37 @@ export const demoBrandResults: Record<ResultPeriod, BrandResults> = {
     },
   },
 };
+
+/** Strips under the week plan filtered to one network (Figma 6:1705, 12:1149 and their twins). */
+export const demoPlanSummaries: Record<BrandNetworkRow["network"], PlanResultsSummary> = {
+  instagram: {
+    kind: "top",
+    network: "instagram",
+    eyebrow: "NEJUKLÁDANĚJŠÍ REEL",
+    title: "Ráno na hřebeni",
+    subtitle: "Instagram   /   prvních 72 hodin",
+    image: IMAGE.trek,
+    metrics: [
+      { label: "Dosah", value: "32 480" },
+      { label: "Uložení", value: "1 624" },
+      { label: "Míra uložení", value: "5,0 %" },
+    ],
+    bars: [28, 21, 32, 29, 44, 35, 60],
+    href: resultPostHref("rano-na-hrebeni"),
+  },
+  facebook: overviewSummary("facebook"),
+  linkedin: overviewSummary("linkedin"),
+  tiktok: overviewSummary("tiktok"),
+};
+
+function overviewSummary(network: BrandNetworkRow["network"]): PlanResultsSummary {
+  const brand = demoBrandResults["28"];
+  const row = brand.rows.find((item) => item.network === network)!;
+  return {
+    kind: "overview",
+    network,
+    subtitle: `Přehled za 28 dní   /   ${brand.range}`,
+    metrics: [row.main, row.success],
+    href: BRAND_RESULTS,
+  };
+}

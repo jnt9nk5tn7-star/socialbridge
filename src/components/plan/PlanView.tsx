@@ -12,6 +12,7 @@ import { MONTHS, addDays, fromKey, quarterOf, startOfWeek, weekTitle } from "@/l
 import type { MonthTheme } from "@/lib/demo";
 import { NETWORK_LABEL, NETWORKS, type Network, type PlannedPost } from "@/lib/domain";
 import { MonthGrid } from "./MonthGrid";
+import { NetworkResultsSummary } from "./NetworkResultsSummary";
 import { PostList } from "./PostList";
 import { QuarterView } from "./QuarterView";
 import { WeekGrid, WeeksInMonth } from "./WeekGrid";
@@ -163,6 +164,7 @@ export function PlanView({
                 setScale("month");
               }}
             />
+            {filter !== "all" && <NetworkResultsSummary network={filter} />}
           </>
         ) : scale === "quarter" ? (
           <QuarterView
