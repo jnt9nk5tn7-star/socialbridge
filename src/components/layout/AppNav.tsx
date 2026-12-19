@@ -20,14 +20,14 @@ type Section = { href: string; label: string; width: number; Icon: ComponentType
 
 // Widths of the "Pracovní plocha" items in the design.
 const SECTIONS: Section[] = [
-  { href: "/", label: "Plán", width: 104, Icon: CalendarIcon },
+  { href: "/plan", label: "Plán", width: 104, Icon: CalendarIcon },
   { href: "/schvalovani", label: "Schvalování", width: 155, Icon: TickCircleIcon },
   { href: "/knihovna", label: "Knihovna", width: 134, Icon: ImageIcon },
   { href: "/vysledky", label: "Výsledky", width: 129, Icon: ChartIcon },
 ];
 
 function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export function AppNav({
@@ -44,7 +44,7 @@ export function AppNav({
   return (
     <header className="sticky top-0 z-30 bg-nav transition-colors duration-[var(--theme-transition)]">
       <div className="mx-auto flex h-[77px] max-w-[1440px] items-center px-[46px]">
-        <Link href="/" aria-label="Social Bridge – Plán" className="rounded-[10px] focus-visible:outline-2 focus-visible:outline-primary">
+        <Link href="/plan" aria-label="Social Bridge – Plán" className="rounded-[10px] focus-visible:outline-2 focus-visible:outline-primary">
           <Logo />
         </Link>
 
