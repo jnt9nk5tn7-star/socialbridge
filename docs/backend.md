@@ -82,7 +82,7 @@ Callback URLs to register in the apps: `<NEXT_PUBLIC_APP_URL>/api/connections/in
 | `metrics` | Imports metrics of posts from the last 30 days and the profile's followers, each profile at most every 6 h. | hourly |
 | `tokens` | Renews tokens that expire within 3 days. | daily |
 
-Run them through `GET /api/cron/<job>` with `Authorization: Bearer $CRON_SECRET` (`vercel.json` has the schedule),
+Run them through `GET /api/cron/<job>` with `Authorization: Bearer $CRON_SECRET` (the schedule is in pg_cron, migration `20261219220000_scheduled_jobs.sql`),
 or as a process: `npm run worker` (`-- --once` for one pass). The worker talks to the database only through
 `worker_*` SQL functions, which only the service role may call.
 

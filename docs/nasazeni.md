@@ -1,23 +1,45 @@
 # Nasazení na Vercel a Supabase
 
-Dva projekty na Vercelu ze stejného repozitáře a jeden projekt Supabase:
+Dva projekty na Vercelu (tarif Hobby) ze stejného repozitáře a jeden projekt Supabase:
 
-| Vercel projekt | Root Directory | Co obsahuje | Cron (vercel.json) |
-| --- | --- | --- | --- |
-| `socialbridge` | `.` (kořen) | web `/`, přihlášení, aplikace `/plan`, API, worker | `/api/cron/publish` každou minutu, `/api/cron/metrics` každou hodinu, `/api/cron/tokens` denně ve 3:30 UTC |
-| `socialbridge-admin` | `admin` | správa instancí, monitoring, tickety (zatím jen API) | `/api/cron/jobs` každou minutu, `/api/cron/monitoring` každých 5 minut |
+| Vercel projekt | Root Directory | Co obsahuje |
+| --- | --- | --- |
+| `socialbridge` | `.` (kořen) | web `/`, přihlášení, aplikace `/plan`, API, worker |
+| `socialbridge-admin` | `admin` | správa instancí, monitoring, tickety (zatím jen API) |
 
-Worker nemá vlastní server: běží jako Vercel Cron, který volá `/api/cron/*`. Vercel posílá hlavičku
-`Authorization: Bearer $CRON_SECRET` sám, pokud je proměnná `CRON_SECRET` v projektu nastavená.
+## Plánované úlohy (worker)
 
-## Tarif Vercelu
+Worker nemá vlastní server. Hobby na Vercelu dovoluje cron jen jednou denně, proto úlohy plánuje
+Supabase: `pg_cron` volá přes `pg_net` HTTP adresy aplikace a adminu s hlavičkou
+`Authorization: Bearer <CRON_SECRET>`. Nastavuje to migrace `20261219220000_scheduled_jobs.sql`,
+`vercel.json` už žádné crony nemá.
 
-Cron častější než jednou denně jde jen na tarifu **Pro**. Na Hobby nasazení s `vercel.json` výše
-**selže** („Hobby accounts are limited to daily cron jobs“). Hobby je navíc jen pro nekomerční použití,
-takže pro pilotního zákazníka je potřeba Pro.
+| Úloha (cron.job) | Adresa | Kdy (UTC) |
+| --- | --- | --- |
+| `app-publish` | aplikace `/api/cron/publish` | každou minutu |
+| `app-metrics` | aplikace `/api/cron/metrics` | každou hodinu |
+| `app-tokens` | aplikace `/api/cron/tokens` | denně 3:30 |
+| `admin-jobs` | admin `/api/cron/jobs` | každou minutu |
+| `admin-monitoring` | admin `/api/cron/monitoring` | každých 5 minut |
+| `cron-history-cleanup` | maže historii běhů starší 7 dní | denně 4:15 |
 
-Náhrada bez Pro: odstranit `crons` z obou `vercel.json` a volat stejné adresy z Supabase (`pg_cron` +
-`pg_net`, `net.http_get` s hlavičkou Authorization) nebo z externího plánovače. Na kódu se nic nemění.
+Adresy a tajné klíče jsou ve Supabase Vault. Dokud tam nejsou, úlohy běží naprázdno a nic nevolají.
+Nastavení po nasazení (SQL editor, hodnoty stejné jako `CRON_SECRET` ve Vercelu):
+
+```sql
+select vault.create_secret('https://<doména aplikace>', 'app_url');
+select vault.create_secret('<CRON_SECRET aplikace>', 'app_cron_secret');
+select vault.create_secret('https://<doména adminu>', 'admin_url');
+select vault.create_secret('<CRON_SECRET adminu>', 'admin_cron_secret');
+```
+
+Změna hodnoty: `select vault.update_secret((select id from vault.secrets where name = 'app_url'), 'https://…');`
+
+Kontrola: `select jobname, status, return_message, start_time from cron.job_run_details order by start_time desc limit 20;`
+a odpovědi z Vercelu `select status_code, content, created from net._http_response order by created desc limit 20;`.
+
+Pozor: Vercel Hobby je podle podmínek jen pro nekomerční použití. Pro ostrý provoz s pilotním
+zákazníkem bude potřeba přejít na Pro; plánování přes Supabase může zůstat i potom.
 
 ## Pořadí mergů
 
@@ -29,14 +51,14 @@ Všechny větve se spojí bez konfliktů a výsledek projde `npm run typecheck` 
 3. PR #5 (web a přihlášení) → `feat/phase-1-foundation` (poptávka potřebuje tabulku z PR #4)
 4. PR #1 (`feat/phase-1-foundation`) → `main`
 5. PR #2 (admin) → `main`
-6. PR s tímto dokumentem a `admin/vercel.json` → `main`
+6. PR #6 (tento návod a plánované úlohy) → `main`. Obsahuje i commity PR #4, ty po jeho mergi z rozdílu zmizí.
 
 Vercel nasazuje produkci z `main`. Každý PR dostane náhledové nasazení (Preview), dokud se nemerguje.
 
 ## Supabase (jednou)
 
 1. Nový projekt, region **Central EU (Frankfurt)**. Uložit si heslo databáze.
-2. Migrace: na svém počítači v kořeni repa
+2. Migrace (včetně plánovaných úloh): na svém počítači v kořeni repa
    `npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase db push`.
    Pořadí řeší časová razítka souborů v `supabase/migrations` (workspaces → control → obsah → média → poptávky).
 3. **Authentication → URL Configuration**
@@ -59,7 +81,7 @@ Vercel nasazuje produkci z `main`. Každý PR dostane náhledové nasazení (Pre
 2. Znovu **Add New → Project →** stejné repo, Root Directory `admin`. Nechat zapnuté
    „Include files outside the root directory“ (admin čte `../supabase/migrations`).
 3. U obou: **Settings → Functions → Function Region** `fra1` (Frankfurt, u databáze).
-4. Domény: např. `app.spacek.digital`/vlastní doména pro aplikaci a `admin.…` pro admin
+4. Domény (lze i výchozí `*.vercel.app`): např. `app.spacek.digital`/vlastní doména pro aplikaci a `admin.…` pro admin
    (**Settings → Domains**). Doménu pak doplnit do `NEXT_PUBLIC_APP_URL`, `SHARED_APP_URL` a do Supabase.
 5. Volitelně **Settings → Git → Ignored Build Step**, aby se projekty nestavěly zbytečně:
    aplikace `git diff --quiet HEAD^ HEAD -- . ':!admin'`, admin `git diff --quiet HEAD^ HEAD -- . ../supabase/migrations`.
@@ -116,6 +138,6 @@ v pilotu, stačí jeden projekt Supabase, jinak druhý projekt jen pro Preview.
 ## Kontrola po nasazení
 
 - `https://<doména aplikace>/api/health` vrací `{"status":"ok"}`, stejně tak admin `/api/health`.
-- **Vercel → Settings → Cron Jobs** ukazuje 3 joby u aplikace a 2 u adminu; v Logs běží `/api/cron/publish` každou minutu s odpovědí 200.
+- Po vložení tajemství do Vault: v `cron.job_run_details` jsou běhy se stavem `succeeded`, v `net._http_response` odpovědi 200 a ve Vercel Logs se každou minutu objeví `/api/cron/publish`.
 - Registrace pošle e-mail s kódem, po ověření přesměruje na `/plan`.
 - Poptávka na `/poptavka` založí řádek v `public.inquiries`.
