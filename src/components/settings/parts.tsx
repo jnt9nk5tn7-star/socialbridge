@@ -100,11 +100,13 @@ export function SettingsTabs({ active }: { active: SettingsTab }) {
   );
 }
 
-export type ButtonTone = "primary" | "outline" | "ghost" | "soft" | "danger" | "danger-soft";
+export type ButtonTone = "primary" | "outline" | "outline-bold" | "ghost" | "soft" | "danger" | "danger-soft";
 
 const BUTTON_TONE: Record<ButtonTone, string> = {
   primary: "bg-primary font-bold text-on-primary hover:brightness-[1.06]",
   outline: "border border-line bg-paper font-semibold text-ink hover:bg-hint",
+  /** "Obnovit přístup" on the renewal banners: bold text colour label. */
+  "outline-bold": "border border-line bg-paper font-bold text-text hover:bg-hint",
   ghost: "font-semibold text-primary hover:bg-hint",
   soft: "bg-hint font-semibold text-primary hover:brightness-[0.97]",
   danger: "bg-[var(--state-changes-fg)] font-semibold text-on-primary hover:brightness-[1.06]",

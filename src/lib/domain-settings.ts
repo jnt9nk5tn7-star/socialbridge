@@ -66,3 +66,20 @@ export type Invitation = {
   role: Role;
   scope: InviteScope;
 };
+
+/** State of a connected profile ("Sítě a účty"): renewal and pause stop publishing on it. */
+export type AccountStatus = "connected" | "renew" | "paused";
+
+/** A social profile connected to the brand ("S01 / Sítě a účty"). */
+export type SocialAccount = {
+  id: string;
+  network: Network;
+  /** "@sever.outdoor" or the page name. */
+  handle: string;
+  /** "Publikace a výsledky" */
+  access: string;
+  status: AccountStatus;
+  brand: string;
+  /** The first profile of its network; others are "další účet" managed in S17. */
+  primary: boolean;
+};
