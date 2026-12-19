@@ -83,3 +83,14 @@ export type SocialAccount = {
   /** The first profile of its network; others are "další účet" managed in S17. */
   primary: boolean;
 };
+
+/** A profile offered in "Vybrat profil" (S03–S06) that the brand can still connect. */
+export type ProfileCandidate = {
+  /** "trail" or "sk": carried through the flow as ?profil=. */
+  id: string;
+  name: string;
+  initials: string;
+  tone: Tone;
+  /** "Česko   /   tým Sever Trail" */
+  detail: string;
+};

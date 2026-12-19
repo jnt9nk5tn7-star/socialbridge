@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
+import { NETWORKS, type Network } from "@/lib/domain";
 import type { AccountStatus } from "@/lib/domain-settings";
 import { FOCUS } from "@/components/settings/parts";
 
@@ -37,7 +38,7 @@ export function TrailHeader({
                 {crumb.label}
               </Link>
             ) : (
-              <span aria-current="page" className="font-semibold text-primary">
+              <span aria-current="page" className="font-semibold whitespace-pre text-primary">
                 {crumb.label}
               </span>
             )}
@@ -73,4 +74,16 @@ export function AccountStatusChip({ status, className }: { status: AccountStatus
       {s.label}
     </span>
   );
+}
+
+/** Reads a network from a route segment or query value. */
+export function asNetwork(value: unknown): Network | undefined {
+  return (NETWORKS as readonly string[]).includes(value as string) ? (value as Network) : undefined;
+}
+
+/** Query of the connecting flow: the chosen profile and, from S07 on, the access. */
+export function connectHref(network: Network, page: "" | "opravneni" | "hotovo", query: { profil?: string; rozsah?: string } = {}) {
+  const search = new URLSearchParams(Object.entries(query).filter(([, v]) => v) as [string, string][]).toString();
+  const path = page ? `${CONNECT}/${network}/${page}` : `${CONNECT}/${network}`;
+  return search ? `${path}?${search}` : path;
 }

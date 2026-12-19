@@ -1,5 +1,5 @@
 import type { Network } from "./domain";
-import type { BrandWorkspace, Invitation, SocialAccount, TeamMember } from "./domain-settings";
+import type { BrandWorkspace, Invitation, ProfileCandidate, SocialAccount, TeamMember } from "./domain-settings";
 
 /** Demo data of the settings screens (Figma N01–N14, S01–S20, P01–P08). */
 
@@ -39,9 +39,38 @@ export const demoAccounts: SocialAccount[] = [
   { id: "tiktok", network: "tiktok", handle: "@sever.outdoor", access: "Publikace a výsledky", status: "renew", brand: "Sever Outdoor", primary: true },
 ];
 
+/** Profiles the signed-in user could still connect on each network ("Vybrat profil", S03–S06). */
+export function profileCandidates(network: Network): ProfileCandidate[] {
+  const handles = network === "instagram" || network === "tiktok";
+  return [
+    {
+      id: "trail",
+      name: handles ? "@sever.trail" : network === "facebook" ? "Sever Trail CZ" : "Sever Outdoor Studio",
+      initials: "ST",
+      tone: "mint",
+      detail: "Česko   /   tým Sever Trail",
+    },
+    { id: "sk", name: handles ? "@sever.outdoor.sk" : "Sever Outdoor SK", initials: "SK", tone: "lilac", detail: "Slovensko   /   slovenská verze" },
+  ];
+}
+
+export function findCandidate(network: Network, id: string | undefined) {
+  const candidates = profileCandidates(network);
+  return candidates.find((c) => c.id === id) ?? candidates[0];
+}
+
 /** The profile added in "Připojit účet" (S02–S08); it joins the list as "další účet". */
-export function addedAccount(network: Network): SocialAccount {
-  return { id: `${network}-trail`, network, handle: "@sever.trail", access: "Publikace a výsledky", status: "connected", brand: "Sever Outdoor", primary: false };
+export function addedAccount(network: Network, profile?: string, resultsOnly = false): SocialAccount {
+  const candidate = findCandidate(network, profile);
+  return {
+    id: `${network}-${candidate.id}`,
+    network,
+    handle: candidate.name,
+    access: resultsOnly ? "Pouze výsledky" : "Publikace a výsledky",
+    status: "connected",
+    brand: "Sever Outdoor",
+    primary: false,
+  };
 }
 
 export function findAccount(network: string) {
