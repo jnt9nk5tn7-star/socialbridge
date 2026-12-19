@@ -4,7 +4,7 @@ import { NetworkBadge } from "@/components/ui/NetworkBadge";
 import { fromKey, weekdayShortDate } from "@/lib/calendar";
 import { NETWORK_LABEL, POST_FORMAT_LABEL, type PostDraft, type PublishPlan } from "@/lib/domain";
 import { ArrowLink, CheckDot, type ChipTone, FlowButton, FlowHeader, HeaderAction, Panel, profileHandle, StatusChip } from "./parts";
-import { byTime, type DraftState, HISTORY, NEW_POST, REQUEST, TERMS, variantHref, variantTime, withState } from "./routes";
+import { ACCOUNTS, byTime, type DraftState, HISTORY, NEW_POST, NOTIFICATIONS, REQUEST, TERMS, variantHref, variantTime, withState } from "./routes";
 
 type Row = {
   key: string;
@@ -214,9 +214,12 @@ export function PostTimeline({ draft, plan, state }: { draft: PostDraft; plan: P
             </ul>
             <span aria-hidden="true" className="absolute top-[136px] left-[25px] h-px w-[424px] bg-line" />
             <span aria-hidden="true" className="absolute top-[203px] left-[25px] h-px w-[424px] bg-line" />
-            {/* Accounts and notification settings come with the settings screens. */}
-            <ArrowLink className="absolute top-[222px] left-[25px]">Zobrazit účty a přístupy</ArrowLink>
-            <ArrowLink className="absolute top-[268px] left-[25px]">Nastavit upozornění</ArrowLink>
+            <ArrowLink href={ACCOUNTS} className="absolute top-[222px] left-[25px]">
+              Zobrazit účty a přístupy
+            </ArrowLink>
+            <ArrowLink href={NOTIFICATIONS} className="absolute top-[268px] left-[25px]">
+              Nastavit upozornění
+            </ArrowLink>
           </Panel>
         </div>
       </div>

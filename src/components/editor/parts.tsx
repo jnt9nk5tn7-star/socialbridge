@@ -144,13 +144,14 @@ export function VariantIdentity({
   );
 }
 
-export type ChipTone = "idle" | "done" | "active" | "draft";
+export type ChipTone = "idle" | "done" | "active" | "draft" | "problem";
 
 const CHIP_TONE: Record<ChipTone, { chip: string; dot: string }> = {
   idle: { chip: "bg-step-idle text-muted", dot: "bg-muted" },
   done: { chip: "bg-mint text-green", dot: "bg-green" },
   active: { chip: "bg-hint text-primary", dot: "bg-primary" },
   draft: { chip: "bg-sand text-amber", dot: "bg-amber" },
+  problem: { chip: "bg-[var(--state-changes-bg)] text-[var(--state-changes-fg)]", dot: "bg-[var(--state-changes-fg)]" },
 };
 
 /** 28 px status chip with a dot ("Modelový odhad", "Hotovo", "Čeká na žádost"). */
