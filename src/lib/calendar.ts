@@ -1,5 +1,7 @@
 export const WEEKDAYS = ["Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota", "Neděle"] as const;
 
+export const WEEKDAYS_SHORT = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"] as const;
+
 export const MONTHS = [
   "Leden",
   "Únor",

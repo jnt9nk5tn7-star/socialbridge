@@ -1,4 +1,4 @@
-import type { Network, PlannedPost, PostState } from "./domain";
+import type { Network, PlannedPost, PostFormat, PostState } from "./domain";
 
 /**
  * Demo workspace from the prototype (brand "Sever"). Replaced by Supabase data
@@ -149,6 +149,21 @@ const DECEMBER_2026: Row[] = [
   ["2026-12-31", "09:00", "Rok u ohně", "tiktok", "pending_approval", "ohen"],
 ];
 
+// Formats shown in "02 / Seznam příspěvků" (Figma 4:3); other posts use the network's usual format.
+const FORMAT: Record<string, PostFormat> = {
+  "2026-12-14 07:30": "reel",
+  "2026-12-15 09:00": "carousel",
+  "2026-12-16 19:00": "reel",
+  "2026-12-19 18:00": "reel",
+  "2026-12-20 10:30": "carousel",
+};
+const DEFAULT_FORMAT: Record<Network, PostFormat> = {
+  instagram: "photo",
+  facebook: "photo",
+  linkedin: "photo",
+  tiktok: "video",
+};
+
 export const demoPosts: PlannedPost[] = [
   ...OCTOBER_2026,
   ...NOVEMBER_2026,
@@ -163,6 +178,7 @@ export const demoPosts: PlannedPost[] = [
   date,
   time,
   state,
+  format: FORMAT[`${date} ${time}`] ?? DEFAULT_FORMAT[network],
   image: IMAGE[image],
 }));
 

@@ -35,6 +35,17 @@ export const POST_STATE_SHORT_LABEL: Record<PostState, string> = {
   awaiting_confirmation: "Potvrzení",
 };
 
+/** Media format of a variant ("Formát" in the post list). */
+export const POST_FORMATS = ["photo", "carousel", "reel", "video"] as const;
+export type PostFormat = (typeof POST_FORMATS)[number];
+
+export const POST_FORMAT_LABEL: Record<PostFormat, string> = {
+  photo: "Fotka",
+  carousel: "Karusel",
+  reel: "Reel",
+  video: "Video",
+};
+
 /** One network variant of a post placed in the plan. */
 export type PlannedPost = {
   id: string;
@@ -45,6 +56,7 @@ export type PlannedPost = {
   /** Local time, HH:MM. */
   time: string;
   state: PostState;
+  format: PostFormat;
   /** Thumbnail URL. */
   image: string;
 };

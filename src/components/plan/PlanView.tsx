@@ -12,6 +12,7 @@ import { MONTHS, addDays, fromKey, quarterOf, startOfWeek, weekTitle } from "@/l
 import type { MonthTheme } from "@/lib/demo";
 import { NETWORK_LABEL, NETWORKS, type Network, type PlannedPost } from "@/lib/domain";
 import { MonthGrid } from "./MonthGrid";
+import { PostList } from "./PostList";
 import { QuarterView } from "./QuarterView";
 import { WeekGrid, WeeksInMonth } from "./WeekGrid";
 
@@ -58,7 +59,7 @@ export function PlanView({
 
   const shift = (delta: number) =>
     setFocus((current) =>
-      scale === "week"
+      scale === "week" || scale === "list"
         ? addDays(startOfWeek(current), 7 * delta)
         : new Date(current.getFullYear(), current.getMonth() + (scale === "quarter" ? 3 : 1) * delta, 1),
     );
@@ -180,9 +181,7 @@ export function PlanView({
             }}
           />
         ) : (
-          <div className="flex h-[300px] items-center justify-center rounded-[18px] border border-dashed border-line text-[15px] font-semibold text-muted">
-            Zobrazení „{SCALES.find((s) => s.value === scale)?.label}“ přijde ve fázi 2.
-          </div>
+          <PostList monday={monday} posts={visiblePosts} />
         )}
       </div>
     </>
@@ -191,7 +190,8 @@ export function PlanView({
 
 function periodOf(scale: Scale, focus: Date) {
   const year = focus.getFullYear();
-  if (scale === "week") {
+  // The list shows one week, as in "02 / Seznam příspěvků".
+  if (scale === "week" || scale === "list") {
     const monday = startOfWeek(focus);
     return {
       key: `w${monday.getTime()}`,
