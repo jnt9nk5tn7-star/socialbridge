@@ -64,3 +64,15 @@ export const demoPosts: PlannedPost[] = DECEMBER_2026.map(([date, time, title, n
   state,
   image: IMAGE[image],
 }));
+
+/** Campaign theme of a month ("Témata kvartálu"). */
+export type MonthTheme = { year: number; month: number; title: string; image: string };
+
+export const demoThemes: MonthTheme[] = [
+  { year: 2026, month: 9, title: "Barvy podzimu", image: IMAGE.udoli },
+  { year: 2026, month: 10, title: "Co zabalit", image: IMAGE.batoh },
+  { year: 2026, month: 11, title: "Zimní výpravy", image: IMAGE.trek },
+  { year: 2027, month: 0, title: "Zimní výpravy", image: IMAGE.ledovec },
+  { year: 2027, month: 1, title: "Na stěnu", image: IMAGE.stena },
+  { year: 2027, month: 2, title: "Jaro u vody", image: IMAGE.jezero },
+];

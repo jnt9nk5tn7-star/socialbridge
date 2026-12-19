@@ -9,8 +9,10 @@ import { NetworkBadge } from "@/components/ui/NetworkBadge";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { StateLegend } from "@/components/ui/StateBadge";
 import { MONTHS, addDays, fromKey, quarterOf, startOfWeek, weekTitle } from "@/lib/calendar";
+import type { MonthTheme } from "@/lib/demo";
 import { NETWORK_LABEL, NETWORKS, type Network, type PlannedPost } from "@/lib/domain";
 import { MonthGrid } from "./MonthGrid";
+import { QuarterView } from "./QuarterView";
 import { WeekGrid, WeeksInMonth } from "./WeekGrid";
 
 type Scale = "week" | "month" | "quarter" | "list";
@@ -35,10 +37,12 @@ const FILTER_WIDTH: Record<Network | "all", number> = {
 export function PlanView({
   today: todayKey,
   posts,
+  themes,
   renewNetwork,
 }: {
   today: string;
   posts: PlannedPost[];
+  themes: MonthTheme[];
   renewNetwork?: Network;
 }) {
   const today = fromKey(todayKey);
@@ -134,8 +138,8 @@ export function PlanView({
         <StateLegend />
       </div>
 
-      {/* The week frames place the grid 2 px lower than the month frame. */}
-      <div className={scale === "week" ? "mt-[22px]" : "mt-5"}>
+      {/* The week and quarter frames place the content 2 px lower than the month frame. */}
+      <div className={scale === "week" || scale === "quarter" ? "mt-[22px]" : "mt-5"}>
         {scale === "month" ? (
           <MonthGrid
             year={focus.getFullYear()}
@@ -159,6 +163,22 @@ export function PlanView({
               }}
             />
           </>
+        ) : scale === "quarter" ? (
+          <QuarterView
+            year={focus.getFullYear()}
+            quarter={quarterOf(focus)}
+            today={today}
+            posts={visiblePosts}
+            themes={themes}
+            onOpenMonth={(first) => {
+              setFocus(first);
+              setScale("month");
+            }}
+            onOpenWeek={(date) => {
+              setFocus(date);
+              setScale("week");
+            }}
+          />
         ) : (
           <div className="flex h-[300px] items-center justify-center rounded-[18px] border border-dashed border-line text-[15px] font-semibold text-muted">
             Zobrazení „{SCALES.find((s) => s.value === scale)?.label}“ přijde ve fázi 2.

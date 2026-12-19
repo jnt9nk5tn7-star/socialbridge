@@ -1,7 +1,7 @@
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { PlanView } from "@/components/plan/PlanView";
-import { demoAccountsNeedingRenewal, demoPosts, demoToday } from "@/lib/demo";
+import { demoAccountsNeedingRenewal, demoPosts, demoThemes, demoToday } from "@/lib/demo";
 
 /** Workspace time zone; the prototype plans in "Praha · SEČ". */
 const WORKSPACE_TIME_ZONE = "Europe/Prague";
@@ -18,7 +18,7 @@ async function Plan() {
   await io();
   // Demo data is pinned to the prototype's date; real workspaces will use workspaceToday().
   const today = demoPosts.length > 0 ? demoToday : workspaceToday();
-  return <PlanView today={today} posts={demoPosts} renewNetwork={demoAccountsNeedingRenewal[0]} />;
+  return <PlanView today={today} posts={demoPosts} themes={demoThemes} renewNetwork={demoAccountsNeedingRenewal[0]} />;
 }
 
 function workspaceToday() {
