@@ -1,26 +1,191 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens from the Figma prototype "Social Bridge".
+ * Light values come from the file's "Barvy/*" variables (page 01),
+ * dark values from page 05 "Aplikace za tmy".
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #fbfaf7;
+  --paper: #ffffff;
+  --ink: #302523;
+  --text: #574944;
+  --muted: #786b64;
+  --line: #eae4de;
+
+  --primary: #bf4828; /* Terakota */
+  --on-primary: #ffffff;
+  --hint: #fcede4; /* active nav item, active filter */
+  --on-hint: #bf4828;
+
+  --espresso: #3b2927;
+  --apricot: #ffb975;
+  --sand: #fff3d9;
+  --amber: #925d19;
+
+  --nav-bg: var(--paper);
+  --nav-text: var(--text);
+  --nav-divider: var(--line);
+  --brand-tile: var(--espresso);
+  --avatar: var(--espresso);
+  --on-avatar: #ffffff;
+
+  --control-bg: var(--paper);
+  --control-border: var(--line);
+  --segment-bg: #f1eee9;
+  --segment-active: var(--paper);
+  --segment-text: var(--muted);
+  --legend-text: var(--muted);
+  --filter-text: var(--text);
+
+  /* post states: dot / chip background / chip text */
+  --state-published-dot: #398362;
+  --state-published-bg: #e7f5eb;
+  --state-published-fg: #29755b;
+  --state-scheduled-dot: #cb5935;
+  --state-scheduled-bg: #fcede4;
+  --state-scheduled-fg: #bf4828;
+  --state-pending-dot: #c58325;
+  --state-pending-bg: #fff3d9;
+  --state-pending-fg: #925d19;
+  --state-draft-dot: #8c827d;
+  --state-draft-bg: #fbfaf7;
+  --state-draft-fg: #786b64;
+  --state-changes-bg: #fce8e8;
+  --state-changes-fg: #ac3840;
+  --state-confirm-bg: #f8ebf0;
+  --state-confirm-fg: #895575;
+
+  /* month grid ("Měsíční mřížka") */
+  --cal-bg: var(--paper);
+  --cal-head: #fefdfb;
+  --cal-head-text: var(--text);
+  --cal-head-weekend: var(--muted);
+  --cal-outside: #f8f6f3;
+  --cal-outside-text: #b4a9a1;
+  --cal-weekend-busy: #fdfbf9;
+  --cal-today: #fff8f3;
+  --cal-week-label: #9b8d85;
+
+  --shadow-button: 0 2px 3px #0f1a3d17;
+  --theme-transition: 320ms;
+}
+
+[data-theme="dark"] {
+  --bg: #191614;
+  --paper: #211d1b;
+  --ink: #fff6ea;
+  --text: #e6d9ce;
+  --muted: #d4c5b9;
+  --line: #473c36;
+
+  --primary: #ff9f70;
+  --on-primary: #311d14;
+  --hint: #4d3024;
+  --on-hint: #ff9f70;
+
+  --sand: #493420;
+  --amber: #ffcf8f;
+
+  --nav-bg: #211d1b;
+  --nav-text: #e6d9ce;
+  --nav-divider: #473c36;
+  --brand-tile: #513325;
+  --avatar: #533b2e;
+  --on-avatar: #fff6ea;
+
+  --control-bg: #25211f;
+  --control-border: #473c36;
+  --segment-bg: #302a26;
+  --segment-active: #483328;
+  --segment-text: #d4c5b9;
+  --legend-text: #d4c5b9;
+  --filter-text: #e6d9ce;
+
+  --cal-bg: #25211f;
+  --cal-head: #302a26;
+  --cal-head-text: #e6d9ce;
+  --cal-head-weekend: #d4c5b9;
+  --cal-outside: #1b1816;
+  --cal-outside-text: #988a80;
+  --cal-weekend-busy: #201c1a;
+  --cal-today: #38271f;
+  --cal-week-label: #b1a49b;
+
+  /* dots from the dark legend; chip tints sampled from the dark calendar */
+  --state-published-dot: #7dceab;
+  --state-published-bg: #263c33;
+  --state-published-fg: #7dceab;
+  --state-scheduled-dot: #ff9b68;
+  --state-scheduled-bg: #4a3025;
+  --state-scheduled-fg: #ff9b68;
+  --state-pending-dot: #ffca6f;
+  --state-pending-bg: #493420;
+  --state-pending-fg: #ffca6f;
+  --state-draft-dot: #c2b2a6;
+  --state-draft-bg: #302a26;
+  --state-draft-fg: #c2b2a6;
+  --state-changes-bg: #4a2629;
+  --state-changes-fg: #ff9fa3;
+  --state-confirm-bg: #40283a;
+  --state-confirm-fg: #e3a9cc;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: var(--bg);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-hint: var(--hint);
+  --color-on-hint: var(--on-hint);
+  --color-sand: var(--sand);
+  --color-amber: var(--amber);
+  --color-nav: var(--nav-bg);
+  --color-nav-text: var(--nav-text);
+  --color-nav-divider: var(--nav-divider);
+  --color-brand-tile: var(--brand-tile);
+  --color-avatar: var(--avatar);
+  --color-on-avatar: var(--on-avatar);
+  --color-control: var(--control-bg);
+  --color-control-border: var(--control-border);
+  --color-segment: var(--segment-bg);
+  --color-segment-active: var(--segment-active);
+  --color-segment-text: var(--segment-text);
+  --color-legend-text: var(--legend-text);
+  --color-filter-text: var(--filter-text);
+
+  --color-instagram: #df357d;
+  --color-facebook: #1877f2;
+  --color-linkedin: #0a66c2;
+  --color-tiktok: #121524;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg);
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  transition:
+    background-color var(--theme-transition) ease,
+    color var(--theme-transition) ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --theme-transition: 0ms;
+  }
 }
