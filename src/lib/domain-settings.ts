@@ -82,6 +82,8 @@ export type SocialAccount = {
   brand: string;
   /** The first profile of its network; others are "další účet" managed in S17. */
   primary: boolean;
+  /** For "další účet": the candidate it was connected from (?profil=). */
+  profile?: string;
 };
 
 /** A profile offered in "Vybrat profil" (S03–S06) that the brand can still connect. */

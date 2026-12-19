@@ -24,7 +24,7 @@ export function AccountsList({ accounts }: { accounts: SocialAccount[] }) {
         {accounts.map((account) => (
           <li key={account.id}>
             <Link
-              href={account.primary ? accountHref(account.network) : accountHref(account.network, "ucet")}
+              href={account.primary ? accountHref(account.network) : `${accountHref(account.network, "ucet")}?profil=${account.profile}`}
               className={clsx("group relative block h-[65px] rounded-[10px] transition-colors duration-200 hover:bg-bg", FOCUS)}
             >
               <span aria-hidden="true" className="absolute top-0 right-5 left-5 h-px bg-line" />

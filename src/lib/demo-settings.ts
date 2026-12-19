@@ -70,6 +70,7 @@ export function addedAccount(network: Network, profile?: string, resultsOnly = f
     status: "connected",
     brand: "Sever Outdoor",
     primary: false,
+    profile: candidate.id,
   };
 }
 

@@ -2,17 +2,18 @@ import { Suspense } from "react";
 import { ConnectAside } from "@/components/accounts/ConnectAside";
 import { ConnectSteps } from "@/components/accounts/ConnectSteps";
 import { NetworkPicker } from "@/components/accounts/NetworkPicker";
-import { ACCOUNTS, TrailHeader } from "@/components/accounts/parts";
+import { ACCOUNTS, TrailHeader, asNetwork } from "@/components/accounts/parts";
 import { Btn, Card } from "@/components/settings/parts";
-import { NETWORKS, type Network } from "@/lib/domain";
+import { findCandidate } from "@/lib/demo-settings";
 
 async function Picker({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { pripojeno } = await searchParams;
-  const connected = (NETWORKS as readonly string[]).includes(pripojeno as string) ? (pripojeno as Network) : undefined;
+  const { pripojeno, profil } = await searchParams;
+  const network = asNetwork(pripojeno);
+  const connected = network && { network, profile: findCandidate(network, typeof profil === "string" ? profil : undefined) };
   return <NetworkPicker connected={connected} />;
 }
 
-/** "S02 / Připojit další účet" (Figma 24:2877). ?pripojeno=<síť> shows a profile just added. */
+/** "S02 / Připojit další účet" (Figma 24:2877). ?pripojeno=<síť>&profil= shows a profile just added. */
 export default function ConnectPage({ searchParams }: PageProps<"/nastaveni/site/pripojit">) {
   return (
     <>

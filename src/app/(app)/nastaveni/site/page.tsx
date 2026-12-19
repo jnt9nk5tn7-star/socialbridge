@@ -13,7 +13,7 @@ const network = (value: Query[string]) => (NETWORKS as readonly string[]).includ
 
 /**
  * The list as the prototype's flows leave it: ?obnoveno=tiktok after renewing (S10),
- * ?pripojeno=<síť> after connecting another profile (S08), ?pozastaveno=<síť> after pausing
+ * ?pripojeno=<síť>&profil=&rozsah= after connecting another profile (S08), ?pozastaveno=<síť> after pausing
  * publishing (S16) and ?odpojeno=<síť> after disconnecting (S19).
  */
 function accountsFor(query: Query): SocialAccount[] {
@@ -24,7 +24,7 @@ function accountsFor(query: Query): SocialAccount[] {
   const list = demoAccounts
     .filter((a) => a.network !== removed)
     .map((a) => (a.network === renewed ? { ...a, status: "connected" as const } : a.network === paused ? { ...a, status: "paused" as const } : a));
-  return added ? [...list, addedAccount(added)] : list;
+  return added ? [...list, addedAccount(added, typeof query.profil === "string" ? query.profil : undefined, query.rozsah === "vysledky")] : list;
 }
 
 async function Content({ searchParams }: { searchParams: Promise<Query> }) {
