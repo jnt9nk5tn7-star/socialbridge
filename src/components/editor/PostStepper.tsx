@@ -28,7 +28,18 @@ const PITCH = 196;
  * "Časová osa vydání" (Figma 27:3752): the six stages of a post across the editor pages.
  * Steps before `active` are done (mint tick), the active one is highlighted.
  */
-export function PostStepper({ steps, active, className }: { steps: Step[]; active: number; className?: string }) {
+export function PostStepper({
+  steps,
+  active,
+  fullHref,
+  className,
+}: {
+  steps: Step[];
+  active: number;
+  /** "Celá osa  →": the post's whole timeline. */
+  fullHref?: string;
+  className?: string;
+}) {
   return (
     <nav aria-label="Časová osa vydání" className={clsx("relative h-[79px] rounded-[16px] border border-line bg-paper", className)}>
       <ol>
@@ -102,9 +113,18 @@ export function PostStepper({ steps, active, className }: { steps: Step[]; activ
         })}
       </ol>
       <span aria-hidden="true" className="absolute top-[15px] left-[1185px] h-[47px] w-px bg-line" />
-      <span className="absolute top-[18px] left-[1198px] flex h-[41px] w-[132px] items-center justify-center rounded-[10px] text-[15px] leading-[21px] font-bold tracking-[-0.01em] whitespace-pre text-text">
-        {"Celá osa  →"}
-      </span>
+      {fullHref ? (
+        <Link
+          href={fullHref}
+          className="absolute top-[18px] left-[1198px] flex h-[41px] w-[132px] items-center justify-center rounded-[10px] text-[15px] leading-[21px] font-bold tracking-[-0.01em] whitespace-pre text-text transition-colors duration-200 hover:bg-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {"Celá osa  →"}
+        </Link>
+      ) : (
+        <span className="absolute top-[18px] left-[1198px] flex h-[41px] w-[132px] items-center justify-center rounded-[10px] text-[15px] leading-[21px] font-bold tracking-[-0.01em] whitespace-pre text-text">
+          {"Celá osa  →"}
+        </span>
+      )}
     </nav>
   );
 }

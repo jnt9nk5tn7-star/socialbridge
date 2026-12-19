@@ -1,4 +1,14 @@
-import type { LibraryItem, Network, PlannedPost, PostDetail, PostDraft, PostFormat, PostState } from "./domain";
+import type {
+  DraftChange,
+  LibraryItem,
+  Network,
+  PlannedPost,
+  PostDetail,
+  PostDraft,
+  PostFormat,
+  PostState,
+  PublishPlan,
+} from "./domain";
 
 /**
  * Demo workspace from the prototype (brand "Sever"). Replaced by Supabase data
@@ -319,12 +329,14 @@ export const demoDraft: PostDraft = {
           title: "Otázka pro publikum",
           action: "Použít otázku",
           text: "Kdy jsi naposledy viděl Mléčnou dráhu? Vyraz za tmy nad hranici lesa. Ulož si tip na příští jasnou noc.",
+          note: "Úvodní otázka má čtenáře vtáhnout do příběhu. Druhá věta navrhuje, kam vyrazit.",
         },
         {
           id: "tip",
           title: "Praktický tip",
           action: "Použít praktický tip",
           text: "Vydej se na místa, kde je ještě skutečná tma. Přibal čelovku a teplou vrstvu. Ulož si tenhle tip na příští jasnou noc.",
+          note: "Text nabízí konkrétní radu, co si s sebou vzít. Výzva k uložení zůstává na konci.",
         },
       ],
       file: { name: "sever-noc-reel.mp4", size: "1 080 × 1 920 px", type: "MP4" },
@@ -346,3 +358,77 @@ export const demoInspiration = {
   title: "Ráno na hřebeni",
   text: "Na 100 zasažených účtů připadlo 5 uložení. Zkus stejnou výzvu v novém příspěvku.",
 };
+
+/**
+ * Publication plan of "Noc pod hvězdami" (O01–O05, 41, 42): Jakub decides by Thursday 15:00,
+ * and each network has its advised hour from the profile's Friday posts of the last 180 days.
+ */
+export const demoPublishPlan: PublishPlan = {
+  approverRole: "Schvalovatel značky Sever",
+  decideBy: { date: "2026-12-17", time: "15:00" },
+  advice: {
+    instagram: {
+      time: "19:00",
+      metric: "uložení",
+      reason: "Večerní Reels si lidé častěji ukládali. To odpovídá cíli této výpravy.",
+      hours: [
+        { hour: "17:00", value: 2.6, count: 3 },
+        { hour: "18:00", value: 3.4, count: 4 },
+        { hour: "19:00", value: 4.2, count: 7 },
+        { hour: "20:00", value: 3.6, count: 4 },
+      ],
+      scale: { compact: 17.14, full: 44 },
+      slots: ["16:00", "17:30", "18:30", "19:00", "20:15", "21:00"],
+      basis: "18 podobných Reels",
+      compared: "18 organických Reels ze stejného instagramového profilu, vydaných v pátek za posledních 180 dní.",
+      method: "Počet uložení dělíme dosahem konkrétního Reelu. Výsledek násobíme stem a porovnáme mediány.",
+    },
+    linkedin: {
+      time: "09:00",
+      metric: "prokliku",
+      reason: "Fotky vydané po deváté přivedly nejvíc kliknutí na 100 zobrazení.",
+      hours: [
+        { hour: "08:00", value: 2.5, count: 4 },
+        { hour: "09:00", value: 3.1, count: 6 },
+        { hour: "10:00", value: 2.1, count: 3 },
+        { hour: "11:00", value: 1.8, count: 2 },
+      ],
+      scale: { compact: 21.6, full: 55.2 },
+      slots: ["07:30", "08:15", "09:00", "10:30", "11:30", "13:00"],
+      basis: "15 podobných příspěvků",
+      compared: "15 organických příspěvků s fotografií ze stejné stránky na LinkedInu, vydaných v pátek za 180 dní.",
+      method: "Počet kliknutí na odkaz dělíme počtem zobrazení příspěvku. Výsledek násobíme stem a porovnáme mediány.",
+    },
+  },
+  brief: { date: "2026-12-15", attachments: "1 fotka a 1 video" },
+  content: { date: "2026-12-15" },
+  results: { analyst: "Daniel Horský", metrics: "prokliky a uložení" },
+};
+
+/** "Záznam změn" of the draft (O11), newest first. */
+export const demoDraftHistory: DraftChange[] = [
+  {
+    date: null,
+    title: "Aktuální stav",
+    text: "Oba termíny a poslední verze obsahu jsou na časové ose.",
+    link: { label: "Celá osa", to: "timeline" },
+  },
+  {
+    date: "2026-12-15",
+    title: "Dvě varianty textu",
+    text: "Klára připravila otázku a praktický tip pro instagramový Reel.",
+    link: { label: "Porovnat texty", to: "texts" },
+  },
+  {
+    date: "2026-12-15",
+    title: "Doplněné podklady",
+    text: "Klára přiřadila fotografii k LinkedInu a vertikální video k Instagramu.",
+    link: { label: "Zadání", to: "brief" },
+  },
+  {
+    date: "2026-12-14",
+    title: "Nový námět",
+    text: "Klára založila příspěvek podle výsledku Reelu Ráno na hřebeni.",
+    link: { label: "Otevřít výsledek", to: "result" },
+  },
+];

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { FullFormat } from "@/components/editor/FullFormat";
-import { chosenText, draftVariant, variantParams } from "../variant";
+import { draftState, draftVariant, variantParams } from "../variant";
 
 export function generateStaticParams() {
   return variantParams();
@@ -12,7 +12,7 @@ export default function FullFormatPage({ params, searchParams }: PageProps<"/pri
     <Suspense>
       {Promise.all([params, searchParams]).then(([{ sit }, query]) => {
         const { draft, variant } = draftVariant(sit);
-        return <FullFormat draft={draft} variant={variant} chosen={chosenText(query)} />;
+        return <FullFormat draft={draft} variant={variant} state={draftState(query)} />;
       })}
     </Suspense>
   );

@@ -5,29 +5,34 @@ import { NETWORK_LABEL, POST_FORMAT_LABEL, type PostDraft, type PostVariant } fr
 import { EditorHeader } from "./EditorHeader";
 import { InstagramPreview, LinkedInPreview } from "./NetworkPreview";
 import { PostStepper } from "./PostStepper";
-import { chosenOption, draftSteps, NETWORK_LOCATIVE, variantHref, variantText } from "./routes";
+import { chosenOption, draftSteps, type DraftState, NETWORK_LOCATIVE, TIMELINE, variantHref, variantText, withState } from "./routes";
 
 /**
  * "18 / Úprava varianty" (Figma 4:19): pick one of the prepared captions for a variant.
  * The caption in use sits on a plain card with an outlined button; the alternatives are
  * tinted with a primary button. Choosing one returns to the variant with ?text=.
  */
-export function TextChoice({ draft, variant, chosen }: { draft: PostDraft; variant: PostVariant; chosen?: string }) {
+export function TextChoice({ draft, variant, state }: { draft: PostDraft; variant: PostVariant; state: DraftState }) {
   const options = variant.textOptions ?? [];
-  const current = chosenOption(variant, chosen) ?? options[0]?.id;
+  const current = chosenOption(variant, state.text) ?? options[0]?.id;
   const others = draft.variants.filter((item) => item.network !== variant.network);
   const profile = draft.profile[variant.network] ?? { name: draft.brand, detail: "" };
-  const caption = variantText(variant, chosen);
+  const caption = variantText(variant, state.text);
 
   return (
     <>
       <EditorHeader
-        backHref={variantHref(variant.network, "", chosenOption(variant, chosen))}
+        backHref={variantHref(variant.network, "", state)}
         backLabel="Zpět do editoru"
         title="Upravit text"
         subtitle={`${NETWORK_LABEL[variant.network]}    /    ${draft.title}`}
       />
-      <PostStepper className="mt-[15px]" steps={draftSteps(draft, "Úprava textu")} active={1} />
+      <PostStepper
+        className="mt-[15px]"
+        steps={draftSteps(draft, { content: "Úprava textu", active: 1, state })}
+        active={1}
+        fullHref={withState(TIMELINE, state)}
+      />
 
       <div className="mt-[20px] flex gap-[71px]">
         <section
@@ -61,7 +66,7 @@ export function TextChoice({ draft, variant, chosen }: { draft: PostDraft; varia
                     {option.text}
                   </p>
                   <Link
-                    href={variantHref(variant.network, "", option.id === options[0]?.id ? undefined : option.id)}
+                    href={variantHref(variant.network, "", { ...state, text: option.id === options[0]?.id ? undefined : option.id })}
                     className={clsx(
                       "absolute top-[167px] left-[23px] flex h-[44px] w-[221px] items-center justify-center gap-[8px] rounded-[12px] text-[15px] leading-[21px] tracking-[-0.014em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                       inUse

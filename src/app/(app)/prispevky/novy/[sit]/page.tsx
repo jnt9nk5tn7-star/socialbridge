@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { VariantEditor } from "@/components/editor/VariantEditor";
-import { chosenText, draftVariant, variantParams } from "./variant";
+import { draftState, draftVariant, variantParams } from "./variant";
 
 export function generateStaticParams() {
   return variantParams();
@@ -12,7 +12,7 @@ export default function VariantPage({ params, searchParams }: PageProps<"/prispe
     <Suspense>
       {Promise.all([params, searchParams]).then(([{ sit }, query]) => {
         const { draft, variant } = draftVariant(sit);
-        return <VariantEditor draft={draft} variant={variant} chosen={chosenText(query)} />;
+        return <VariantEditor draft={draft} variant={variant} state={draftState(query)} />;
       })}
     </Suspense>
   );

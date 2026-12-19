@@ -91,6 +91,7 @@
   --step-idle: #f3f0ed;
   --step-line: #e6dfda;
   --step-line-done: #cb967c;
+  --bar: #eed4c5; /* bars of the hours that are not recommended ("Medián podle hodiny") */
   /* "Médium / 8": the night-sky overlay of "Noc pod hvězdami" */
   --night: #14255f;
   --star: #ffffff;
@@ -157,6 +158,7 @@
   --step-idle: #403730;
   --step-line: #51453c;
   --step-line-done: #b8795b;
+  --bar: #4d3a30;
   --night: #211c19;
   --star: #302a26;
   --video-chip: #211c19a6;

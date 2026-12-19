@@ -90,7 +90,15 @@ export type LibraryItem = {
 };
 
 /** An alternative caption offered in "Upravit text" ("Otázka pro publikum", "Praktický tip"). */
-export type TextOption = { id: string; title: string; text: string; /** "Použít otázku" */ action: string };
+export type TextOption = {
+  id: string;
+  title: string;
+  text: string;
+  /** "Použít otázku" */
+  action: string;
+  /** "Co se mění" in "Porovnat texty": what this version does differently. */
+  note?: string;
+};
 
 /** One network's version of a post in the editor ("Varianta"). */
 export type PostVariant = {
@@ -127,4 +135,60 @@ export type PostDraft = {
   /** Profile the post is published from, per network: "sever.outdoor", "Sever Outdoor". */
   profile: Partial<Record<Network, { name: string; detail: string }>>;
   variants: PostVariant[];
+};
+
+/** Median result of the profile's earlier posts published in one hour ("Medián podle hodiny"). */
+export type HourResult = {
+  /** Start of the hour, HH:MM. */
+  hour: string;
+  /** Median rate in percent, e.g. 4.2. */
+  value: number;
+  /** How many posts the median is taken from ("n = 7"). */
+  count: number;
+};
+
+/**
+ * Why a network gets its recommended publication time (O01, O03, O04): the hours compared,
+ * the rate they are compared on, and the times offered in "Čas vydání" (41, 42).
+ */
+export type TimeAdvice = {
+  /** Recommended time, HH:MM: the start of the best hour. */
+  time: string;
+  /** "uložení" or "prokliku": the rate the hours are compared on ("Míra uložení"). */
+  metric: string;
+  /** One sentence under the recommendation. */
+  reason: string;
+  hours: HourResult[];
+  /** Pixels per percentage point of the bars, compact (O01) and full (O03, O04), as drawn in the prototype. */
+  scale: { compact: number; full: number };
+  /** Times offered in "Vyber čas vydání". */
+  slots: string[];
+  /** "18 podobných Reels": the posts the advice stands on ("Podklad"). */
+  basis: string;
+  /** "Co porovnáváme" and "Jak počítáme výsledek". */
+  compared: string;
+  method: string;
+};
+
+/** Publication plan of a draft: who decides and by when, and the advised time for each network. */
+export type PublishPlan = {
+  /** "Schvalovatel značky Sever" */
+  approverRole: string;
+  /** Approval deadline in the workspace time zone. */
+  decideBy: { date: string; time: string };
+  advice: Partial<Record<Network, TimeAdvice>>;
+  /** Stages of "Časová osa příspěvku" that are not derived from the variants. */
+  brief: { date: string; attachments: string };
+  content: { date: string };
+  results: { analyst: string; metrics: string };
+};
+
+/** One change in "Historie úprav" (O11), newest first. */
+export type DraftChange = {
+  /** YYYY-MM-DD, or null for the current state ("Teď"). */
+  date: string | null;
+  title: string;
+  text: string;
+  /** The page the change links to. */
+  link: { label: string; to: "timeline" | "texts" | "brief" | "result" };
 };

@@ -8,7 +8,7 @@ import { fromKey, longDate } from "@/lib/calendar";
 import { NETWORK_LABEL, POST_FORMAT_LABEL, type PostDraft, type PostVariant } from "@/lib/domain";
 import { EditorHeader } from "./EditorHeader";
 import { PostStepper } from "./PostStepper";
-import { chosenOption, draftSteps, variantHref, variantText } from "./routes";
+import { draftSteps, type DraftState, TERMS, TIMELINE, variantHref, variantText, variantTime, withState } from "./routes";
 
 /** The preview is 672 px tall; its width follows the variant's aspect ratio ("9∶16" → 378 px). */
 const PREVIEW_HEIGHT = 672;
@@ -28,13 +28,12 @@ function formatSubtitle(variant: PostVariant) {
  * "48 / Reel přes celou výšku" and "49 / Fotka přes celou výšku" (Figma 10:1143, 10:1144):
  * the variant at its real proportions, 672 px tall, next to a 577 px summary card.
  */
-export function FullFormat({ draft, variant, chosen }: { draft: PostDraft; variant: PostVariant; chosen?: string }) {
+export function FullFormat({ draft, variant, state }: { draft: PostDraft; variant: PostVariant; state: DraftState }) {
   const date = fromKey(draft.date);
-  const text = chosenOption(draft.variants.find((v) => v.textOptions) ?? variant, chosen);
-  const caption = variantText(variant, chosen);
+  const caption = variantText(variant, state.text);
   const width = Math.round(PREVIEW_HEIGHT * aspect(variant.ratio) * 10) / 10;
   const profile = draft.profile[variant.network] ?? { name: draft.brand, detail: "" };
-  const editorHref = variantHref(variant.network, "", text);
+  const editorHref = variantHref(variant.network, "", state);
   const specs = [variant.file.size, variant.file.type, variant.duration].filter(Boolean).join("  /  ");
 
   return (
@@ -56,7 +55,12 @@ export function FullFormat({ draft, variant, chosen }: { draft: PostDraft; varia
           </PrimaryButton>
         }
       />
-      <PostStepper className="mt-[15px]" steps={draftSteps(draft, POST_FORMAT_LABEL[variant.format])} active={1} />
+      <PostStepper
+        className="mt-[15px]"
+        steps={draftSteps(draft, { content: POST_FORMAT_LABEL[variant.format], active: 1, state })}
+        active={1}
+        fullHref={withState(TIMELINE, state)}
+      />
 
       <div className="mt-[20px] flex gap-[20px]">
         <div className="flex h-[718px] w-[747px] shrink-0 justify-center pt-[23px]">
@@ -109,7 +113,7 @@ export function FullFormat({ draft, variant, chosen }: { draft: PostDraft; varia
               ) : (
                 <Link
                   key={item.network}
-                  href={variantHref(item.network, "nahled", text)}
+                  href={variantHref(item.network, "nahled", state)}
                   className={clsx(
                     classes,
                     "transition-colors duration-200 hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
@@ -140,12 +144,13 @@ export function FullFormat({ draft, variant, chosen }: { draft: PostDraft; varia
             {longDate(date)}
           </p>
           <p className="absolute top-[491px] left-[472px] text-[20px] leading-[27px] font-bold tracking-[-0.025em] whitespace-nowrap text-primary">
-            {variant.time}
+            {variantTime(variant, state)}
           </p>
           <p className="absolute top-[530px] left-[25px] text-[15px] leading-[21px] font-medium tracking-[-0.014em] whitespace-nowrap text-muted">
             Automatické vydání po schválení
           </p>
           <PrimaryButton
+            href={withState(TERMS, state)}
             icon={<TickCircleIcon strokeWidth={1.6875} />}
             className="absolute top-[627px] left-[25px] w-[525px]"
             style={{ height: 54 }}

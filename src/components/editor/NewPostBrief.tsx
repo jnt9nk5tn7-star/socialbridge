@@ -7,7 +7,7 @@ import { fromKey, longDate } from "@/lib/calendar";
 import { NETWORK_LABEL, POST_FORMAT_LABEL, type PostDraft } from "@/lib/domain";
 import { EditorHeader, SecondaryAction } from "./EditorHeader";
 import { PostStepper } from "./PostStepper";
-import { byTime, draftSteps, networksTitle, textsCount, variantHref, variantsCount } from "./routes";
+import { byTime, draftSteps, type DraftState, HISTORY, networksTitle, textsCount, TIMELINE, variantHref, variantsCount, variantTime, withState } from "./routes";
 
 /** Chip tints of the variants in "Obsah balíčku": the first is terracotta, the second lilac. */
 const CHIP_TONES = ["bg-hint text-primary", "bg-lilac text-purple"];
@@ -16,7 +16,15 @@ const CHIP_TONES = ["bg-hint text-primary", "bg-lilac text-purple"];
  * "07 / Nový příspěvek" (Figma 4:8): the brief a post starts from, the networks it goes to
  * and a tip from past results. 831 px brief card, 492 px side column, 21 px apart.
  */
-export function NewPostBrief({ draft, inspiration }: { draft: PostDraft; inspiration: { title: string; text: string } }) {
+export function NewPostBrief({
+  draft,
+  inspiration,
+  state,
+}: {
+  draft: PostDraft;
+  inspiration: { title: string; text: string };
+  state: DraftState;
+}) {
   const date = fromKey(draft.date);
 
   return (
@@ -27,12 +35,17 @@ export function NewPostBrief({ draft, inspiration }: { draft: PostDraft; inspira
         title="Nový příspěvek"
         subtitle={`${longDate(date)}    /    ${draft.brand}`}
         actions={
-          <SecondaryAction className="w-[191px] rounded-[10px] font-bold tracking-[-0.01em] text-text">
+          <SecondaryAction href={withState(HISTORY, state)} className="w-[191px] rounded-[10px] font-bold tracking-[-0.01em] text-text">
             Historie úprav
           </SecondaryAction>
         }
       />
-      <PostStepper className="mt-[15px]" steps={draftSteps(draft, variantsCount(draft.variants.length))} active={0} />
+      <PostStepper
+        className="mt-[15px]"
+        steps={draftSteps(draft, { content: variantsCount(draft.variants.length), active: 0, state })}
+        active={0}
+        fullHref={withState(TIMELINE, state)}
+      />
 
       <div className="mt-[22px] flex gap-[21px]">
         <article className="relative h-[706px] w-[831px] shrink-0 rounded-[20px] border border-line bg-paper shadow-[var(--shadow-card)]">
@@ -89,7 +102,7 @@ export function NewPostBrief({ draft, inspiration }: { draft: PostDraft; inspira
               Čas i text doladíš v editoru.
             </p>
             <ul>
-              {byTime(draft.variants).map((variant, i) => (
+              {byTime(draft.variants, state).map((variant, i) => (
                 <li
                   key={variant.network}
                   className="absolute left-[24px] h-[76px] w-[442px] rounded-[12px] bg-well"
@@ -103,13 +116,13 @@ export function NewPostBrief({ draft, inspiration }: { draft: PostDraft; inspira
                     {`${POST_FORMAT_LABEL[variant.format]}   ·   ${variant.ratio}`}
                   </span>
                   <span className="absolute top-[25px] left-[359px] text-[18px] leading-[25px] font-bold tracking-[-0.014em] whitespace-nowrap text-ink">
-                    {variant.time}
+                    {variantTime(variant, state)}
                   </span>
                 </li>
               ))}
             </ul>
             <Link
-              href={variantHref(draft.variants[0].network)}
+              href={variantHref(draft.variants[0].network, "", state)}
               className="absolute top-[310px] left-[24px] flex h-[49px] w-[442px] items-center justify-center gap-[8px] rounded-[12px] bg-primary text-[15px] leading-[21px] font-bold tracking-[-0.014em] text-on-primary shadow-[var(--shadow-button)] transition-[filter] duration-200 hover:brightness-[1.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <PencilIcon size={18} strokeWidth={1.3125} />

@@ -6,12 +6,12 @@ import type { Step } from "./PostStepper";
 export const NEW_POST = "/prispevky/novy";
 
 /**
- * Link to a variant's page. `text` keeps the caption chosen in "Upravit text" while moving
- * between the variants and the full-height preview.
+ * Link to a variant's page. `state` keeps the caption chosen in "Upravit text" and the chosen
+ * times while moving between the variants, the full-height preview and the schedule.
  */
-export function variantHref(network: Network, page: "" | "text" | "nahled" = "", text?: string) {
+export function variantHref(network: Network, page: "" | "text" | "nahled" = "", state?: DraftState) {
   const path = page ? `${NEW_POST}/${network}/${page}` : `${NEW_POST}/${network}`;
-  return text ? `${path}?text=${encodeURIComponent(text)}` : path;
+  return state ? withState(path, state) : path;
 }
 
 /** The caption a variant shows: the chosen text option, or its own text. */
@@ -56,23 +56,81 @@ export const NETWORK_LOCATIVE: Record<Network, string> = {
   tiktok: "TikToku",
 };
 
+/** Choosing the publication times: "Kdy příspěvek vydat?" and the pages under it. */
+export const TERMS = `${NEW_POST}/terminy`;
+/** "Časová osa příspěvku" */
+export const TIMELINE = `${NEW_POST}/osa`;
+/** "Historie úprav" and "Porovnat texty Reelu" */
+export const HISTORY = `${NEW_POST}/historie`;
+export const HISTORY_TEXTS = `${HISTORY}/texty`;
+
 /**
- * The six stages of "Časová osa vydání" for a draft. `content` is the second line of "Obsah",
- * which names what the page edits ("2 varianty", "Instagram", "Úprava textu", "Reel").
- * Termíny, Schválení, Vydání and Výsledky get links once their screens exist.
+ * What the draft pages carry in the URL until drafts are saved: the caption picked in
+ * "Upravit text" (?text=) and the time chosen for each network (?instagram=19:00).
  */
-export function draftSteps(draft: PostDraft, content: string): Step[] {
+export type DraftState = { text?: string; times: Partial<Record<Network, string>> };
+
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Reads the draft state from a page's search params, keeping only valid values. */
+export function readDraftState(
+  draft: PostDraft,
+  query: Record<string, string | string[] | undefined>,
+): DraftState {
+  const withOptions = draft.variants.find((variant) => variant.textOptions);
+  const text = typeof query.text === "string" && withOptions ? chosenOption(withOptions, query.text) : undefined;
+  const times: DraftState["times"] = {};
+  for (const variant of draft.variants) {
+    const value = query[variant.network];
+    if (typeof value === "string" && TIME.test(value)) times[variant.network] = value;
+  }
+  return { text, times };
+}
+
+/** `path` with the draft state as its query; `times` overrides the carried times. */
+export function withState(path: string, state: DraftState, times: DraftState["times"] = {}) {
+  const query = new URLSearchParams();
+  if (state.text) query.set("text", state.text);
+  for (const [network, time] of Object.entries({ ...state.times, ...times })) {
+    if (time) query.set(network, time);
+  }
+  const search = query.toString().replaceAll("%3A", ":");
+  return search ? `${path}?${search}` : path;
+}
+
+/** The time a variant goes out at: the one chosen on the way, or the variant's own. */
+export function variantTime(variant: PostVariant, state: DraftState) {
+  return state.times[variant.network] ?? variant.time;
+}
+
+/** "Čas vydání" of one network (41, 42) and its explanation (O03, O04). */
+export function timeHref(network: Network, state: DraftState, page: "" | "proc" = "") {
+  return withState(page ? `${TERMS}/${network}/${page}` : `${TERMS}/${network}`, state);
+}
+
+/**
+ * The six stages of "Časová osa vydání" for a draft. `content` and `terms` are the second
+ * lines of "Obsah" and "Termíny", which name what the page works on ("Instagram", "Vybrat
+ * časy"). As in the prototype, the stages up to the one after the current lead to their
+ * pages; later ones open "Časová osa příspěvku". Schválení gets its page with approvals.
+ */
+export function draftSteps(
+  draft: PostDraft,
+  { content, terms, active, state = { times: {} } }: { content: string; terms?: string; active: number; state?: DraftState },
+): Step[] {
+  const pages = [withState(NEW_POST, state), variantHref(draft.variants[0].network, "", state), withState(TERMS, state), undefined];
+  const href = (i: number) => (i <= active + 1 ? pages[i] : withState(TIMELINE, state));
   return [
-    { label: "Zadání", detail: draft.author, href: NEW_POST },
-    { label: "Obsah", detail: content, href: variantHref(draft.variants[0].network) },
-    { label: "Termíny", detail: weekdayShortDate(fromKey(draft.date)) },
-    { label: "Schválení", detail: draft.approver },
-    { label: "Vydání", detail: "Automaticky" },
-    { label: "Výsledky", detail: "Po 72 hodinách" },
+    { label: "Zadání", detail: draft.author, href: href(0) },
+    { label: "Obsah", detail: content, href: href(1) },
+    { label: "Termíny", detail: terms ?? weekdayShortDate(fromKey(draft.date)), href: href(2) },
+    { label: "Schválení", detail: draft.approver, href: href(3) },
+    { label: "Vydání", detail: "Automaticky", href: href(4) },
+    { label: "Výsledky", detail: "Po 72 hodinách", href: href(5) },
   ];
 }
 
 /** Variants in order of publication, as the schedule lists them. */
-export function byTime(variants: PostVariant[]) {
-  return [...variants].sort((a, b) => a.time.localeCompare(b.time));
+export function byTime(variants: PostVariant[], state: DraftState = { times: {} }) {
+  return [...variants].sort((a, b) => variantTime(a, state).localeCompare(variantTime(b, state)));
 }

@@ -102,23 +102,38 @@ export function InstagramPreview({
   );
 }
 
-/** "Náhled / LinkedIn" (Figma 7:578): company page, text above a 431 × 360 picture, reactions in words. */
-export function LinkedInPreview({ profile, text, media, mediaHref }: PreviewProps) {
+/**
+ * "Náhled / LinkedIn" (Figma 7:578 at 431 px, 7:954 at 466 px): company page, text above the
+ * picture, reactions in words. The card grows with the picture.
+ */
+export function LinkedInPreview({
+  width = 431,
+  mediaHeight = 360,
+  profile,
+  text,
+  media,
+  mediaHref,
+}: PreviewProps & { width?: number; mediaHeight?: number }) {
   return (
     <article
       aria-label="Náhled na LinkedInu"
-      className="relative h-[602px] w-[431px] rounded-[20px] border border-line bg-paper shadow-[var(--shadow-card)]"
+      className="relative rounded-[20px] border border-line bg-paper shadow-[var(--shadow-card)]"
+      style={{ width, height: 181 + mediaHeight + 61 }}
     >
-      <ProfileRow network="linkedin" profile={profile} width={431} />
-      <p className="absolute top-[69px] left-[17px] w-[395px] text-[15px] leading-[22px] font-medium tracking-[-0.014em] text-text">
+      <ProfileRow network="linkedin" profile={profile} width={width} />
+      <p
+        className="absolute top-[69px] left-[17px] text-[15px] leading-[22px] font-medium tracking-[-0.014em] text-text"
+        style={{ width: width - 36 }}
+      >
         {text}
       </p>
-      <Picture href={mediaHref} className="absolute top-[181px] left-[-1px] block" style={{ width: 431, height: 360 }}>
-        <PostMediaView media={media} stars="feed" sizes="431px" className="size-full" />
+      <Picture href={mediaHref} className="absolute top-[181px] left-[-1px] block" style={{ width, height: mediaHeight }}>
+        <PostMediaView media={media} stars="feed" sizes={`${width}px`} className="size-full" />
       </Picture>
       <div
         aria-hidden="true"
-        className="absolute top-[554px] left-[20px] flex h-[30px] w-[389px] items-center justify-between text-[13px] leading-[18px] font-semibold tracking-[-0.004em] whitespace-nowrap text-muted"
+        className="absolute left-[20px] flex h-[30px] items-center justify-between text-[13px] leading-[18px] font-semibold tracking-[-0.004em] whitespace-nowrap text-muted"
+        style={{ top: 181 + mediaHeight + 13, width: width - 42 }}
       >
         <span>Líbí se mi</span>
         <span>Komentovat</span>

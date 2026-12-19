@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { TextChoice } from "@/components/editor/TextChoice";
-import { chosenText, draftVariant, variantParams } from "../variant";
+import { draftState, draftVariant, variantParams } from "../variant";
 
 export function generateStaticParams() {
   return variantParams();
@@ -14,7 +14,7 @@ export default function TextPage({ params, searchParams }: PageProps<"/prispevky
       {Promise.all([params, searchParams]).then(([{ sit }, query]) => {
         const { draft, variant } = draftVariant(sit);
         if (!variant.textOptions?.length) notFound();
-        return <TextChoice draft={draft} variant={variant} chosen={chosenText(query)} />;
+        return <TextChoice draft={draft} variant={variant} state={draftState(query)} />;
       })}
     </Suspense>
   );
