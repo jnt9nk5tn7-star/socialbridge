@@ -43,6 +43,7 @@ Owners and admins connect and disconnect profiles. A suspended workspace locks i
 - An approval round keeps the author's note and a decision deadline; `decide_post_approval_by_network` records a decision per variant (one returned network returns the post).
 - Manual variants (`post_variants.manual`) are never sent by the worker: when due they wait in "Čeká na potvrzení" until someone calls `confirm_manual_publication`.
 - Every caption change is a new version in `post_variant_revisions`; `activity_events` is the team feed (state changes, comments, publishing).
+- A story's title card is `post_variants.settings.story` = `{ title, question }` (`savePostDraft` variant field `story`).
 - People: `profiles.feminine`, `name_forms` (Czech cases), `avatar_tone`, `workspace_members.job_title`.
 - Data functions: `listReviewPosts` (ReviewPost), `listTeamActivity` (TeamActivity), `getDraftApproval` (DraftApproval), `decideByNetwork`, `confirmManualPublication`.
 

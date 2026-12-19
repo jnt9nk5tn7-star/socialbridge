@@ -203,6 +203,8 @@ export type DraftVariantInput = {
   firstComment?: string | null;
   linkUrl?: string | null;
   settings?: Record<string, unknown>;
+  /** Title card of a story ("Pohled od jezera", "Kde tě zastihla první zima?"); stored in settings.story. */
+  story?: { title: string; question: string } | null;
   /** Media only for this network; leave out to use the post's shared media. */
   mediaAssetIds?: string[];
 };
@@ -271,7 +273,7 @@ export async function savePostDraft(
           selected_text_option: v.selectedTextOption ?? null,
           first_comment: v.firstComment ?? null,
           link_url: v.linkUrl ?? null,
-          settings: (v.settings ?? {}) as never,
+          settings: { ...(v.settings ?? {}), ...(v.story ? { story: v.story } : {}) } as never,
         })),
         { onConflict: "post_id,social_account_id" },
       )

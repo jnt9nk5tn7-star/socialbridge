@@ -7,6 +7,13 @@ import { activityText, formatName, toMember, type PersonRow } from "./people";
 import { zonedParts } from "./time";
 import type { DraftApproval, ReviewPost, TeamActivity } from "./types";
 
+/** The card a story shows (settings.story of a "story" variant). */
+function storyCard(settings: Record<string, unknown> | null): { title: string; question: string } | undefined {
+  const story = settings?.story as { title?: unknown; question?: unknown } | undefined;
+  if (!story || typeof story.title !== "string") return undefined;
+  return { title: story.title, question: typeof story.question === "string" ? story.question : "" };
+}
+
 const PERSON = "id, full_name, full_name_genitive, feminine, name_forms, avatar_tone";
 
 async function people(c: Db, workspaceId: string, ids: (string | null | undefined)[]) {
@@ -34,7 +41,7 @@ export async function listReviewPosts(workspaceId: string, client?: Db): Promise
   const timeZone = await timeZoneOf(c, workspaceId);
   type Row = {
     id: string; title: string; state: string; scheduled_at: string | null; created_by: string | null; approver_id: string | null;
-    post_variants: { id: string; network: Network; format: PostFormatValue; caption: string; scheduled_at: string | null; manual: boolean; owner_id: string | null; social_accounts: { name: string; handle: string | null } }[];
+    post_variants: { id: string; network: Network; format: PostFormatValue; caption: string; settings: Record<string, unknown> | null; scheduled_at: string | null; manual: boolean; owner_id: string | null; social_accounts: { name: string; handle: string | null } }[];
     post_media: { position: number; variant_id: string | null; media_assets: { kind: string; storage_path: string; duration_ms: number | null } }[];
     post_approvals: { id: string; requested_by: string | null; requested_at: string; decided_at: string | null; decided_by: string | null; decision: string | null; comment: string | null; request_note: string | null; decide_by: string | null }[];
     publications: { variant_id: string; status: string; manual: boolean; next_attempt_at: string; scheduled_at: string }[];
@@ -44,7 +51,7 @@ export async function listReviewPosts(workspaceId: string, client?: Db): Promise
       .from("posts")
       .select(
         `id, title, state, scheduled_at, created_by, approver_id,
-         post_variants(id, network, format, caption, scheduled_at, manual, owner_id, social_accounts(name, handle)),
+         post_variants(id, network, format, caption, settings, scheduled_at, manual, owner_id, social_accounts(name, handle)),
          post_media(position, variant_id, media_assets(kind, storage_path, duration_ms)),
          post_approvals(id, requested_by, requested_at, decided_at, decided_by, decision, comment, request_note, decide_by),
          publications(variant_id, status, manual, next_attempt_at, scheduled_at)`,
@@ -88,6 +95,7 @@ export async function listReviewPosts(workspaceId: string, client?: Db): Promise
         ...(deadline ? { decideBy: zonedParts(deadline, timeZone) } : {}),
         media: { kind: "photo", src: media ? (urls.get(media.media_assets.storage_path) ?? "") : "" },
         ...(format === "reel" || format === "video" ? { caption: v.caption, duration: durationLabel(media?.media_assets.duration_ms) } : {}),
+        ...(storyCard(v.settings) ? { story: storyCard(v.settings) } : {}),
         note: { author: owner, text: round?.request_note ?? "" },
         ...(round?.decision === "changes_requested" && round.comment
           ? { returnComment: { author: person(round.decided_by), text: round.comment } }
