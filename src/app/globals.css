@@ -78,6 +78,8 @@
   --slot-bg: var(--hint);
   --slot-border: #e7ae94;
   --slot-text: var(--primary);
+  /* week view cards and "Volno" ("Týdenní kalendář") */
+  --week-card: var(--bg);
 
   --shadow-button: 0 2px 3px #0f1a3d17;
   --theme-transition: 320ms;
@@ -129,6 +131,7 @@
   --card-pending: #493720;
   --card-draft: #39332f;
   --slot-border: #d98c66;
+  --week-card: #302a26;
 
   /* dots from the dark legend; chip tints sampled from the dark calendar */
   --state-published-dot: #7dceab;

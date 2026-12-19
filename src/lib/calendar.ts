@@ -67,3 +67,34 @@ export function monthWeeks(year: number, month: number): DayCell[][] {
   }
   return weeks;
 }
+
+export function addDays(date: Date, days: number) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+/** Monday of the week that contains `date`. */
+export function startOfWeek(date: Date) {
+  return addDays(date, -((date.getDay() + 6) % 7));
+}
+
+export function fromKey(key: string) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** "30. 11." */
+export function shortDate(date: Date) {
+  return `${date.getDate()}. ${date.getMonth() + 1}.`;
+}
+
+/** Week range as in the prototype: "30. 11. – 6. 12. 2026", "28. 12. – 3. 1. 2027". */
+export function weekTitle(monday: Date, withYear = true) {
+  const sunday = addDays(monday, 6);
+  const range = `${shortDate(monday)} – ${shortDate(sunday)}`;
+  return withYear ? `${range} ${sunday.getFullYear()}` : range;
+}
+
+/** 0-based quarter of the year. */
+export function quarterOf(date: Date) {
+  return Math.floor(date.getMonth() / 3);
+}

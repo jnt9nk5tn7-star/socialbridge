@@ -13,7 +13,7 @@ const CARD_BG: Record<PostState, string> = {
   awaiting_confirmation: "var(--card-confirm)",
 };
 
-const STATE_DOT: Record<PostState, string> = {
+export const STATE_DOT: Record<PostState, string> = {
   published: "var(--state-published-dot)",
   scheduled: "var(--state-scheduled-dot)",
   pending_approval: "var(--state-pending-dot)",
