@@ -60,3 +60,11 @@ export type PlannedPost = {
   /** Thumbnail URL. */
   image: string;
 };
+
+/** A planned post with what its detail page shows ("Detail příspěvku / Kalendář"). */
+export type PostDetail = PlannedPost & {
+  caption: string;
+  /** Brand profile the variant is published from, e.g. "Sever Outdoor". */
+  account: string;
+  location: string;
+};

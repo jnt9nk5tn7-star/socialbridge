@@ -26,18 +26,29 @@ const SECTIONS: Section[] = [
   { href: "/vysledky", label: "Výsledky", width: 129, Icon: ChartIcon },
 ];
 
-function isActive(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`);
+// A post opened from the plan keeps "Plán" highlighted, as in "Detail příspěvku / Kalendář".
+const ALSO_ACTIVE: Record<string, string[]> = { "/plan": ["/prispevky"] };
+
+function isActive(pathname: string | null, href: string) {
+  if (pathname === null) return false;
+  return [href, ...(ALSO_ACTIVE[href] ?? [])].some((base) => pathname === base || pathname.startsWith(`${base}/`));
 }
 
-export function AppNav({
-  workspace,
-  user,
-}: {
+type AppNavProps = {
   workspace: { name: string };
   user: { name: string; initials: string };
-}) {
-  const pathname = usePathname();
+};
+
+/** Navigation with the current section highlighted. Reads the URL, so render it inside <Suspense>. */
+export function AppNav(props: AppNavProps) {
+  return <AppNavView {...props} pathname={usePathname()} />;
+}
+
+/**
+ * The same bar without a highlighted section: the fallback while the URL is not known yet
+ * (dynamic routes such as a post detail are prerendered without it).
+ */
+export function AppNavView({ workspace, user, pathname }: AppNavProps & { pathname: string | null }) {
   const theme = useTheme();
   const settingsActive = isActive(pathname, "/nastaveni");
 

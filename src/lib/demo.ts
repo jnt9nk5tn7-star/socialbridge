@@ -1,4 +1,4 @@
-import type { Network, PlannedPost, PostFormat, PostState } from "./domain";
+import type { Network, PlannedPost, PostDetail, PostFormat, PostState } from "./domain";
 
 /**
  * Demo workspace from the prototype (brand "Sever"). Replaced by Supabase data
@@ -181,6 +181,29 @@ export const demoPosts: PlannedPost[] = [
   format: FORMAT[`${date} ${time}`] ?? DEFAULT_FORMAT[network],
   image: IMAGE[image],
 }));
+
+// Captions by photo; the lake one is from "Detail příspěvku / Kalendář" (Figma 17:1537).
+const CAPTION: Record<keyof typeof IMAGE, string> = {
+  udoli: "Údolí po ránu, kdy se mlha teprve zvedá. Kam vyrazíte o víkendu vy?",
+  ohen: "Večer u ohně, kdy se plány na další den kreslí do popela.",
+  batoh: "Co nosíme v batohu na celodenní túru: seznam najdete v odkazu.",
+  ledovec: "Poslední světlo nad ledovcem. Za takové chvíle se vyplatí vstávat brzo.",
+  stena: "První chyt je vždycky ten nejtěžší. Pak už to jde samo.",
+  trek: "Hřebenovka ve dvou: méně řečí, víc výhledů.",
+  jezero: "Ráno je u jezera největší klid. Které místo máš nejradši ty?",
+};
+
+const IMAGE_KEY = Object.fromEntries(Object.entries(IMAGE).map(([key, url]) => [url, key])) as Record<
+  string,
+  keyof typeof IMAGE
+>;
+
+/** Detail of a demo post, or undefined when the id is unknown. */
+export function demoPostDetail(id: string): PostDetail | undefined {
+  const post = demoPosts.find((item) => item.id === id);
+  if (!post) return undefined;
+  return { ...post, caption: CAPTION[IMAGE_KEY[post.image]], account: "Sever Outdoor", location: "Praha" };
+}
 
 /** Campaign theme of a month ("Témata kvartálu"). */
 export type MonthTheme = { year: number; month: number; title: string; image: string };
