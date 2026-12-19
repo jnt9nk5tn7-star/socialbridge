@@ -162,6 +162,7 @@ export function Card({
   style?: CSSProperties;
   children: ReactNode;
   "aria-labelledby"?: string;
+  "aria-label"?: string;
 }) {
   return (
     <Tag
