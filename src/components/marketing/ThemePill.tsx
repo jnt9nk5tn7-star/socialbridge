@@ -4,6 +4,17 @@ import clsx from "clsx";
 import { useTheme } from "@/components/layout/ThemeToggle";
 import { applyTheme } from "@/lib/theme";
 
+let switching: ReturnType<typeof setTimeout> | undefined;
+
+/** Applies the theme and lets the website's colours fade for 320 ms (Figma 38:3744, "Změna vzhledu"). */
+function switchTheme(theme: "light" | "dark") {
+  const root = document.documentElement;
+  root.classList.add("web-theme-switching");
+  clearTimeout(switching);
+  applyTheme(theme);
+  switching = setTimeout(() => root.classList.remove("web-theme-switching"), 340);
+}
+
 /**
  * "Vzhled / den a noc" from the website: a pill that says "Noc" with a crescent
  * by day and "Den" with an apricot sun at night.
@@ -15,7 +26,7 @@ export function ThemePill({ size = "lg", className }: { size?: "lg" | "sm"; clas
   return (
     <button
       type="button"
-      onClick={() => applyTheme(dark ? "light" : "dark")}
+      onClick={() => switchTheme(dark ? "light" : "dark")}
       aria-label={dark ? "Přepnout na světlý režim" : "Přepnout na tmavý režim"}
       className={clsx(
         "inline-flex shrink-0 items-center justify-center border border-web-pill-border bg-web-raised font-bold tracking-[-0.011em] text-web-pill-text transition-colors duration-200 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",

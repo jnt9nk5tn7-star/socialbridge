@@ -49,7 +49,7 @@ export function SiteNav({ variant = "home" }: { variant?: "home" | "tour" | "inq
 }
 
 const inquiryLink =
-  "flex h-[45px] shrink-0 items-center justify-center rounded-[11px] text-[15px] leading-[21px] font-bold tracking-[-0.01em] text-text whitespace-nowrap transition-colors duration-200 hover:bg-hint hover:text-primary";
+  "flex h-[45px] shrink-0 items-center justify-center rounded-[11px] text-[15px] leading-[21px] font-bold tracking-[-0.01em] text-text whitespace-nowrap transition-colors duration-200 hover:text-primary";
 
 /** Header of the inquiry (20–23): logo, theme pill in the middle, tour and sign-in links. */
 function InquiryBar() {
@@ -58,12 +58,12 @@ function InquiryBar() {
       <WebLogo width={174} />
       <ThemePill className="ml-[450px]" />
       <Link href="/ukazka" className={clsx(inquiryLink, focus, "ml-[146px] w-[184px]")}>
-        Prohlídka systému
+        <span className="web-underline">Prohlídka systému</span>
       </Link>
       <Link href="/prihlaseni" className={clsx(inquiryLink, focus, "ml-[11px] w-[118px]")}>
-        Přihlásit se
+        <span className="web-underline">Přihlásit se</span>
       </Link>
-      <Link href="/registrace" className={clsx(inquiryLink, focus, "ml-[11px] w-[123px] border border-line bg-paper")}>
+      <Link href="/registrace" className={clsx(inquiryLink, focus, "ml-[11px] w-[123px] border border-line bg-paper hover:border-primary")}>
         Registrace
       </Link>
     </div>
@@ -77,7 +77,7 @@ function DesktopBar({ variant }: { variant: "home" | "tour" }) {
       {variant === "home" ? (
         <nav aria-label="Sekce webu" className="ml-[78px] flex items-center gap-[44px] min-[1440px]:gap-[57px]">
           {SECTIONS.map((s) => (
-            <Link key={s.href} href={s.href} className={clsx(navText, focus)}>
+            <Link key={s.href} href={s.href} className={clsx(navText, focus, "web-underline")}>
               {s.label}
             </Link>
           ))}
@@ -86,17 +86,17 @@ function DesktopBar({ variant }: { variant: "home" | "tour" }) {
         <div className="ml-[149px] w-[433px]">
           <Link href="/" className={clsx(navText, focus, "inline-flex items-center gap-[10px] pl-[12px]")}>
             <Arrow direction="left" className="size-[17px]" />
-            Zpět na web
+            <span className="web-underline">Zpět na web</span>
           </Link>
         </div>
       )}
       <ThemePill className={variant === "home" ? "ml-[45px]" : undefined} />
       {variant === "home" && (
-        <Link href="/registrace" className={clsx(navText, focus, "ml-[22px]")}>
+        <Link href="/registrace" className={clsx(navText, focus, "web-underline ml-[22px]")}>
           Registrace
         </Link>
       )}
-      <Link href="/prihlaseni" className={clsx(navText, focus, variant === "home" ? "ml-[36px]" : "ml-auto")}>
+      <Link href="/prihlaseni" className={clsx(navText, focus, "web-underline", variant === "home" ? "ml-[36px]" : "ml-auto")}>
         Přihlásit se
       </Link>
       <WebButton

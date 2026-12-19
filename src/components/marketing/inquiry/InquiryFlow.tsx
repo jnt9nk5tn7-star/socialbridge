@@ -28,9 +28,10 @@ const STEPS = ["Rozsah", "Kontakt", "Kontrola", "Hotovo"] as const;
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const btn =
-  "flex items-center justify-center gap-3 rounded-[11px] text-[15px] leading-[21px] font-bold tracking-[-0.01em] whitespace-nowrap transition-[filter,background-color,opacity] duration-200";
-const primaryBtn = clsx(btn, focus, "bg-primary text-on-primary hover:brightness-[1.06] disabled:cursor-progress disabled:opacity-80");
-const outlineBtn = clsx(btn, focus, "border border-line bg-paper text-text hover:bg-hint");
+  "group flex items-center justify-center gap-3 rounded-[11px] text-[15px] leading-[21px] font-bold tracking-[-0.01em] whitespace-nowrap transition-[background-color,opacity,transform,box-shadow] duration-200 ease-out";
+const lift = "enabled:hover:-translate-y-1 enabled:hover:shadow-web-lift [&:is(a)]:hover:-translate-y-1 [&:is(a)]:hover:shadow-web-lift motion-reduce:hover:translate-y-0";
+const primaryBtn = clsx(btn, focus, lift, "bg-primary text-on-primary enabled:hover:bg-web-primary-shade [&:is(a)]:hover:bg-web-primary-shade disabled:cursor-progress disabled:opacity-80");
+const outlineBtn = clsx(btn, focus, lift, "border border-line bg-paper text-text hover:bg-hint");
 const hintBtn = clsx(btn, focus, "bg-hint text-primary hover:brightness-[0.98]");
 
 const LEFT: Record<Step, { title: [string, string]; body: string }> = {
@@ -131,9 +132,9 @@ export function InquiryFlow() {
       <div className="mx-auto hidden w-[1264px] pb-[34px] xl:block">
         <div className="mt-[33px] flex h-[40px] items-center justify-between">
           <nav aria-label="Drobečková navigace" className="flex items-center gap-[13px] text-[15px] leading-[21px] tracking-[-0.01em] whitespace-nowrap">
-            <Link href="/" className={clsx(focus, "inline-flex items-center gap-[10px] rounded-md font-semibold text-muted hover:text-primary")}>
+            <Link href="/" className={clsx(focus, "inline-flex items-center gap-[10px] rounded-md font-semibold text-muted transition-colors duration-200 hover:text-primary")}>
               <Arrow direction="left" className="size-[15px]" />
-              Zpět na web
+              <span className="web-underline">Zpět na web</span>
             </Link>
             <span className="font-medium text-muted">/</span>
             <span aria-current="page" className="font-bold text-primary">
@@ -372,7 +373,7 @@ function ScopeStep({ mobile, data, set, error, onNext }: StepProps & { onNext: (
         {error && <ErrorText className="mt-4">{error}</ErrorText>}
         <button type="button" onClick={onNext} className={clsx(primaryBtn, "mt-[31px] h-[54px] w-full")}>
           Pokračovat ke kontaktu
-          <Arrow className="size-[15px]" />
+          <Arrow className="size-[15px] transition-transform duration-200 ease-out group-hover:translate-x-2 motion-reduce:group-hover:translate-x-0" />
         </button>
       </>
     );
@@ -388,7 +389,7 @@ function ScopeStep({ mobile, data, set, error, onNext }: StepProps & { onNext: (
         )}
         <button type="button" onClick={onNext} className={clsx(primaryBtn, "h-[56px] w-[273px] shrink-0")}>
           Pokračovat ke kontaktu
-          <Arrow className="size-[15px]" />
+          <Arrow className="size-[15px] transition-transform duration-200 ease-out group-hover:translate-x-2 motion-reduce:group-hover:translate-x-0" />
         </button>
       </PanelFooter>
     </>
@@ -502,12 +503,12 @@ function ContactStep({ mobile, data, set, error, onBack, onNext }: StepProps & {
         {error && <ErrorText className="mt-4">{error}</ErrorText>}
         <div className="mt-[27px] flex gap-[9px]">
           <button type="button" onClick={onBack} className={clsx(outlineBtn, "h-[54px] w-[92px] shrink-0 gap-2")}>
-            <Arrow direction="left" className="size-[15px]" />
+            <Arrow direction="left" className="size-[15px] transition-transform duration-200 ease-out group-hover:-translate-x-2 motion-reduce:group-hover:translate-x-0" />
             Zpět
           </button>
           <button type="submit" className={clsx(primaryBtn, "h-[54px] flex-1 gap-2")}>
             Zkontrolovat poptávku
-            <Arrow className="size-[15px]" />
+            <Arrow className="size-[15px] transition-transform duration-200 ease-out group-hover:translate-x-2 motion-reduce:group-hover:translate-x-0" />
           </button>
         </div>
       </form>
@@ -519,13 +520,13 @@ function ContactStep({ mobile, data, set, error, onBack, onNext }: StepProps & {
       <div className="mt-[46px] rounded-[17px] bg-bg px-[22px] pt-[21px] pb-[28px]">{rows}</div>
       <PanelFooter>
         <button type="button" onClick={onBack} className={clsx(outlineBtn, "h-[55px] w-[119px] shrink-0")}>
-          <Arrow direction="left" className="size-[15px]" />
+          <Arrow direction="left" className="size-[15px] transition-transform duration-200 ease-out group-hover:-translate-x-2 motion-reduce:group-hover:translate-x-0" />
           Zpět
         </button>
         {error && <ErrorText className="mr-auto">{error}</ErrorText>}
         <button type="submit" className={clsx(primaryBtn, "h-[55px] w-[285px] shrink-0")}>
           Zkontrolovat poptávku
-          <Arrow className="size-[15px]" />
+          <Arrow className="size-[15px] transition-transform duration-200 ease-out group-hover:translate-x-2 motion-reduce:group-hover:translate-x-0" />
         </button>
       </PanelFooter>
     </form>
@@ -637,7 +638,7 @@ function ReviewStep({
   const sendButton = (cls: string) => (
     <button type="button" onClick={onSend} disabled={pending} aria-busy={pending || undefined} className={clsx(primaryBtn, cls)}>
       {pending ? "Odesílám…" : "Odeslat poptávku"}
-      {!pending && <Arrow className="size-[15px]" />}
+      {!pending && <Arrow className="size-[15px] transition-transform duration-200 ease-out group-hover:translate-x-2 motion-reduce:group-hover:translate-x-0" />}
     </button>
   );
 
@@ -698,7 +699,7 @@ function DoneStep({ mobile, data }: { mobile: boolean; data: InquiryInput }) {
         <MobileScope data={data} className="mt-[15px]" />
         <Link href="/ukazka" className={clsx(primaryBtn, "mt-[24px] h-[54px] w-full")}>
           Prohlédnout si systém
-          <Arrow className="size-[15px]" />
+          <Arrow className="size-[15px] transition-transform duration-200 ease-out group-hover:translate-x-2 motion-reduce:group-hover:translate-x-0" />
         </Link>
         <Link href="/" className={clsx(outlineBtn, "mt-[12px] h-[54px] w-full")}>
           Zpět na úvod
@@ -723,7 +724,7 @@ function DoneStep({ mobile, data }: { mobile: boolean; data: InquiryInput }) {
         </Link>
         <Link href="/ukazka" className={clsx(primaryBtn, "h-[56px] w-[287px] shrink-0")}>
           Prohlédnout si systém
-          <Arrow className="size-[15px]" />
+          <Arrow className="size-[15px] transition-transform duration-200 ease-out group-hover:translate-x-2 motion-reduce:group-hover:translate-x-0" />
         </Link>
       </PanelFooter>
     </>

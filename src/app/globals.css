@@ -235,6 +235,11 @@ body {
   --web-mhero-38: #fff3e7;
   --web-mhero-100: #ffd3a8;
   --web-mcta-to: #ffdec2;
+  /* Pohyb a interakce (Figma 38:3744) */
+  --web-primary-shade: #95361c;
+  --web-shadow-lift-sm: 0 5px 6px #1f100a24;
+  --web-shadow-lift: 0 8px 10px #1f100a24;
+  --web-shadow-lift-card: 0 14px 16px #1f100a24;
 }
 
 [data-theme="dark"] {
@@ -277,6 +282,8 @@ body {
   --web-mhero-38: #27201b;
   --web-mhero-100: #553527;
   --web-mcta-to: #452f24;
+  --web-primary-shade: #ffb893;
+  --web-shadow-lift-card: 0 14px 16px #1f100a61;
 }
 
 @theme inline {
@@ -310,10 +317,54 @@ body {
   --shadow-web-card: var(--web-shadow-card);
   --shadow-web-soft: var(--web-shadow-soft);
   --shadow-web-float: var(--web-shadow-float);
+  --shadow-web-lift-sm: var(--web-shadow-lift-sm);
+  --shadow-web-lift: var(--web-shadow-lift);
+  --shadow-web-lift-card: var(--web-shadow-lift-card);
+  --color-web-primary-shade: var(--web-primary-shade);
 }
 
 /* Images exported from Figma twice (day and night): show the one for the current theme. */
 html:not([data-theme="dark"]) .theme-dark-only,
 [data-theme="dark"] .theme-light-only {
   display: none;
+}
+
+/*
+ * Website motion (Figma 38:3744 "Pohyb a interakce"): link underline 200 ms,
+ * and a 320 ms cross-fade of colours while the theme pill switches day and night.
+ */
+.web-underline {
+  position: relative;
+}
+.web-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 2px;
+  width: 0;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0;
+  transition:
+    width 200ms ease-out,
+    opacity 200ms ease-out;
+}
+:is(.group:hover, .group:focus-visible) > .web-underline::after,
+.web-underline:is(:hover, :focus-visible)::after {
+  width: 100%;
+  opacity: 1;
+}
+html.web-theme-switching .web-root,
+html.web-theme-switching .web-root * {
+  transition:
+    background-color var(--theme-transition) ease,
+    border-color var(--theme-transition) ease,
+    color var(--theme-transition) ease,
+    fill var(--theme-transition) ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .web-underline::after {
+    transition: none;
+  }
 }

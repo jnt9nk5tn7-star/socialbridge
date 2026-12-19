@@ -15,13 +15,13 @@ function BackToWeb({ className }: { className?: string }) {
     <Link
       href="/"
       className={clsx(
-        "inline-flex h-11 items-center justify-center gap-2 rounded-[11px] text-[15px] leading-[21px] font-semibold tracking-[-0.01em] text-muted hover:text-ink",
+        "inline-flex h-11 items-center justify-center gap-2 rounded-[11px] text-[15px] leading-[21px] font-semibold tracking-[-0.01em] text-muted transition-colors duration-200 hover:text-primary",
         focus,
         className,
       )}
     >
       <Arrow direction="left" className="size-[17px]" />
-      Zpět na web
+      <span className="web-underline">Zpět na web</span>
     </Link>
   );
 }
@@ -48,7 +48,7 @@ function PhotoPanel() {
       <Link
         href="/ukazka/terminy"
         className={clsx(
-          "absolute bottom-[40px] left-10 block h-[311px] w-[576px] rounded-[22px] bg-paper transition-transform duration-300 hover:-translate-y-1",
+          "absolute bottom-[40px] left-10 block h-[311px] w-[576px] rounded-[22px] bg-paper transition-[transform,box-shadow] duration-[240ms] ease-out hover:-translate-y-[9px] hover:shadow-web-lift-card motion-reduce:hover:translate-y-0",
           focus,
         )}
       >

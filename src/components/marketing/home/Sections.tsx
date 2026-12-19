@@ -11,8 +11,8 @@ function ApricotLink({ href, children, size = "lg" }: { href: string; children: 
         size === "lg" ? "h-10 gap-[10px] text-[17px] leading-[22px]" : "h-[42px] gap-2 text-[15px] leading-[19px]"
       }`}
     >
-      {children}
-      <Arrow className={`transition-transform duration-200 group-hover:translate-x-1 ${size === "lg" ? "size-[19px]" : "size-4"}`} />
+      <span className="web-underline">{children}</span>
+      <Arrow className={`${size === "lg" ? "size-[19px]" : "size-4"}`} />
     </Link>
   );
 }

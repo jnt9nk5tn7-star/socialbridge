@@ -123,13 +123,13 @@ export function SubmitButton({
       aria-busy={pending || undefined}
       {...rest}
       className={clsx(
-        "flex h-[54px] w-full items-center justify-center gap-3 rounded-[14px] bg-primary text-[16px] leading-[22px] font-bold tracking-[-0.01em] text-on-primary transition-[filter,opacity] duration-200 hover:brightness-[1.06] disabled:cursor-progress disabled:opacity-80 xl:h-[58px] xl:text-[17px] xl:leading-[23px]",
+        "group flex h-[54px] w-full items-center justify-center gap-3 rounded-[14px] bg-primary text-[16px] leading-[22px] font-bold tracking-[-0.01em] text-on-primary transition-[background-color,opacity,transform,box-shadow] duration-200 ease-out enabled:hover:-translate-y-1 enabled:hover:bg-web-primary-shade enabled:hover:shadow-web-lift motion-reduce:hover:translate-y-0 disabled:cursor-progress disabled:opacity-80 xl:h-[58px] xl:text-[17px] xl:leading-[23px]",
         focus,
         className,
       )}
     >
       {pending ? (pendingLabel ?? "Chvilku…") : children}
-      {!pending && icon !== "none" && <Arrow direction={icon} className="size-5" />}
+      {!pending && icon !== "none" && <Arrow direction={icon} className="size-5 transition-transform duration-200 ease-out group-hover:translate-x-2 motion-reduce:group-hover:translate-x-0" />}
     </button>
   );
 }
@@ -151,16 +151,16 @@ export function ButtonLink({
     <Link
       href={href}
       className={clsx(
-        "flex h-[54px] w-full items-center justify-center gap-3 rounded-[14px] text-[16px] leading-[22px] font-bold tracking-[-0.01em] transition-[filter,background-color] duration-200 xl:h-[58px] xl:text-[17px] xl:leading-[23px]",
+        "group flex h-[54px] w-full items-center justify-center gap-3 rounded-[14px] text-[16px] leading-[22px] font-bold tracking-[-0.01em] transition-[background-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-web-lift motion-reduce:hover:translate-y-0 xl:h-[58px] xl:text-[17px] xl:leading-[23px]",
         variant === "primary"
-          ? "bg-primary text-on-primary hover:brightness-[1.06]"
+          ? "bg-primary text-on-primary hover:bg-web-primary-shade"
           : "border border-web-field-border bg-paper text-ink hover:bg-hint",
         focus,
         className,
       )}
     >
       {children}
-      <Arrow direction={icon} className="size-5" />
+      <Arrow direction={icon} className="size-5 transition-transform duration-200 ease-out group-hover:translate-x-2 motion-reduce:group-hover:translate-x-0" />
     </Link>
   );
 }

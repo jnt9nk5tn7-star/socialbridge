@@ -71,16 +71,16 @@ export function WebButton({ href, children, variant = "primary", className, arro
     <Link
       href={href}
       className={clsx(
-        "inline-flex items-center justify-center gap-[13px] font-bold tracking-[-0.011em] whitespace-nowrap transition-[filter,background-color] duration-200",
+        "group inline-flex items-center justify-center gap-[13px] font-bold tracking-[-0.011em] whitespace-nowrap transition-[background-color,border-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-web-lift motion-reduce:hover:translate-y-0",
         variant === "primary"
-          ? "bg-primary text-on-primary hover:brightness-[1.06]"
+          ? "bg-primary text-on-primary hover:bg-web-primary-shade"
           : "border border-web-outline bg-web-section text-ink hover:bg-hint",
         focus,
         className,
       )}
     >
       {children}
-      {arrow && <Arrow className="size-[0.9em]" />}
+      {arrow && <Arrow className="size-[0.9em] transition-transform duration-200 ease-out group-hover:translate-x-2 motion-reduce:group-hover:translate-x-0" />}
     </Link>
   );
 }
@@ -108,10 +108,9 @@ export function TextLink({
         className,
       )}
     >
-      {children}
+      <span className="web-underline">{children}</span>
       <Arrow
         className={clsx(
-          "transition-transform duration-200 group-hover:translate-x-1",
           size === "lg" ? "size-[19px]" : "size-[16px]",
         )}
       />

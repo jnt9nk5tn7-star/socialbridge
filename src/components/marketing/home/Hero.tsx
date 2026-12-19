@@ -9,7 +9,7 @@ function TiltedPostCard() {
       <Link
         href="/ukazka/obsah"
         aria-label="Příspěvek Noc pod hvězdami na Instagram"
-        className="relative block h-[267.4px] w-[230px] -rotate-5 rounded-[18.7px] bg-web-section shadow-[0_1.87px_5.61px_#7338260f,0_13.09px_29.92px_#622b1530] transition-transform duration-300 hover:-rotate-3"
+        className="relative block h-[267.4px] w-[230px] -rotate-5 rounded-[18.7px] bg-web-section shadow-[0_1.87px_5.61px_#7338260f,0_13.09px_29.92px_#622b1530] transition-[transform,box-shadow] duration-[240ms] ease-out hover:-translate-y-[9px] hover:shadow-[0_1.87px_5.61px_#7338260f,0_14px_16px_#1f100a24] motion-reduce:hover:translate-y-0"
       >
         <span className="absolute top-[9.35px] left-[9.35px] block h-[181.38px] w-[211.3px] overflow-hidden rounded-[12.15px]">
           {/* eslint-disable-next-line @next/next/no-img-element -- static demo photo */}
@@ -44,7 +44,7 @@ function ApprovedCard() {
     <Link
       href="/ukazka/schvaleni"
       aria-label="Schváleno: Jakub Čech, právě teď"
-      className="absolute top-[613px] left-[1031px] block h-[87px] w-[258px] rounded-[18.2px] bg-web-section shadow-web-float transition-transform duration-300 hover:-translate-y-1"
+      className="absolute top-[613px] left-[1031px] block h-[87px] w-[258px] rounded-[18.2px] bg-web-section shadow-web-float transition-[transform,box-shadow] duration-[240ms] ease-out hover:shadow-web-lift-card hover:-translate-y-[9px] motion-reduce:hover:translate-y-0"
     >
       <span className="absolute top-[20.24px] left-[17.2px] flex size-[46.54px] items-center justify-center rounded-full bg-web-mint text-[17.22px] leading-[22px] font-bold text-web-green">
         ✓
