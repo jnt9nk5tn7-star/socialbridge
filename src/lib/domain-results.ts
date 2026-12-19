@@ -90,3 +90,20 @@ export type PostResult = {
   /** "DALŠÍ TEST" */
   next: { title: string; text: string; link: string; href: string };
 };
+
+/** "23 / Report pro vedení" and "29 / Týdenní report": a one-page summary of a network. */
+export type NetworkReport = {
+  period: ResultPeriod;
+  /** "Náhled    /    Instagram    /    14. 11. – 11. 12. 2026" */
+  subtitle: string;
+  /** "SEVER OUTDOOR    /    INSTAGRAM    /    28 DNÍ" */
+  eyebrow: string;
+  headline: string;
+  summary: string;
+  image: string;
+  metrics: MetricTile[];
+  chart: ResultChart;
+  advice: { title: string; finding: string; plan: string };
+  /** "18 z 19 příspěvků   /   Srovnání se 17. 10. – 13. 11.   /   …" */
+  footer: string;
+};

@@ -1,5 +1,5 @@
 import { resultPostHref } from "@/components/results/routes";
-import type { ChartMetric, NetworkResults, PostResult, RankedPost, ResultChart, ResultPeriod } from "./domain-results";
+import type { ChartMetric, NetworkReport, NetworkResults, PostResult, RankedPost, ResultChart, ResultPeriod } from "./domain-results";
 
 /**
  * Demo results of "Sever Outdoor" from the prototype (Figma 4:20–4:41, 9:575, 10:1139–10:1142).
@@ -205,3 +205,37 @@ export const demoPostResults: PostResult[] = [
     },
   },
 ];
+
+const ADVICE = {
+  title: "Co otestovat dál",
+  finding: "U Reelu Ráno na hřebeni připadlo na 100 zasažených účtů 5 uložení. U šesti podobných Reels je medián 3,2.",
+  plan: "V další výpravě zopakujeme výzvu k uložení. Výsledek znovu odečteme za 72 hodin.",
+};
+
+/** "23 / Report pro vedení" (4:24) and "29 / Týdenní report" (4:30) */
+export const demoReports: Record<ResultPeriod, NetworkReport> = {
+  "28": {
+    period: "28",
+    subtitle: "Náhled    /    Instagram    /    14. 11. – 11. 12. 2026",
+    eyebrow: "SEVER OUTDOOR    /    INSTAGRAM    /    28 DNÍ",
+    headline: "Dosah roste rychleji než počet uložení.",
+    summary: "Počet uložení vzrostl o 16,6 %, součet dosahů o 18,5 %. Míra uložení proto mírně klesla.",
+    image: IMAGE.trek,
+    metrics: demoNetworkResults["28"].metrics,
+    chart: { ...CHARTS["28"].ulozeni, title: "Uložení" },
+    advice: ADVICE,
+    footer: "18 z 19 příspěvků   /   Srovnání se 17. 10. – 13. 11.   /   Prvních 72 hodin po vydání   /   Modelová data",
+  },
+  "7": {
+    period: "7",
+    subtitle: "Náhled    /    Instagram    /    5.–11. 12. 2026",
+    eyebrow: "SEVER OUTDOOR    /    INSTAGRAM    /    7 DNÍ",
+    headline: "Míra uložení vzrostla na 3,89 %.",
+    summary: "Součet dosahů se zvýšil o 30,3 %. Nejvíc uložení získal Reel Ráno na hřebeni.",
+    image: IMAGE.trek,
+    metrics: demoNetworkResults["7"].metrics,
+    chart: { ...CHARTS["7"].ulozeni, title: "Uložení" },
+    advice: ADVICE,
+    footer: "4 ze 4 příspěvků   /   Srovnání s 28. 11. – 4. 12.   /   Prvních 72 hodin po vydání   /   Modelová data",
+  },
+};

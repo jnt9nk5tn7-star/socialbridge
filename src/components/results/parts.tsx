@@ -23,12 +23,12 @@ export function DeltaChip({ delta, className, style }: { delta: Delta; className
   );
 }
 
-/** The same change as a 22 px chip without an icon, in the report ("+18,5 %"). */
+/** The same change without an icon, in the report ("+18,5 %"). */
 export function DeltaBadge({ delta, className, style }: { delta: Delta; className?: string; style?: CSSProperties }) {
   return (
     <span
       className={clsx(
-        "flex h-[22px] w-max items-center rounded-[7px] px-2 text-[11px] leading-[15px] font-bold tracking-[-0.004em] whitespace-nowrap",
+        "flex h-7 w-max items-center rounded-[9px] px-[10px] text-[12px] leading-[17px] font-bold tracking-[-0.004em] whitespace-nowrap",
         delta.trend === "up" ? "bg-mint text-green" : "bg-[var(--state-changes-bg)] text-[var(--state-changes-fg)]",
         className,
       )}
@@ -86,29 +86,31 @@ export function ChartLegend({ className, style }: { className?: string; style?: 
 }
 
 /**
- * "Vývoj podle data vydání": five gridlines 39.75 px apart above a 26 px row of labels, the
- * buckets spread evenly from 60 px. Each bucket holds the previous bar and the selected one,
+ * "Vývoj podle data vydání": five gridlines from 10 px down to the baseline (`plot` px apart in
+ * all, 159 in the overview, 161 in the report) above the labels, the buckets spread evenly from 60 px. Each bucket holds the previous bar and the selected one,
  * 6 px apart and centred; a day without posts keeps its gap. Bars have a 5 px top radius.
  */
 export function BarChart({
   chart,
   width,
   barWidth,
+  plot = 159,
   className,
   style,
 }: {
   chart: ResultChart;
   width: number;
   barWidth: number;
+  plot?: number;
   className?: string;
   style?: CSSProperties;
 }) {
-  const plot = 159; // gridline 0 at 169 px, max at 10 px
+  const base = 10 + plot;
   const height = (value?: number) => (value === undefined ? 0 : Math.round((value / chart.max) * plot));
   return (
-    <div className={clsx("relative h-[195px]", className)} style={{ ...style, width }} role="img" aria-label={chart.title}>
+    <div className={clsx("relative", className)} style={{ ...style, width, height: base + 26 }} role="img" aria-label={chart.title}>
       {chart.ticks.map((tick, i) => {
-        const top = 169 - i * 39.75;
+        const top = base - (i * plot) / 4;
         return (
           <div key={tick}>
             <span className="absolute h-px bg-line" style={{ left: 60, right: 0, top }} />
@@ -124,7 +126,7 @@ export function BarChart({
       <div className="absolute top-0 right-0 bottom-0 left-[60px] flex">
         {chart.buckets.map((bucket) => (
           <div key={bucket.label} className="relative flex-1">
-            <div className="absolute inset-x-0 top-0 flex h-[169px] items-end justify-center gap-[6px]">
+            <div className="absolute inset-x-0 top-0 flex items-end justify-center gap-[6px]" style={{ height: base }}>
               {[bucket.previous, bucket.current].map((value, i) => (
                 <span
                   key={i}
@@ -133,7 +135,7 @@ export function BarChart({
                 />
               ))}
             </div>
-            <span className="absolute inset-x-0 top-[176px] text-center text-[12px] leading-[17px] font-semibold tracking-[-0.004em] whitespace-nowrap text-muted">
+            <span style={{ top: base + 7 }} className="absolute inset-x-0 text-center text-[12px] leading-[17px] font-semibold tracking-[-0.004em] whitespace-nowrap text-muted">
               {bucket.label}
             </span>
           </div>
