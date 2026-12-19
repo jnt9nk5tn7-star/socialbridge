@@ -43,9 +43,9 @@ export type BrandWorkspace = {
 export const ROLE_SUMMARY: Record<Role, string> = {
   admin: "Spravuje uživatele, připojené profily a nastavení značky.",
   author: "Připravuje příspěvky a posílá je k posouzení. Samostatně nic nevydá.",
-  analyst: "Sleduje výsledky a stahuje reporty. Obsah ani plán nemění.",
-  approver: "Posuzuje příspěvky, schvaluje je nebo je vrací k úpravě.",
-  publisher: "Plánuje a vydává schválené příspěvky na vybrané profily.",
+  analyst: "Vidí statistiky a reporty. Nemění obsah ani termíny publikace.",
+  approver: "Posuzuje příspěvky a rozhoduje o schválení každé varianty.",
+  publisher: "Připravuje obsah a plánuje vydání schválených příspěvků.",
 };
 
 /** The profile choices of an invitation ("Všechny profily", "Instagram a Facebook", "LinkedIn"). */

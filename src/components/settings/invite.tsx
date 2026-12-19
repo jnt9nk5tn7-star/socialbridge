@@ -30,10 +30,11 @@ export function scopeLabel(scope: InviteScope) {
 }
 
 /** Name and address of the invited person (54 px initials, 19 px name). */
-export function InviteeHeader({ invitation }: { invitation: Invitation }) {
+export function InviteeHeader({ person }: { person: { name: string; email: string; initials: string; tone?: Tone } }) {
+  const invitation = person;
   return (
     <div className="flex items-center gap-[18px]">
-      <Initials initials={invitation.initials} tone="hint" size={54} textClassName="text-[19px] leading-[26px] tracking-[-0.023em]" />
+      <Initials initials={invitation.initials} tone={person.tone ?? "hint"} size={54} textClassName="text-[19px] leading-[26px] tracking-[-0.023em]" />
       <div className="flex flex-col gap-[3px] self-start">
         <span className="text-[19px] leading-[26px] font-bold tracking-[-0.023em] whitespace-nowrap text-ink">{invitation.name}</span>
         <span className="text-[15px] leading-[21px] font-medium tracking-[-0.01em] whitespace-nowrap text-muted">{invitation.email}</span>
@@ -86,7 +87,7 @@ export function InviteReviewPage({
       <div className="mt-[30px] flex gap-5">
         <Card className="h-[637px] w-[759px] shrink-0 px-[22px] pt-6">
           <div className="pl-[3px]">
-            <InviteeHeader invitation={invitation} />
+            <InviteeHeader person={invitation} />
           </div>
           <div aria-hidden="true" className="mt-6 ml-[3px] h-px w-[705px] bg-line" />
           <div className="mt-[39px]">
@@ -140,4 +141,10 @@ export { Btn };
 /** The two buttons at the bottom of the right card (50 px and 47 px, 20 px apart). */
 export function StepButtons({ children }: { children: ReactNode }) {
   return <div className="absolute top-[472px] left-6 flex w-[513px] flex-col gap-5">{children}</div>;
+}
+
+/** The profile choice that matches a member's networks (none = all profiles). */
+export function scopeOf(networks: readonly string[]): InviteScope {
+  if (networks.length === 0) return "vse";
+  return networks.includes("linkedin") ? "linkedin" : "meta";
 }

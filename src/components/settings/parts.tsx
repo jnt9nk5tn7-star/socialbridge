@@ -193,12 +193,12 @@ export function Initials({
 }
 
 /** 29 px status chip ("Aktivní", "TikTok potřebuje obnovu"). */
-export function Chip({ tone, icon, children, className }: { tone: Tone | "neutral"; icon?: ReactNode; children: ReactNode; className?: string }) {
+export function Chip({ tone, icon, children, className }: { tone: Tone | "neutral" | "danger"; icon?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <span
       className={clsx(
         "inline-flex h-[29px] w-max items-center gap-[7px] rounded-[9px] px-[10px] text-[13px] leading-[18px] font-bold tracking-[-0.005em] whitespace-nowrap",
-        tone === "neutral" ? "bg-well text-text" : TONE[tone],
+        tone === "neutral" ? "bg-well text-text" : tone === "danger" ? "bg-[var(--state-changes-bg)] text-[var(--state-changes-fg)]" : TONE[tone],
         className,
       )}
     >

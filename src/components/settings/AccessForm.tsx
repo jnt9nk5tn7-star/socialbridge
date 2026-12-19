@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { INVITE_SCOPES, ROLE_LABEL, ROLE_SUMMARY, type Invitation, type InviteScope, type Role } from "@/lib/domain-settings";
+import { useState, type ReactNode } from "react";
+import { CheckIcon, TickCircleIcon } from "@/components/icons";
+import { INVITE_SCOPES, ROLE_LABEL, ROLE_SUMMARY, type InviteScope, type Role, type Tone } from "@/lib/domain-settings";
 import { demoBrand } from "@/lib/demo-settings";
 import { Choice } from "./Choice";
 import { CompareIcon, InfoIcon, RightIcon, SendIcon, BackIcon } from "./icons";
@@ -10,8 +11,23 @@ import { Btn, Card, Chip } from "./parts";
 
 const ROLE_CHOICES: Role[] = ["author", "analyst", "approver", "publisher"];
 
-/** "N03 / Pozvat do týmu": role and profiles on the left, the resulting access on the right. */
-export function InviteForm({ initial }: { initial: Invitation }) {
+type Person = { name: string; email: string; initials: string; tone?: Tone };
+
+/**
+ * Role and profiles on the left, the resulting access on the right: "N03 / Pozvat do týmu"
+ * (mode "invite") and "N06 / Přístup člena" (mode "member", with "Pozastavit přístup").
+ */
+export function AccessForm({
+  person,
+  initial,
+  mode,
+  pauseHref,
+}: {
+  person: Person;
+  initial: { role: Role; scope: InviteScope };
+  mode: "invite" | "member";
+  pauseHref?: string;
+}) {
   const [role, setRole] = useState<Role>(initial.role);
   const [scope, setScope] = useState<InviteScope>(initial.scope);
 
@@ -19,7 +35,7 @@ export function InviteForm({ initial }: { initial: Invitation }) {
     <div className="mt-[29px] flex gap-[21px]">
       <Card className="h-[640px] w-[843px] shrink-0 px-[26px] pt-6">
         <div className="-ml-px">
-          <InviteeHeader invitation={initial} />
+          <InviteeHeader person={person} />
         </div>
         <div aria-hidden="true" className="mt-6 -ml-px h-px w-[789px] bg-line" />
 
@@ -51,14 +67,25 @@ export function InviteForm({ initial }: { initial: Invitation }) {
         </p>
 
         <div aria-hidden="true" className="mt-[45px] h-px bg-line" />
-        <div className="mt-[43px] flex items-start justify-between">
-          <Btn href="/nastaveni/uzivatele" tone="outline" height={43} width={130} icon={<BackIcon />}>
-            Zrušit
-          </Btn>
-          <Btn href={inviteHref(INVITE_REVIEW, { role, scope })} tone="primary" height={49} width={274} icon={<RightIcon />}>
-            Zkontrolovat pozvánku
-          </Btn>
-        </div>
+        {mode === "invite" ? (
+          <div className="mt-[43px] flex items-start justify-between">
+            <Btn href="/nastaveni/uzivatele" tone="outline" height={43} width={130} icon={<BackIcon />}>
+              Zrušit
+            </Btn>
+            <Btn href={inviteHref(INVITE_REVIEW, { role, scope })} tone="primary" height={49} width={274} icon={<RightIcon />}>
+              Zkontrolovat pozvánku
+            </Btn>
+          </div>
+        ) : (
+          <div className="mt-[43px] flex items-start justify-between pl-px">
+            <Btn href={pauseHref} tone="danger-soft" height={48} width={224}>
+              Pozastavit přístup
+            </Btn>
+            <Btn href="/nastaveni/uzivatele" tone="primary" height={48} width={191} icon={<CheckIcon size={17} />}>
+              Hotovo
+            </Btn>
+          </div>
+        )}
       </Card>
 
       <div className="flex flex-1 flex-col gap-5">
@@ -72,16 +99,30 @@ export function InviteForm({ initial }: { initial: Invitation }) {
             Bez správy uživatelů
           </Chip>
         </Card>
-        <div className="h-[195px] rounded-[17px] bg-hint px-6 pt-[23px]">
-          <div className="flex items-center gap-3">
-            <SendIcon size={22} className="ml-[-1px] text-primary" />
-            <h2 className="text-[17px] leading-[23px] font-bold tracking-[-0.01em] text-primary">Nejdřív kontrola</h2>
-          </div>
-          <p className="mt-[31px] w-[424px] text-[16px] leading-[24px] font-medium tracking-[-0.01em] text-text">
+        {mode === "invite" ? (
+          <Note tone="hint" icon={<SendIcon size={22} />} title="Nejdřív kontrola">
             Před odesláním ještě ověříš příjemce i rozsah přístupu. Tato ukázka používá modelovou adresu a žádný e-mail neodešle.
-          </p>
-        </div>
+          </Note>
+        ) : (
+          <Note tone="mint" icon={<TickCircleIcon size={22} />} title="Změny se ukládají průběžně">
+            Změna role neovlivní hotové příspěvky. U rozpracovaného obsahu vždy zkontroluj, komu je přidělený.
+          </Note>
+        )}
       </div>
+    </div>
+  );
+}
+
+/** 195 px tinted note under the summary ("Nejdřív kontrola", "Změny se ukládají průběžně"). */
+function Note({ tone, icon, title, children }: { tone: "hint" | "mint"; icon: ReactNode; title: string; children: ReactNode }) {
+  const color = tone === "hint" ? "bg-hint text-primary" : "bg-mint text-green";
+  return (
+    <div className={`h-[195px] rounded-[17px] px-6 pt-[23px] ${color}`}>
+      <div className="flex items-center gap-3">
+        <span className="-ml-px flex">{icon}</span>
+        <h2 className="text-[17px] leading-[23px] font-bold tracking-[-0.01em]">{title}</h2>
+      </div>
+      <p className="mt-[31px] w-[424px] text-[16px] leading-[24px] font-medium tracking-[-0.01em] text-text">{children}</p>
     </div>
   );
 }

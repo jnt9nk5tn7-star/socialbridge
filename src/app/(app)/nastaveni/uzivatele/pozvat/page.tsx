@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { InviteForm } from "@/components/settings/InviteForm";
+import { AccessForm } from "@/components/settings/AccessForm";
 import { invitationFrom } from "@/components/settings/invite";
 import { PageHeader, SettingsTabs } from "@/components/settings/parts";
 import { demoInvitation } from "@/lib/demo-settings";
@@ -10,9 +10,9 @@ export default function InvitePage({ searchParams }: PageProps<"/nastaveni/uziva
     <>
       <PageHeader title="Pozvat uživatele" subtitle="Zvol roli a profily pro novou členku týmu." back="/nastaveni/uzivatele" />
       <SettingsTabs active="uzivatele" />
-      <Suspense fallback={<InviteForm initial={demoInvitation} />}>
+      <Suspense fallback={<AccessForm mode="invite" person={demoInvitation} initial={demoInvitation} />}>
         {searchParams.then((query) => (
-          <InviteForm initial={invitationFrom(query)} />
+          <AccessForm mode="invite" person={demoInvitation} initial={invitationFrom(query)} />
         ))}
       </Suspense>
     </>
