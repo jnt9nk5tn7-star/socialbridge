@@ -70,10 +70,11 @@ export const HISTORY_TEXTS = `${HISTORY}/texty`;
 export const PUBLICATION = `${NEW_POST}/vydani`;
 /** "O08 / Výsledek po 72 hodinách" */
 export const RESULT = `${NEW_POST}/vysledek`;
-/** Pages of the results and settings sections these screens lead to (46 Souhrn značky, 21 Porovnání obsahu, S01 Sítě a účty). */
+/** Pages of the results and settings sections these screens lead to (44 Výsledky značky, 21 Porovnání obsahu, S01 Sítě a účty, N11 Moje upozornění). */
 export const BRAND_RESULTS = "/vysledky/znacka";
 export const CONTENT_COMPARE = "/vysledky/porovnani";
-export const ACCOUNTS = "/nastaveni";
+export const ACCOUNTS = "/nastaveni/site";
+export const NOTIFICATIONS = "/nastaveni/upozorneni";
 
 /**
  * What the draft pages carry in the URL until drafts are saved: the caption picked in
