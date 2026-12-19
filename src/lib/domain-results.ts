@@ -1,0 +1,92 @@
+import type { Network } from "./domain";
+
+/**
+ * Shapes of the "Výsledky" screens (19–24, 28–47 in the prototype). Values arrive formatted
+ * for Czech ("289 640", "3,34 %"), as the connectors' metrics are mapped and rounded on the
+ * server; the bar charts and progress bars also get the raw numbers they are drawn from.
+ */
+
+/** "Délka období": the last 7 or 28 days, compared with the period of the same length before. */
+export const RESULT_PERIODS = ["28", "7"] as const;
+export type ResultPeriod = (typeof RESULT_PERIODS)[number];
+
+/** Metrics a network's overview can chart ("Součet dosahů", "Uložení"). */
+export const CHART_METRICS = ["dosah", "ulozeni"] as const;
+export type ChartMetric = (typeof CHART_METRICS)[number];
+
+/** A change against the previous period: "+18,5 %" rising, "−0,06 p. b." falling. */
+export type Delta = { text: string; trend: "up" | "down" };
+
+/** One of the four cards under the title ("Součet dosahů 289 640 +18,5 %"). */
+export type MetricTile = {
+  label: string;
+  value: string;
+  delta: Delta;
+  /** A chartable metric switches the chart; the others open "Jak číst výsledky". */
+  chart?: ChartMetric;
+};
+
+/** One group of bars: the selected period and the one before it. Missing days have no bar. */
+export type ChartBucket = { label: string; current?: number; previous?: number };
+
+/** "Součet dosahů po týdnech": grouped bars on a fixed scale with four steps. */
+export type ResultChart = {
+  title: string;
+  /** Labels of the five gridlines from 0 up ("0", "25 tis.", …, "100 tis."). */
+  ticks: [string, string, string, string, string];
+  max: number;
+  buckets: ChartBucket[];
+};
+
+/** A row of "Vybrané Reels" and a card of "Porovnání Reels". */
+export type RankedPost = {
+  id: string;
+  title: string;
+  image: string;
+  /** "10. 12. v 7:30" */
+  published: string;
+  reach: string;
+  saves: string;
+  rate: string;
+  /** Share of the best rate in the list, 0–1, for the bar. */
+  share: number;
+  href: string;
+};
+
+/** "TIP DO PLÁNU" */
+export type ResultTip = { title: string; text: string; href: string };
+
+/** "19 / Výsledky" for one network and period. */
+export type NetworkResults = {
+  network: Network;
+  period: ResultPeriod;
+  /** "14. 11. – 11. 12. 2026" */
+  range: string;
+  /** "18 z 19 příspěvků s daty" */
+  coverage: string;
+  metrics: MetricTile[];
+  charts: Record<ChartMetric, ResultChart>;
+  tip: ResultTip;
+  /** "Vybrané Reels", best save rate first. */
+  top: RankedPost[];
+};
+
+/** "22 / Ráno na hřebeni": a post's first 72 hours against similar posts. */
+export type PostResult = {
+  id: string;
+  title: string;
+  /** "Sever Outdoor    /    Instagram Reel    /    10. prosince 2026 v 7:30" */
+  subtitle: string;
+  preview: { profile: { name: string; detail: string }; text: string; image: string; duration?: string };
+  /** "Data kompletní" once all 72 hours are in. */
+  complete: boolean;
+  metrics: { label: string; value: string }[];
+  /** "Míra uložení oproti podobným Reels": this post and the median, with shares of the bar. */
+  benchmark: {
+    title: string;
+    rows: { label: string; value: string; share: number; median?: boolean }[];
+    note: string;
+  };
+  /** "DALŠÍ TEST" */
+  next: { title: string; text: string; link: string; href: string };
+};

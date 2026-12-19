@@ -251,3 +251,14 @@ body {
     --theme-transition: 0ms;
   }
 }
+
+/* Results ("Výsledky"): bars of the previous period in the charts */
+:root {
+  --bar-previous: #e5dbd1;
+  --bar-median: #eca27e; /* "Medián 6 Reels" */
+}
+
+[data-theme="dark"] {
+  --bar-previous: #4d3a30;
+  --bar-median: #b8795b;
+}
