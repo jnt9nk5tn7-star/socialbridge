@@ -104,6 +104,7 @@
 
   /* settings: selected option of a choice row ("Vybráno") */
   --choice-border: #e2dad1;
+  --toggle-off: #d6cec9;
 }
 
 [data-theme="dark"] {
@@ -186,6 +187,7 @@
   --state-confirm-fg: #e3a9cc;
 
   --choice-border: #5a4a40;
+  --toggle-off: #51453c;
 }
 
 @theme inline {
