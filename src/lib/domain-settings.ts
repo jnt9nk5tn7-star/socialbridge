@@ -96,3 +96,33 @@ export type ProfileCandidate = {
   /** "Česko   /   tým Sever Trail" */
   detail: string;
 };
+
+/** A profile shown in a workspace: one of the four networks, or Pinterest (shown as a "P" tile). */
+export type WorkspaceNetwork = Network | "pinterest";
+
+export type WorkspaceProfile = { network: WorkspaceNetwork; name: string };
+
+export type WorkspaceMemberStatus = "active" | "invited";
+
+/** Someone with access to a workspace ("Lidé a role" in P05–P07). */
+export type WorkspaceMember = {
+  name: string;
+  initials: string;
+  tone: Tone;
+  role: string;
+  status: WorkspaceMemberStatus;
+};
+
+/** A client or market under one account ("P01 / Pracovní prostory"). */
+export type Workspace = {
+  id: string;
+  name: string;
+  code: string;
+  tone: Tone;
+  country: string;
+  city: string;
+  profiles: WorkspaceProfile[];
+  members: WorkspaceMember[];
+  /** The workspace the app is in now: opens the calendar instead of the detail. */
+  current?: boolean;
+};
