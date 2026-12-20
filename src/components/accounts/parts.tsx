@@ -63,12 +63,12 @@ const STATUS: Record<AccountStatus, { label: string; className: string; width: n
 };
 
 /** 28 px status chip with a 7 px dot ("Připojeno", "Obnovit přístup", "Pozastaveno"). */
-export function AccountStatusChip({ status, className }: { status: AccountStatus; className?: string }) {
+export function AccountStatusChip({ status, className, width }: { status: AccountStatus; className?: string; width?: number }) {
   const s = STATUS[status];
   return (
     <span
       className={clsx("inline-flex h-7 items-center justify-center gap-[7px] rounded-[9px] text-[13px] leading-[18px] font-bold tracking-[-0.005em] whitespace-nowrap", s.className, className)}
-      style={{ width: s.width }}
+      style={{ width: width ?? s.width }}
     >
       <span aria-hidden="true" className="size-[7px] rounded-full bg-current" />
       {s.label}
