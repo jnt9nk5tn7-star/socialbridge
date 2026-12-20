@@ -171,3 +171,12 @@ export const HeartIcon = make(
 );
 
 export const SendIcon = make(21, 1.575, <path d="M9.625 11.375L1.75 7.875L19.25 1.75L13.125 19.25L9.625 11.375ZM19.25 1.75L9.625 11.375" />);
+
+// Results: 14 px falling change in a delta chip ("Ikona / down")
+export const ArrowDownRightIcon = make(14, 1.07917, <path d="M4.08333 4.08333L9.91667 9.91667M4.08333 9.91667H9.91667V4.08333" />);
+
+// Results: 18 px "Porovnat" ("Ikona / compare")
+export const CompareIcon = make(18, 1.425, <path d="M2.25 4.5H15.75L12.75 1.5M15.75 13.5H2.25L5.25 16.5M5.25 7.5V10.5M12.75 7.5V10.5" />);
+
+// Results: 14 px "Nejvyšší míra uložení" ("Ikona / trend")
+export const TrendIcon = make(14, 1.07917, <path d="M12.8333 4.08333L7.875 9.04167L4.95833 6.125L1.16667 9.91667M12.8333 7.58333V4.08333H9.33333" />);
