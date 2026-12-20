@@ -131,12 +131,13 @@ const MAIN_BUTTON = "absolute top-[578px] left-[26px] h-[49px] w-[512px]";
 function Panel({ post, panel, fallback }: { post: PostRecord; panel: PostRecordPanel; fallback: string }) {
   if (panel.kind === "performance") {
     const settled = panel.window === "72h";
+    const missing = panel.window === "missing";
     return (
       <>
         <h2 id="panel" className={TITLE}>
           Výkon příspěvku
         </h2>
-        <p className={SUBTITLE}>{settled ? "Prvních 72 hodin po vydání" : "Průběžná data k 15. 12. ve 12:00"}</p>
+        <p className={SUBTITLE}>{panel.window === "live" ? "Průběžná data k 15. 12. ve 12:00" : "Prvních 72 hodin po vydání"}</p>
         <dl>
           {panel.metrics.map((metric, i) => (
             <div
@@ -149,11 +150,17 @@ function Panel({ post, panel, fallback }: { post: PostRecord; panel: PostRecordP
             </div>
           ))}
         </dl>
-        <Note className="top-[397px] h-[145px] bg-hint" titleClass="text-primary" title={settled ? "Srovnání po 72 hodinách" : "Výsledek se ještě mění"}>
-          {settled
-            ? "Porovnej tento Reel s dalšími videi, u nichž už máme úplná data za stejné časové okno."
-            : "Od vydání zatím neuplynulo 72 hodin. V žebříčku srovnatelných příspěvků se proto ještě nezobrazuje."}
-        </Note>
+        {missing ? (
+          <Note className="top-[397px] h-[145px] bg-sand" titleClass="text-amber" title="Data zatím chybí">
+            Metriky tohoto příspěvku se ze sítě ještě nestáhly. Doplní se při další synchronizaci a pak se objeví i ve výsledcích.
+          </Note>
+        ) : (
+          <Note className="top-[397px] h-[145px] bg-hint" titleClass="text-primary" title={settled ? "Srovnání po 72 hodinách" : "Výsledek se ještě mění"}>
+            {settled
+              ? "Porovnej tento Reel s dalšími videi, u nichž už máme úplná data za stejné časové okno."
+              : "Od vydání zatím neuplynulo 72 hodin. V žebříčku srovnatelných příspěvků se proto ještě nezobrazuje."}
+          </Note>
+        )}
         {settled ? (
           <ActionButton href={RESULTS_COMPARE} tone="primary" bold raised icon={<ChartIcon />} className={MAIN_BUTTON}>
             Porovnat Reels
@@ -172,9 +179,10 @@ function Panel({ post, panel, fallback }: { post: PostRecord; panel: PostRecordP
   }
 
   const draft = panel.mode === "draft";
+  const waiting = draft || panel.mode === "pending";
   const fields: [string, string][] = [
-    [draft ? "Navržený termín" : "Naplánováno na", postWhen(post)],
-    ["Způsob publikace", draft ? "Čeká na schválení" : "Automaticky"],
+    [waiting ? "Navržený termín" : "Naplánováno na", postWhen(post)],
+    ["Způsob publikace", waiting ? "Čeká na schválení" : "Automaticky"],
     ["Schválení", panel.approval],
   ];
   return (
@@ -200,6 +208,11 @@ function Panel({ post, panel, fallback }: { post: PostRecord; panel: PostRecordP
       {panel.mode === "draft" && (
         <Note className="top-[400px] h-[133px] bg-sand" titleClass="text-amber" title="Koncept zůstane v knihovně">
           Dokud koncept neprojde schválením, ve vybraný čas se nic nezveřejní.
+        </Note>
+      )}
+      {panel.mode === "pending" && (
+        <Note className="top-[400px] h-[133px] bg-sand" titleClass="text-amber" title="Čeká na schválení">
+          Dokud příspěvek někdo neschválí, ve vybraný čas se nic nezveřejní.
         </Note>
       )}
       {panel.mode === "missing_access" && (

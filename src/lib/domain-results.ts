@@ -116,8 +116,8 @@ export type PostMedia = { image: string } | { tile: { lines: [string, string]; t
  * details of one that is still waiting.
  */
 export type PostRecordPanel =
-  | { kind: "performance"; window: "live" | "72h"; metrics: { label: string; value: string }[] }
-  | { kind: "release"; mode: "ready" | "missing_access" | "draft"; approval: string };
+  | { kind: "performance"; window: "live" | "72h" | "missing"; metrics: { label: string; value: string }[] }
+  | { kind: "release"; mode: "ready" | "pending" | "missing_access" | "draft"; approval: string };
 
 /** A post opened from the plan or from the results ("30 / Východ nad ledovcem" … "40 / První cesta na stěnu"). */
 export type PostRecord = {

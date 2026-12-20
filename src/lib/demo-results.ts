@@ -1,4 +1,5 @@
 import { BRAND_RESULTS, RESULTS, resultPostHref, withPeriod } from "@/components/results/routes";
+import { demoToday } from "./demo";
 import type { PostDetail } from "./domain";
 import type {
   BrandNetworkRow,
@@ -430,16 +431,22 @@ export const demoPostRecords: PostRecord[] = [
 export function demoPostRecord(post: PostDetail): PostRecord {
   const known = demoPostRecords.find((item) => item.date === post.date && item.time === post.time);
   if (known) return known;
-  const panel: PostRecord["panel"] =
-    post.state === "published"
-      ? live("–", "–", "–")
-      : post.state === "draft"
-        ? { kind: "release", mode: "draft", approval: "Zatím neodesláno" }
-        : {
-            kind: "release",
-            mode: "ready",
-            approval: post.state === "scheduled" ? APPROVED : "Čeká na schválení",
-          };
+  return { ...fallbackRecord(post), panel: fallbackPanel(post) };
+}
+
+/** Panel of a post the prototype has no screen for: by its state and, once published, its age. */
+function fallbackPanel(post: PostDetail): PostRecord["panel"] {
+  if (post.state === "published") {
+    // The demo's "now" is 15. 12. 2026 at 12:00; posts older than 72 hours lack only their data.
+    const hours = (Date.parse(`${demoToday}T12:00`) - Date.parse(`${post.date}T${post.time}`)) / 3_600_000;
+    return { ...live("–", "–", "–"), window: hours < 72 ? "live" : "missing" };
+  }
+  if (post.state === "draft") return { kind: "release", mode: "draft", approval: "Zatím neodesláno" };
+  if (post.state === "scheduled") return { kind: "release", mode: "ready", approval: APPROVED };
+  return { kind: "release", mode: "pending", approval: "Odesláno ke schválení" };
+}
+
+function fallbackRecord(post: PostDetail): Omit<PostRecord, "panel"> {
   return {
     slug: post.id,
     title: post.title,
@@ -451,7 +458,6 @@ export function demoPostRecord(post: PostDetail): PostRecord {
     media: { image: post.image },
     caption: post.caption,
     ...CAMPAIGN,
-    panel,
   };
 }
 
