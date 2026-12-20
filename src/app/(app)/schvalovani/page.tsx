@@ -1,5 +1,7 @@
-import { SectionHeader } from "@/components/layout/SectionHeader";
+import { ApprovalQueue } from "@/components/approval/ApprovalQueue";
+import { demoReviewPosts, demoTeamActivity, demoToday } from "@/lib/demo";
 
-export default function Page() {
-  return <SectionHeader title="Schvalování" subtitle="Příspěvky, které potřebují tvoje rozhodnutí nebo potvrzení publikace." />;
+/** "13 / Schvalování" */
+export default function ApprovalsPage() {
+  return <ApprovalQueue posts={demoReviewPosts} activity={demoTeamActivity} today={demoToday} />;
 }

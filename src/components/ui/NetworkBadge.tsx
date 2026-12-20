@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import type { CSSProperties } from "react";
 import type { Network } from "@/lib/domain";
 
 /**
@@ -23,17 +24,19 @@ export function NetworkBadge({
   network,
   size = 24,
   className,
+  style,
 }: {
   network: Network;
   size?: number;
   className?: string;
+  style?: CSSProperties;
 }) {
   const radius = network === "facebook" ? size / 2 : (7 / 24) * size;
   const glyph = GLYPH_RATIO[network] * size;
   return (
     <span
       className={clsx("inline-flex shrink-0 items-center justify-center", TILE[network], className)}
-      style={{ width: size, height: size, borderRadius: radius }}
+      style={{ ...style, width: size, height: size, borderRadius: radius }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG */}
       <img src={`/networks/${network}.svg`} alt="" width={glyph} height={glyph} />

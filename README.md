@@ -15,7 +15,7 @@ UI vychází 1:1 z Figma prototypu „Social Bridge — plánování a analytika
 npm install
 cp .env.example .env.local      # doplň klíče ze `npx supabase start`
 npx supabase start              # lokální Supabase (vyžaduje Docker)
-npm run dev                     # http://localhost:3000
+npm run dev                     # http://localhost:3000/plan
 ```
 
 `SOCIAL_CONNECTORS_MODE=sandbox` drží napojení sítí v testovacím režimu (testovací aplikace a mock konektory).
@@ -31,7 +31,7 @@ Backend, konektory a worker popisuje [docs/backend.md](docs/backend.md).
 
 | Cesta | Obsah |
 | --- | --- |
-| `src/app/(app)` | Stránky aplikace: Plán (`/`), Schvalování, Knihovna, Výsledky, Nastavení |
+| `src/app/(app)` | Stránky aplikace: Plán (`/plan`), Schvalování, Knihovna, Výsledky, Nastavení |
 | `src/components/layout` | Hlavní navigace, přepínač režimu |
 | `src/components/ui` | Sdílené prvky: tlačítka, štítky sítí a stavů, segmentový přepínač |
 | `src/components/plan` | Lišta plánu a měsíční mřížka |
