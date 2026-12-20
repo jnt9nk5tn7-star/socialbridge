@@ -4,7 +4,7 @@ import { Arrow } from "./primitives";
 import { WebLogo } from "./WebLogo";
 
 const link =
-  "flex h-[42px] items-center text-[16px] leading-5 font-semibold tracking-[-0.011em] text-web-body transition-colors duration-200 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary rounded-md";
+  "group flex h-[42px] items-center text-[16px] leading-5 font-semibold tracking-[-0.011em] text-web-body transition-colors duration-200 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary rounded-md";
 
 const COLUMNS = [
   {
@@ -35,7 +35,7 @@ const COLUMNS = [
 function BackToTop({ label, className }: { label: string; className?: string }) {
   return (
     <a href="#top" className={clsx(link, "gap-[14px]", className)}>
-      {label}
+      <span className="web-underline">{label}</span>
       <Arrow direction="up" className="size-4" />
     </a>
   );
@@ -58,7 +58,7 @@ export function SiteFooter() {
               {col.links.map((l) => (
                 <li key={l.href} className="-mt-[6px] first:mt-0">
                   <Link href={l.href} className={link}>
-                    {l.label}
+                    <span className="web-underline">{l.label}</span>
                   </Link>
                 </li>
               ))}
@@ -95,7 +95,7 @@ export function SiteFooter() {
           ].map((l) => (
             <li key={l.href}>
               <Link href={l.href} className={clsx(link, "text-ink")}>
-                {l.label}
+                <span className="web-underline">{l.label}</span>
               </Link>
             </li>
           ))}

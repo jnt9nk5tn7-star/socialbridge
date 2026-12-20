@@ -368,3 +368,96 @@ html.web-theme-switching .web-root * {
     transition: none;
   }
 }
+
+/*
+ * Day/night cross-fade for gradients: registered colours can be transitioned,
+ * so the hero, offer and CTA gradients fade with the rest of the page (320 ms).
+ */
+@property --web-bg { syntax: "<color>"; inherits: true; initial-value: #fbfaf7; }
+@property --web-hero-0 { syntax: "<color>"; inherits: true; initial-value: #fffcf7; }
+@property --web-hero-29 { syntax: "<color>"; inherits: true; initial-value: #fff9f1; }
+@property --web-hero-55 { syntax: "<color>"; inherits: true; initial-value: #ffe1c1; }
+@property --web-hero-72 { syntax: "<color>"; inherits: true; initial-value: #ffc791; }
+@property --web-hero-100 { syntax: "<color>"; inherits: true; initial-value: #fce4d0; }
+@property --web-mhero-38 { syntax: "<color>"; inherits: true; initial-value: #fff3e7; }
+@property --web-mhero-100 { syntax: "<color>"; inherits: true; initial-value: #ffd3a8; }
+@property --web-mcta-to { syntax: "<color>"; inherits: true; initial-value: #ffdec2; }
+@property --web-offer-from { syntax: "<color>"; inherits: true; initial-value: #fff1e2; }
+@property --web-offer-to { syntax: "<color>"; inherits: true; initial-value: #ffd7b0; }
+@property --web-cta-from { syntax: "<color>"; inherits: true; initial-value: #fefbf6; }
+@property --web-cta-to { syntax: "<color>"; inherits: true; initial-value: #f6cdb0; }
+
+html.web-theme-switching {
+  transition:
+    --web-bg var(--theme-transition) ease,
+    --web-hero-0 var(--theme-transition) ease,
+    --web-hero-29 var(--theme-transition) ease,
+    --web-hero-55 var(--theme-transition) ease,
+    --web-hero-72 var(--theme-transition) ease,
+    --web-hero-100 var(--theme-transition) ease,
+    --web-mhero-38 var(--theme-transition) ease,
+    --web-mhero-100 var(--theme-transition) ease,
+    --web-mcta-to var(--theme-transition) ease,
+    --web-offer-from var(--theme-transition) ease,
+    --web-offer-to var(--theme-transition) ease,
+    --web-cta-from var(--theme-transition) ease,
+    --web-cta-to var(--theme-transition) ease;
+}
+html.web-theme-switching .web-root,
+html.web-theme-switching .web-root * {
+  transition-property: background-color, border-color, color, fill, box-shadow !important;
+}
+
+/* Day and night screenshots stacked: the night one fades in over the day one. */
+.web-themed-night {
+  opacity: 0;
+  transition: opacity var(--theme-transition) ease !important;
+}
+[data-theme="dark"] .web-themed-night {
+  opacity: 1;
+}
+html.web-theme-switching .web-root .web-themed-night {
+  transition: opacity var(--theme-transition) ease !important;
+}
+
+/*
+ * Intro of the home page cover (Figma "▶ START / Web · den" → "Animace / Web · den"):
+ * after 320 ms everything glides up into place with Smart Animate, 870 ms,
+ * cubic-bezier(0.2, 0.78, 0.22, 1). Offsets and start opacity come per element
+ * through --intro-x, --intro-y and --intro-o.
+ */
+@keyframes web-intro-move {
+  from {
+    transform: translate(var(--intro-x, 0px), var(--intro-y, 0px));
+  }
+}
+@keyframes web-intro-fade {
+  from {
+    opacity: var(--intro-o, 1);
+  }
+}
+.web-intro {
+  animation:
+    web-intro-move 870ms cubic-bezier(0.2, 0.78, 0.22, 1) 320ms backwards,
+    web-intro-fade 870ms cubic-bezier(0.2, 0.78, 0.22, 1) 320ms backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .web-intro {
+    animation: none;
+  }
+}
+
+/* Page change on the website: dissolve, 180 ms ease-out (prototype navigation). */
+@keyframes web-page-in {
+  from {
+    opacity: 0;
+  }
+}
+.web-page-in {
+  animation: web-page-in 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .web-page-in {
+    animation: none;
+  }
+}

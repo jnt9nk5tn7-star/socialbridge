@@ -71,7 +71,7 @@ export function WebButton({ href, children, variant = "primary", className, arro
     <Link
       href={href}
       className={clsx(
-        "group inline-flex items-center justify-center gap-[13px] font-bold tracking-[-0.011em] whitespace-nowrap transition-[background-color,border-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-web-lift motion-reduce:hover:translate-y-0",
+        "group inline-flex items-center justify-center gap-[13px] font-bold tracking-[-0.011em] whitespace-nowrap transition-[background-color,border-color,transform,translate,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-web-lift motion-reduce:hover:translate-y-0",
         variant === "primary"
           ? "bg-primary text-on-primary hover:bg-web-primary-shade"
           : "border border-web-outline bg-web-section text-ink hover:bg-hint",
@@ -195,12 +195,19 @@ export function ThemedImage({
     decoding: "async" as const,
     loading: priority ? ("eager" as const) : ("lazy" as const),
   };
+  // Both exports stay stacked so the night one can fade in over the day one (320 ms).
   return (
-    <>
+    <span className={clsx("relative block", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- static 2x export, sized by the design */}
-      <img {...common} alt={alt} src={`/marketing/${name}.png`} className={clsx("theme-light-only", className)} />
+      <img {...common} alt={alt} src={`/marketing/${name}.png`} className="block size-full" />
       {/* eslint-disable-next-line @next/next/no-img-element -- static 2x export, sized by the design */}
-      <img {...common} alt="" src={`/marketing/${name}-noc.png`} className={clsx("theme-dark-only", className)} />
-    </>
+      <img
+        {...common}
+        alt=""
+        aria-hidden="true"
+        src={`/marketing/${name}-noc.png`}
+        className="web-themed-night absolute inset-0 block size-full"
+      />
+    </span>
   );
 }
