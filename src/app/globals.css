@@ -103,6 +103,10 @@
   --shadow-button: 0 2px 3px #0f1a3d17;
   --shadow-card: 0 3px 4.5px #0f1a3d08;
   --theme-transition: 320ms;
+
+  /* settings: selected option of a choice row ("Vybráno") */
+  --choice-border: #e2dad1;
+  --toggle-off: #d6cec9;
 }
 
 [data-theme="dark"] {
@@ -185,6 +189,9 @@
   --state-changes-fg: #ff9fa3;
   --state-confirm-bg: #40283a;
   --state-confirm-fg: #e3a9cc;
+
+  --choice-border: #5a4a40;
+  --toggle-off: #51453c;
 }
 
 @theme inline {
