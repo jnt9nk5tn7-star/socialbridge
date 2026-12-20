@@ -48,7 +48,7 @@ function PhotoPanel() {
       <Link
         href="/ukazka/terminy"
         className={clsx(
-          "absolute bottom-[40px] left-10 block h-[311px] w-[576px] rounded-[22px] bg-paper transition-[transform,box-shadow] duration-[240ms] ease-out hover:-translate-y-[9px] hover:shadow-web-lift-card motion-reduce:hover:translate-y-0",
+          "absolute bottom-[40px] left-10 block h-[311px] w-[576px] rounded-[22px] bg-paper transition-[transform,translate,box-shadow] duration-[240ms] ease-out hover:-translate-y-[9px] hover:shadow-web-lift-card motion-reduce:hover:translate-y-0",
           focus,
         )}
       >

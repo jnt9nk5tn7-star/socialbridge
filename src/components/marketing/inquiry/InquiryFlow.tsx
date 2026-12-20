@@ -28,7 +28,7 @@ const STEPS = ["Rozsah", "Kontakt", "Kontrola", "Hotovo"] as const;
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const btn =
-  "group flex items-center justify-center gap-3 rounded-[11px] text-[15px] leading-[21px] font-bold tracking-[-0.01em] whitespace-nowrap transition-[background-color,opacity,transform,box-shadow] duration-200 ease-out";
+  "group flex items-center justify-center gap-3 rounded-[11px] text-[15px] leading-[21px] font-bold tracking-[-0.01em] whitespace-nowrap transition-[background-color,opacity,transform,translate,box-shadow] duration-200 ease-out";
 const lift = "enabled:hover:-translate-y-1 enabled:hover:shadow-web-lift [&:is(a)]:hover:-translate-y-1 [&:is(a)]:hover:shadow-web-lift motion-reduce:hover:translate-y-0";
 const primaryBtn = clsx(btn, focus, lift, "bg-primary text-on-primary enabled:hover:bg-web-primary-shade [&:is(a)]:hover:bg-web-primary-shade disabled:cursor-progress disabled:opacity-80");
 const outlineBtn = clsx(btn, focus, lift, "border border-line bg-paper text-text hover:bg-hint");
