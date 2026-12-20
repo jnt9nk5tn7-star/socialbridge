@@ -69,6 +69,10 @@ Vercel nasazuje produkci z `main`. Každý PR dostane náhledové nasazení (Pre
      `https://*-<tým>.vercel.app/**`
 4. **Authentication → Email Templates → Confirm signup**: v těle musí být `{{ .Token }}`
    (registrace ověřuje šestimístný kód).
+   **Invite user**: odkaz může zůstat výchozí `{{ .ConfirmationURL }}` (vede na `/prijmout-pozvanku`),
+   nebo `{{ .SiteURL }}/prijmout-pozvanku?token_hash={{ .TokenHash }}&type=invite`. Pozvánky do týmu
+   (`/nastaveni/uzivatele/pozvat`) posílá server přes `auth.admin.inviteUserByEmail`, takže potřebují
+   `SUPABASE_SECRET_KEY` a SMTP. Kdo už účet má, e-mail nedostane: přístup se mu přidá při příštím přihlášení.
 5. **Authentication → SMTP**: vlastní SMTP (např. pro spacek.digital). Vestavěný odesílatel Supabase
    pošle jen pár e-mailů za hodinu a hodí se jen na zkoušku.
 6. **Settings → API Keys**: zkopírovat Publishable key a Secret key.

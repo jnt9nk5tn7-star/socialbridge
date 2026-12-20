@@ -11,3 +11,4 @@ export * from "./media";
 export * from "./review";
 export { toMember, activityText, formatName } from "./people";
 export * from "./workspaces";
+export * from "./settings";

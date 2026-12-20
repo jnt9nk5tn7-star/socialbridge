@@ -2,27 +2,37 @@ import { NetworkBadge } from "@/components/ui/NetworkBadge";
 import { Btn, Card } from "@/components/settings/parts";
 import { NETWORK_LABEL } from "@/lib/domain";
 import type { SocialAccount } from "@/lib/domain-settings";
-import { demoBrand, demoTeam } from "@/lib/demo-settings";
 import { AccountStatusChip, CONNECT, accountHref } from "./parts";
 
-const ROWS = (account: SocialAccount) => [
+const ROWS = (account: SocialAccount, connectedBy: string, timezone: string) => [
   { label: "Značka", value: account.brand },
-  { label: "Správce propojení", value: demoTeam.find((m) => m.isMe)?.name ?? "" },
+  { label: "Správce propojení", value: connectedBy },
   { label: "Oprávnění", value: account.access },
-  { label: "Časové pásmo", value: demoBrand.timezone.replace(", ", "   /   ") },
+  { label: "Časové pásmo", value: timezone.replace(", ", "   /   ") },
 ];
 
 /**
  * "S11–S14 / Nastavení sítě": the main profile of a network, its connection details and
  * the publishing switch (pause, resume, or renew access for TikTok).
  */
-export function AccountSettings({ account }: { account: SocialAccount }) {
+export function AccountSettings({
+  account,
+  connectedBy,
+  timezone,
+  blocked = "Bez něj nemůžeme v 17:30 vydat video „Po práci na stěnu“.",
+}: {
+  account: SocialAccount;
+  connectedBy: string;
+  timezone: string;
+  /** What waits for the renewal. */
+  blocked?: string;
+}) {
   const { network, status } = account;
   const publishing =
     status === "renew"
       ? {
           title: "Je potřeba obnovit přístup",
-          text: `${NETWORK_LABEL[network]} čeká na nové potvrzení účtu. Bez něj nemůžeme v 17:30 vydat video „Po práci na stěnu“.`,
+          text: `${NETWORK_LABEL[network]} čeká na nové potvrzení účtu. ${blocked}`,
           action: { label: "Obnovit přístup", href: accountHref(network, "obnovit"), tone: "primary" as const },
         }
       : status === "paused"
@@ -47,7 +57,7 @@ export function AccountSettings({ account }: { account: SocialAccount }) {
         </p>
         <AccountStatusChip status={status} width={status === "connected" ? 119 : status === "renew" ? 157 : 138} className="absolute top-[41px] right-[29px]" />
         <dl className="absolute top-[128px] left-7 w-[763px]">
-          {ROWS(account).map((row) => (
+          {ROWS(account, connectedBy, timezone).map((row) => (
             <div key={row.label} className="flex h-[70px] items-center border-t border-line first:h-[78px] first:pt-2 last:border-b">
               <dt className="w-[273px] text-[15px] leading-[21px] font-medium tracking-[-0.01em] text-muted">{row.label}</dt>
               <dd className="text-[16px] leading-[22px] font-bold tracking-[-0.01em] whitespace-pre text-ink">{row.value}</dd>

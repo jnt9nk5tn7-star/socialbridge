@@ -29,6 +29,12 @@ export function AccountsList({ accounts }: { accounts: SocialAccount[] }) {
         <span className="absolute top-[19px] left-[839px]">Stav</span>
         <span className="absolute top-[19px] left-[1054px]">Značka</span>
       </div>
+      {accounts.length === 0 && (
+        <p className="relative flex h-[65px] items-center px-6 text-[15px] leading-[21px] font-medium tracking-[-0.01em] text-muted">
+          <span aria-hidden="true" className="absolute top-0 right-5 left-5 h-px bg-line" />
+          Zatím tu není žádný profil. Připoj první účet tlačítkem vpravo nahoře.
+        </p>
+      )}
       <ul>
         {accounts.map((account) => (
           <li key={account.id}>

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ClockIcon } from "@/components/icons";
 import { INVITE_SCOPES, ROLE_LABEL, ROLES, type Invitation, type InviteScope, type Role, type Tone } from "@/lib/domain-settings";
-import { demoBrand, demoInvitation } from "@/lib/demo-settings";
+import { demoInvitation } from "@/lib/demo-settings";
 import { networkList } from "./format";
 import { Btn, Card, Chip, Initials, PageHeader, SettingsTabs, TONE } from "./parts";
 
@@ -13,16 +13,40 @@ export const INVITE_CANCEL = "/nastaveni/uzivatele/pozvanka/zrusit";
 
 type Query = Record<string, string | string[] | undefined>;
 
-/** The invitation as the form left it (?role=author&profily=meta), the demo one by default. */
-export function invitationFrom(query: Query): Invitation {
+/** "ES" from "Eva Slámová", the first letter of the address without a name. */
+function initialsOf(name: string, email: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (email[0] ?? "?").toUpperCase();
+}
+
+/** An invitation being written: the name and address the person typed (live app). */
+export function draftInvitation(name: string, email: string, role: Role, scope: InviteScope): Invitation {
+  const first = name.trim().split(/\s+/)[0] || email;
+  return { name: name.trim() || email, firstName: first, firstNameAccusative: first, email, initials: initialsOf(name, email), role, scope };
+}
+
+/**
+ * The invitation as the form left it (?role=author&profily=meta, live also &jmeno=&email=), the
+ * demo one by default.
+ */
+export function invitationFrom(query: Query, live = false): Invitation {
   const role = typeof query.role === "string" && (ROLES as readonly string[]).includes(query.role) ? (query.role as Role) : demoInvitation.role;
   const scope =
     typeof query.profily === "string" && query.profily in INVITE_SCOPES ? (query.profily as InviteScope) : demoInvitation.scope;
-  return { ...demoInvitation, role, scope };
+  if (!live) return { ...demoInvitation, role, scope };
+  const text = (v: Query[string]) => (typeof v === "string" ? v : "");
+  return draftInvitation(text(query.jmeno), text(query.email), role, scope);
 }
 
-export function inviteHref(base: string, invitation: Pick<Invitation, "role" | "scope">) {
-  return `${base}?role=${invitation.role}&profily=${invitation.scope}`;
+export function inviteHref(base: string, invitation: Pick<Invitation, "role" | "scope"> & { name?: string; email?: string }, live = false) {
+  const q = new URLSearchParams({ role: invitation.role, profily: invitation.scope });
+  if (live) {
+    if (invitation.name && invitation.name !== invitation.email) q.set("jmeno", invitation.name);
+    if (invitation.email) q.set("email", invitation.email);
+  }
+  return `${base}?${q}`;
 }
 
 export function scopeLabel(scope: InviteScope) {
@@ -44,11 +68,11 @@ export function InviteeHeader({ person }: { person: { name: string; email: strin
 }
 
 /** "Role / Autor", "Profily / Instagram a Facebook", "Značka / Sever Outdoor". */
-export function AccessFields({ invitation }: { invitation: Pick<Invitation, "role" | "scope"> }) {
+export function AccessFields({ invitation, brand }: { invitation: Pick<Invitation, "role" | "scope">; brand: string }) {
   const rows = [
     ["Role", ROLE_LABEL[invitation.role]],
     ["Profily", scopeLabel(invitation.scope)],
-    ["Značka", demoBrand.name],
+    ["Značka", brand],
   ];
   return (
     <dl className="flex flex-col gap-8 whitespace-nowrap">
@@ -73,16 +97,24 @@ export function InviteReviewPage({
   invitation,
   state,
   step,
+  brand,
+  live = false,
 }: {
   title: string;
   invitation: Invitation;
   state: keyof typeof STATE_CHIP;
   step: ReactNode;
+  brand: string;
+  live?: boolean;
 }) {
   const chip = STATE_CHIP[state];
   return (
     <>
-      <PageHeader title={title} subtitle={`${demoBrand.name}    /    Ukázková pozvánka bez odeslání e-mailu`} back="/nastaveni/uzivatele" />
+      <PageHeader
+        title={title}
+        subtitle={`${brand}    /    ${live ? (state === "ready" ? "Pozvánka e-mailem" : "Pozvánka odeslaná e-mailem") : "Ukázková pozvánka bez odeslání e-mailu"}`}
+        back="/nastaveni/uzivatele"
+      />
       <SettingsTabs active="uzivatele" />
       <div className="mt-[30px] flex gap-5">
         <Card className="h-[637px] w-[759px] shrink-0 px-[22px] pt-6">
@@ -91,7 +123,7 @@ export function InviteReviewPage({
           </div>
           <div aria-hidden="true" className="mt-6 ml-[3px] h-px w-[705px] bg-line" />
           <div className="mt-[39px]">
-            <AccessFields invitation={invitation} />
+            <AccessFields invitation={invitation} brand={brand} />
           </div>
           <div aria-hidden="true" className="mt-[41px] h-px bg-line" />
           <p className="mt-[33px] text-[15px] leading-[21px] font-medium tracking-[-0.01em] text-muted">Stav pozvánky</p>

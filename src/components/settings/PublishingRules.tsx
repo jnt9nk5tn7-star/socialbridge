@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { ClockIcon } from "@/components/icons";
 import { Choice, Toggle } from "./Choice";
 import { RightIcon } from "./icons";
@@ -27,10 +27,43 @@ const REMINDERS = [
 ];
 
 /** "N10 / Schvalování a publikace": team rules with switches, review deadlines and the time hint. */
-export function PublishingRules() {
-  const [rules, setRules] = useState<Record<string, boolean>>(() => Object.fromEntries(RULES.map((r) => [r.key, r.on])));
-  const [deadline, setDeadline] = useState("12");
-  const [remind, setRemind] = useState("1");
+export type PublishingState = { rules: Record<string, boolean>; deadline: string; remind: string };
+
+export function PublishingRules({
+  initial,
+  save,
+  example = "Podívej se, jak se doporučení liší pro konkrétní varianty příspěvku Noc pod hvězdami.",
+}: {
+  initial?: PublishingState;
+  /** Live app: stores each change right away (a Server Function). */
+  save?: (state: PublishingState) => Promise<{ error: string } | void>;
+  example?: string;
+}) {
+  const [rules, setRulesState] = useState<Record<string, boolean>>(() => initial?.rules ?? Object.fromEntries(RULES.map((r) => [r.key, r.on])));
+  const [deadline, setDeadlineState] = useState(initial?.deadline ?? "12");
+  const [remind, setRemindState] = useState(initial?.remind ?? "1");
+  const [error, setError] = useState<string | null>(null);
+  const [, start] = useTransition();
+  const store = (next: PublishingState) =>
+    save &&
+    start(async () => {
+      setError(null);
+      const result = await save(next);
+      if (result?.error) setError(result.error);
+    });
+  const setRules = (update: (r: Record<string, boolean>) => Record<string, boolean>) => {
+    const next = update(rules);
+    setRulesState(next);
+    store({ rules: next, deadline, remind });
+  };
+  const setDeadline = (value: string) => {
+    setDeadlineState(value);
+    store({ rules, deadline: value, remind });
+  };
+  const setRemind = (value: string) => {
+    setRemindState(value);
+    store({ rules, deadline, remind: value });
+  };
 
   return (
     <div className="mt-[30px] flex gap-5">
@@ -59,8 +92,11 @@ export function PublishingRules() {
           <Choice small label="Schválit nejpozději před vydáním" className="mt-5" options={DEADLINES} value={deadline} onChange={setDeadline} />
           <p className="mt-[38px] text-[16px] leading-[22px] font-bold tracking-[-0.01em] text-ink">Připomenout před koncem kontroly</p>
           <Choice small label="Připomenout před koncem kontroly" className="mt-5" options={REMINDERS} value={remind} onChange={setRemind} />
-          <p className="mt-[27px] w-[511px] text-[15px] leading-[22px] font-medium tracking-[-0.01em] text-muted">
-            Pokud připomínka vychází do minulosti, upozornění dorazí při předání ke schválení.
+          <p
+            role={error ? "alert" : undefined}
+            className={`mt-[27px] w-[511px] text-[15px] leading-[22px] font-medium tracking-[-0.01em] ${error ? "text-[var(--state-changes-fg)]" : "text-muted"}`}
+          >
+            {error ?? "Pokud připomínka vychází do minulosti, upozornění dorazí při předání ke schválení."}
           </p>
         </Card>
         <div className="h-[198px] rounded-[17px] bg-hint px-6 pt-[22px]">
@@ -69,7 +105,7 @@ export function PublishingRules() {
             <h2 className="text-[18px] leading-[25px] font-bold tracking-[-0.023em] text-primary">Kdy publikovat?</h2>
           </div>
           <p className="mt-4 w-[514px] pl-px text-[15px] leading-[22px] font-medium tracking-[-0.01em] text-text">
-            Podívej se, jak se doporučení liší pro konkrétní varianty příspěvku Noc pod hvězdami.
+            {example}
           </p>
           <Btn href="/prispevky/novy/terminy" tone="outline" width={287} className="mt-[25px] ml-px" icon={<RightIcon />}>
             Ukázka doporučených časů

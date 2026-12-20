@@ -87,3 +87,8 @@ export function connectHref(network: Network, page: "" | "opravneni" | "hotovo",
   const path = page ? `${CONNECT}/${network}/${page}` : `${CONNECT}/${network}`;
   return search ? `${path}?${search}` : path;
 }
+
+/** The network's sign-in for a workspace; the network sends the user back to `back` (?connect= or ?connected=). */
+export function connectStart(network: Network, workspaceId: string, back: string) {
+  return `/api/connections/${network}/start?${new URLSearchParams({ workspace: workspaceId, redirect: back })}`;
+}

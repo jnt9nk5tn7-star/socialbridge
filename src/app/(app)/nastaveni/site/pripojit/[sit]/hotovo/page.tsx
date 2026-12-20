@@ -5,15 +5,31 @@ import { ACCOUNTS, CONNECT, TrailHeader, accountHref, asNetwork } from "@/compon
 import { NetworkBadge } from "@/components/ui/NetworkBadge";
 import { Btn, Card } from "@/components/settings/parts";
 import { NETWORK_LABEL } from "@/lib/domain";
-import { demoBrand, findCandidate } from "@/lib/demo-settings";
+import { findCandidate } from "@/lib/demo-settings";
+import { accountById, getAccounts, settingsSource } from "@/components/settings/source";
 
 async function Content({ params, searchParams }: PageProps<"/nastaveni/site/pripojit/[sit]/hotovo">) {
   const network = asNetwork((await params).sit);
   if (!network) notFound();
-  const { profil, rozsah } = await searchParams;
-  const candidate = findCandidate(network, typeof profil === "string" ? profil : undefined);
-  const resultsOnly = rozsah === "vysledky";
-  const list = new URLSearchParams({ pripojeno: network, profil: candidate.id, ...(resultsOnly ? { rozsah: "vysledky" } : {}) });
+  const [{ profil, rozsah, ucet }, source] = await Promise.all([searchParams, settingsSource()]);
+  let candidate: { id: string; name: string };
+  let resultsOnly = rozsah === "vysledky";
+  let listHref: string;
+  let manageHref: string;
+  if (source.demo) {
+    candidate = findCandidate(network, typeof profil === "string" ? profil : undefined);
+    const list = new URLSearchParams({ pripojeno: network, profil: candidate.id, ...(resultsOnly ? { rozsah: "vysledky" } : {}) });
+    listHref = `${ACCOUNTS}?${list}`;
+    manageHref = `${accountHref(network, "ucet")}?profil=${candidate.id}${resultsOnly ? "&rozsah=vysledky" : ""}`;
+  } else {
+    const account = await accountById(typeof ucet === "string" ? ucet : undefined);
+    if (!account || account.network !== network) notFound();
+    const primary = (await getAccounts()).find((a) => a.network === network && a.primary)?.id === account.id;
+    candidate = { id: account.id, name: account.handle };
+    resultsOnly = account.resultsOnly;
+    listHref = ACCOUNTS;
+    manageHref = primary ? accountHref(network) : `${accountHref(network, "ucet")}?profil=${account.id}`;
+  }
   return (
     <div className="mt-[25px] flex gap-[23px]">
       <Card className="relative h-[612px] w-[847px] shrink-0">
@@ -21,7 +37,7 @@ async function Content({ params, searchParams }: PageProps<"/nastaveni/site/prip
           OK
         </span>
         <h2 className="absolute top-[123px] left-[29px] text-[26px] leading-[36px] font-bold tracking-[-0.023em] whitespace-nowrap text-ink">
-          {`Profil je ve správě značky ${demoBrand.name}.`}
+          {`Profil je ve správě značky ${source.brand.name}.`}
         </h2>
         <NetworkBadge network={network} size={50} className="absolute top-[205px] left-[25px]" />
         <p className="absolute top-[205px] left-[93px] text-[19px] leading-[26px] font-bold tracking-[-0.023em] whitespace-nowrap text-ink">{candidate.name}</p>
@@ -35,7 +51,7 @@ async function Content({ params, searchParams }: PageProps<"/nastaveni/site/prip
               : "Tým může plánovat obsah. Před vydáním zkontrolujeme přístup a stav schválení."}
           </p>
         </div>
-        <Btn href={`${ACCOUNTS}?${list}`} tone="primary" height={50} width={276} className="absolute top-[515px] left-[29px]">
+        <Btn href={listHref} tone="primary" height={50} width={276} className="absolute top-[515px] left-[29px]">
           Zobrazit všechny účty
         </Btn>
         <Btn href={`${CONNECT}?pripojeno=${network}&profil=${candidate.id}`} tone="outline-bold" height={50} width={228} className="absolute top-[515px] left-[322px]">
@@ -55,7 +71,7 @@ async function Content({ params, searchParams }: PageProps<"/nastaveni/site/prip
         <p className="absolute top-[362px] left-[25px] w-[418px] text-[16px] leading-[24px] font-medium tracking-[-0.01em] text-text">
           Ve správě profilu najdeš rozsah přístupu i možnost účet bezpečně odpojit.
         </p>
-        <Btn href={`${accountHref(network, "ucet")}?profil=${candidate.id}${resultsOnly ? "&rozsah=vysledky" : ""}`} tone="outline-bold" height={47} width={421} className="absolute top-[458px] left-[25px]">
+        <Btn href={manageHref} tone="outline-bold" height={47} width={421} className="absolute top-[458px] left-[25px]">
           Spravovat připojený profil
         </Btn>
       </Card>

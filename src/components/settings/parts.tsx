@@ -39,7 +39,7 @@ export function PageHeader({
   actionsTop = 10,
 }: {
   title: string;
-  subtitle: string;
+  subtitle: ReactNode;
   back?: string;
   actions?: ReactNode;
   actionsTop?: number;
@@ -127,6 +127,7 @@ export function Btn({
   children,
   type = "button",
   onClick,
+  native,
 }: {
   href?: string;
   tone: ButtonTone;
@@ -138,6 +139,8 @@ export function Btn({
   children: ReactNode;
   type?: "button" | "submit";
   onClick?: () => void;
+  /** A plain link (API routes such as a network's sign-in, which client navigation cannot open). */
+  native?: boolean;
 }) {
   const classes = clsx(
     "inline-flex shrink-0 items-center justify-center gap-2 rounded-[11px] text-[15px] leading-[21px] tracking-[-0.01em] whitespace-nowrap transition-[filter,background-color,color] duration-200",
@@ -152,6 +155,12 @@ export function Btn({
       {children}
     </>
   );
+  if (href && native)
+    return (
+      <a href={href} className={classes} style={s}>
+        {content}
+      </a>
+    );
   return href ? (
     <Link href={href} className={classes} style={s}>
       {content}
