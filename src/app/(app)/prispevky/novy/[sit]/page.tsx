@@ -1,5 +1,10 @@
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { LiveVariant } from "@/components/editor/live/LiveVariant";
+import { loadLivePost, queryId } from "@/components/editor/live/load";
+import { LIVE } from "@/components/editor/live/shared";
 import { VariantEditor } from "@/components/editor/VariantEditor";
+import { isDemoMode } from "@/lib/session";
 import { draftState, draftVariant, variantParams } from "./variant";
 
 export function generateStaticParams() {
@@ -10,10 +15,21 @@ export function generateStaticParams() {
 export default function VariantPage({ params, searchParams }: PageProps<"/prispevky/novy/[sit]">) {
   return (
     <Suspense>
-      {Promise.all([params, searchParams]).then(([{ sit }, query]) => {
-        const { draft, variant } = draftVariant(sit);
-        return <VariantEditor draft={draft} variant={variant} state={draftState(query)} />;
-      })}
+      <Content params={params} searchParams={searchParams} />
     </Suspense>
   );
+}
+
+async function Content({ params, searchParams }: PageProps<"/prispevky/novy/[sit]">) {
+  const [{ sit }, query] = await Promise.all([params, searchParams]);
+  if (isDemoMode()) {
+    const { draft, variant } = draftVariant(sit);
+    return <VariantEditor draft={draft} variant={variant} state={draftState(query)} />;
+  }
+  const { post, author, approver } = await loadLivePost(query);
+  if (!post) notFound();
+  const wanted = queryId(query, "v");
+  const variant = post.variants.find((v) => v.id === wanted) ?? post.variants.find((v) => v.network === sit);
+  if (!variant) redirect(LIVE.brief(post.id));
+  return <LiveVariant key={variant.id} post={post} variantId={variant.id} author={author} approver={approver} />;
 }

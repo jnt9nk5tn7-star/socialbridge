@@ -1,5 +1,4 @@
 import clsx from "clsx";
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ActionButton } from "@/components/approval/parts";
@@ -10,8 +9,8 @@ import { StateBadge } from "@/components/ui/StateBadge";
 import { fromKey, weekdayShortDate } from "@/lib/calendar";
 import { NETWORK_LABEL, POST_FORMAT_LABEL } from "@/lib/domain";
 import type { PostMedia, PostRecord, PostRecordPanel } from "@/lib/domain-results";
-import { Card, FOCUS, ResultsHeader } from "./parts";
-import { RESULTS, RESULTS_COMPARE } from "./routes";
+import { Card, FOCUS, ResultsHeader, Thumb } from "./parts";
+import { RESULTS, RESULTS_COMPARE, networkQuery, withPeriod } from "./routes";
 
 const PLAN = "/plan";
 const DRAFTS = "/knihovna/koncepty";
@@ -62,7 +61,7 @@ export function PostRecordView({ post, fallback = PLAN }: { post: PostRecord; fa
           <div className="absolute top-[445px] left-[24px] flex h-[45px] items-center gap-[11px] whitespace-nowrap">
             <NetworkBadge network={post.network} size={27} />
             <p id="obsah" className="text-[17px] leading-[23px] font-bold tracking-[-0.014em] text-ink">
-              Sever Outdoor
+              {post.brand ?? "Sever Outdoor"}
             </p>
             <p className="text-[15px] leading-[21px] font-medium tracking-[-0.014em] whitespace-pre text-muted">{` /  ${format}`}</p>
           </div>
@@ -91,13 +90,12 @@ function renewHref(post: PostRecord) {
 function Media({ media }: { media: PostMedia }) {
   if ("image" in media) {
     return (
-      <Image
+      <Thumb
         src={media.image}
-        alt=""
         width={717}
         height={404}
         priority
-        className="absolute top-[19px] left-[19px] h-[404px] w-[717px] rounded-[13px] object-cover"
+        className="absolute top-[19px] left-[19px] h-[404px] w-[717px] rounded-[13px]"
       />
     );
   }
@@ -137,7 +135,9 @@ function Panel({ post, panel, fallback }: { post: PostRecord; panel: PostRecordP
         <h2 id="panel" className={TITLE}>
           Výkon příspěvku
         </h2>
-        <p className={SUBTITLE}>{panel.window === "live" ? "Průběžná data k 15. 12. ve 12:00" : "Prvních 72 hodin po vydání"}</p>
+        <p className={SUBTITLE}>
+          {panel.window === "live" ? `Průběžná data k ${panel.asOf ?? "15. 12. ve 12:00"}` : "Prvních 72 hodin po vydání"}
+        </p>
         <dl>
           {panel.metrics.map((metric, i) => (
             <div
@@ -157,16 +157,32 @@ function Panel({ post, panel, fallback }: { post: PostRecord; panel: PostRecordP
         ) : (
           <Note className="top-[397px] h-[145px] bg-hint" titleClass="text-primary" title={settled ? "Srovnání po 72 hodinách" : "Výsledek se ještě mění"}>
             {settled
-              ? "Porovnej tento Reel s dalšími videi, u nichž už máme úplná data za stejné časové okno."
+              ? post.format === "reel"
+                ? "Porovnej tento Reel s dalšími videi, u nichž už máme úplná data za stejné časové okno."
+                : "Porovnej tento příspěvek s dalšími, u nichž už máme úplná data za stejné časové okno."
               : "Od vydání zatím neuplynulo 72 hodin. V žebříčku srovnatelných příspěvků se proto ještě nezobrazuje."}
           </Note>
         )}
         {settled ? (
-          <ActionButton href={RESULTS_COMPARE} tone="primary" bold raised icon={<ChartIcon />} className={MAIN_BUTTON}>
-            Porovnat Reels
+          <ActionButton
+            href={withPeriod(RESULTS_COMPARE, "28", networkQuery(post.network))}
+            tone="primary"
+            bold
+            raised
+            icon={<ChartIcon />}
+            className={MAIN_BUTTON}
+          >
+            {post.format === "reel" ? "Porovnat Reels" : "Porovnat příspěvky"}
           </ActionButton>
         ) : (
-          <ActionButton href={RESULTS} tone="primary" bold raised icon={<ChartIcon />} className={MAIN_BUTTON}>
+          <ActionButton
+            href={withPeriod(RESULTS, "28", networkQuery(post.network))}
+            tone="primary"
+            bold
+            raised
+            icon={<ChartIcon />}
+            className={MAIN_BUTTON}
+          >
             Přejít na výsledky
           </ActionButton>
         )}

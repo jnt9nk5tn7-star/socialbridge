@@ -32,8 +32,14 @@ export function ApprovalQueue({ posts, activity, today }: { posts: ReviewPost[];
       <div className="mt-[33px] flex items-start gap-[21px]">
         <section aria-label="Fronta rozhodnutí" className="flex w-[879px] shrink-0 flex-col gap-[15px]">
           {posts.map((post) => (
-            <QueueRow key={post.id} post={post} today={today} />
+            <QueueRow key={`${post.id}-${post.network}`} post={post} today={today} />
           ))}
+          {posts.length === 0 && (
+            <div className="rounded-[18px] border border-line bg-paper px-[26px] py-[24px]">
+              <p className="text-[20px] leading-[27px] font-bold tracking-[-0.025em] text-ink">Nic nečeká na rozhodnutí</p>
+              <p className="mt-[6px] text-[15px] leading-[21px] font-medium text-muted">Příspěvky odeslané ke schválení a ručně vydávané sítě se objeví tady.</p>
+            </div>
+          )}
         </section>
 
         <div className="flex w-[444px] shrink-0 flex-col gap-[18px]">
@@ -45,7 +51,7 @@ export function ApprovalQueue({ posts, activity, today }: { posts: ReviewPost[];
               {activity.map((item, i) => {
                 const top = 93 + i * 141;
                 return (
-                  <li key={`${item.at}-${item.post}`}>
+                  <li key={`${item.at}-${item.post}-${i}`}>
                     {i > 0 && <span aria-hidden="true" className="absolute left-[26px] h-px w-[390px] bg-line" style={{ top: top - 30 }} />}
                     <Avatar member={item.who} tone="hint" className="absolute left-[26px]" style={{ top }} />
                     <p
