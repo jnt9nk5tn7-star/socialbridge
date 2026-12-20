@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowLeftIcon, CheckIcon } from "@/components/icons";
 import { FOCUS } from "@/components/settings/parts";
+import { countryOf } from "@/lib/countries";
 import type { WorkspaceNetwork } from "@/lib/domain-settings";
 import { CodeTile, ProfileIcon, WORKSPACES, WsButton } from "./parts";
 
@@ -15,24 +16,38 @@ export const SETUP_STEPS = [
 export type SetupStep = (typeof SETUP_STEPS)[number]["key"];
 
 /** Wizard state carried between the steps in the address. */
-export type SetupState = { name: string; networks: string[]; people: string[] };
+export type SetupState = { name: string; country: string; networks: string[]; people: string[] };
 
-export function setupHref(path: string, { name, networks, people }: SetupState) {
+/**
+ * A real setup (signed-in user, not the prototype's sample): the owner shown in the preview, and
+ * the wizard saves the workspace at the end instead of only showing it.
+ */
+export type LiveSetup = { owner: { name: string; initials: string } };
+
+export function setupHref(path: string, { name, country, networks, people }: SetupState) {
   const query = new URLSearchParams();
   if (name) query.set("nazev", name);
+  if (country) query.set("zeme", country);
   query.set("profily", networks.join(","));
   if (people.length) query.set("lide", people.join(","));
   return `${WORKSPACES}/novy${path}?${query}`;
 }
 
-/** Reads the wizard state; profiles default to the two the design preselects. */
-export function readSetup(params: { nazev?: string | string[]; profily?: string | string[]; lide?: string | string[] }): SetupState {
+/**
+ * Reads the wizard state. The prototype starts from its sample ("Sever Polsko", two profiles);
+ * a real setup starts empty in Česko.
+ */
+export function readSetup(
+  params: { nazev?: string | string[]; zeme?: string | string[]; profily?: string | string[]; lide?: string | string[] },
+  live = false,
+): SetupState {
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const list = (v: string | undefined) => (v ? v.split(",").filter(Boolean) : []);
   const profily = one(params.profily);
   return {
-    name: one(params.nazev) ?? "Sever Polsko",
-    networks: profily === undefined ? ["instagram", "facebook"] : list(profily),
+    name: one(params.nazev) ?? (live ? "" : "Sever Polsko"),
+    country: one(params.zeme) ?? (live ? "CZ" : "PL"),
+    networks: profily === undefined ? (live ? [] : ["instagram", "facebook"]) : list(profily),
     people: list(one(params.lide)),
   };
 }
@@ -71,15 +86,28 @@ function StepTabs({ active, state }: { active: SetupStep; state: SetupState }) {
   );
 }
 
+const DEMO_OWNER = { name: "Jakub Čech", initials: "JČ" };
+
 /** "Živý náhled prostoru": the right-hand card of every wizard step. */
-function Summary({ name, networks }: { name: string; networks?: WorkspaceNetwork[] }) {
+function Summary({
+  name,
+  country,
+  networks,
+  owner,
+}: {
+  name: string;
+  country: string;
+  networks?: WorkspaceNetwork[];
+  owner: { name: string; initials: string };
+}) {
+  const place = countryOf(country);
   return (
     <aside aria-label="Náhled prostoru" className="flex h-[511px] w-[360px] shrink-0 flex-col gap-[23px] rounded-[24px] border border-line bg-paper p-[25px]">
       <div className="flex h-[61px] items-center gap-[15px]">
-        <CodeTile code="PL" tone="sand" size={52} radius={16} textClassName="text-[19px] leading-[26px] tracking-[-0.01em]" />
+        <CodeTile code={country} tone="sand" size={52} radius={16} textClassName="text-[19px] leading-[26px] tracking-[-0.01em]" />
         <div className="min-w-0 tracking-[-0.01em]">
           <p className="truncate text-[19px] leading-[26px] font-bold text-ink">{name || "Bez názvu"}</p>
-          <p className="mt-1 text-[15px] leading-[21px] font-medium whitespace-pre text-muted">{"Polsko  ·  Varšava"}</p>
+          <p className="mt-1 text-[15px] leading-[21px] font-medium whitespace-pre text-muted">{`${place.name}  ·  ${place.city}`}</p>
         </div>
       </div>
       <div className="h-[104px] rounded-[15px] bg-bg px-4 py-[15px] text-[15px] leading-[22px] tracking-[-0.01em]">
@@ -105,8 +133,8 @@ function Summary({ name, networks }: { name: string; networks?: WorkspaceNetwork
       <div>
         <p className="text-[16px] leading-[22px] font-bold tracking-[-0.01em] text-ink">Přístup do prostoru</p>
         <p className="mt-[10px] flex h-7 items-center gap-[10px] text-[15px] leading-[21px] font-semibold tracking-[-0.01em] whitespace-pre text-text">
-          <CodeTile code="JČ" tone="espresso" size={27} radius={8} textClassName="text-[10px] leading-[14px] tracking-[-0.01em]" />
-          {"Jakub Čech  ·  vlastník"}
+          <CodeTile code={owner.initials} tone="espresso" size={27} radius={8} textClassName="text-[10px] leading-[14px] tracking-[-0.01em]" />
+          {`${owner.name}  ·  vlastník`}
         </p>
       </div>
     </aside>
@@ -124,6 +152,8 @@ export function SetupShell({
   title,
   subtitle,
   next,
+  live,
+  note,
   children,
 }: {
   step: SetupStep;
@@ -132,7 +162,11 @@ export function SetupShell({
   summaryNetworks?: WorkspaceNetwork[];
   title: string;
   subtitle: string;
-  next: { label: string; href: string };
+  /** The step's main action: a link to the next step, or (last step of a real setup) saving. */
+  next: { label: string; href?: string; onClick?: () => void; pending?: boolean };
+  live?: LiveSetup;
+  /** Replaces the footer's note, e.g. an error from saving. */
+  note?: string;
   children: ReactNode;
 }) {
   const index = SETUP_STEPS.findIndex((s) => s.key === step);
@@ -164,17 +198,17 @@ export function SetupShell({
           </div>
           {children}
         </section>
-        <Summary name={state.name} networks={summaryNetworks} />
+        <Summary name={state.name} country={state.country} networks={summaryNetworks} owner={live?.owner ?? DEMO_OWNER} />
       </div>
       <div className="flex h-[54px] items-center justify-between">
         <WsButton href={back} tone="outline" width={122} icon={<ArrowLeftIcon size={18} />}>
           Zpět
         </WsButton>
         <p className="text-[15px] leading-[21px] font-medium tracking-[-0.01em] whitespace-pre text-muted">
-          {"Ukázková data  ·  žádná pozvánka se neodešle"}
+          {note ?? (live ? "Prostor se uloží po dokončení" : "Ukázková data  ·  žádná pozvánka se neodešle")}
         </p>
-        <WsButton href={next.href} tone="primary" width={236}>
-          {next.label}
+        <WsButton href={next.href} onClick={next.onClick} tone="primary" width={236} className={next.pending ? "pointer-events-none opacity-70" : undefined}>
+          {next.pending ? "Ukládám…" : next.label}
         </WsButton>
       </div>
     </div>

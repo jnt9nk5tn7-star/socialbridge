@@ -1,10 +1,8 @@
-import { io } from "next/cache";
 import { Suspense } from "react";
 import { PlanView } from "@/components/plan/PlanView";
+import { accountsNeedingRenewal, listMonthThemes, listPlannedPosts } from "@/lib/data";
 import { demoAccountsNeedingRenewal, demoPosts, demoThemes, demoToday } from "@/lib/demo";
-
-/** Workspace time zone; the prototype plans in "Praha · SEČ". */
-const WORKSPACE_TIME_ZONE = "Europe/Prague";
+import { isDemoMode, requireWorkspace, todayIn } from "@/lib/session";
 
 export default function PlanPage() {
   return (
@@ -14,14 +12,27 @@ export default function PlanPage() {
   );
 }
 
-async function Plan() {
-  await io();
-  // Demo data is pinned to the prototype's date; real workspaces will use workspaceToday().
-  const today = demoPosts.length > 0 ? demoToday : workspaceToday();
-  return <PlanView today={today} posts={demoPosts} themes={demoThemes} renewNetwork={demoAccountsNeedingRenewal[0]} />;
+/** Shifts a YYYY-MM-DD date by whole months (day clamped to the 1st, enough for a range edge). */
+function monthEdge(today: string, months: number) {
+  const [y, m] = today.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + months, 1));
+  return d.toISOString().slice(0, 10);
 }
 
-function workspaceToday() {
-  // en-CA formats as YYYY-MM-DD
-  return new Intl.DateTimeFormat("en-CA", { timeZone: WORKSPACE_TIME_ZONE }).format(new Date());
+async function Plan() {
+  if (isDemoMode()) {
+    // The prototype's sample data is pinned to its own "today".
+    return <PlanView today={demoToday} posts={demoPosts} themes={demoThemes} renewNetwork={demoAccountsNeedingRenewal[0]} />;
+  }
+  const { workspace } = await requireWorkspace();
+  const today = todayIn(workspace.timeZone);
+  const year = Number(today.slice(0, 4));
+  // The plan pages through weeks, months and quarters on the client: load a year around today.
+  const [posts, themes, themesNext, renew] = await Promise.all([
+    listPlannedPosts({ workspaceId: workspace.id, from: monthEdge(today, -6), to: monthEdge(today, 13) }),
+    listMonthThemes({ workspaceId: workspace.id, year }),
+    listMonthThemes({ workspaceId: workspace.id, year: year + 1 }),
+    accountsNeedingRenewal(workspace.id),
+  ]);
+  return <PlanView today={today} posts={posts} themes={[...themes, ...themesNext]} renewNetwork={renew[0]} />;
 }

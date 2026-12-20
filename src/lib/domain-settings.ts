@@ -125,4 +125,6 @@ export type Workspace = {
   members: WorkspaceMember[];
   /** The workspace the app is in now: opens the calendar instead of the detail. */
   current?: boolean;
+  /** "Moje role" ("Vlastník" when not given, as in the prototype). */
+  myRole?: string;
 };

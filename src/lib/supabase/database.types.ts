@@ -275,7 +275,7 @@ export type Database = {
   public: {
     Tables: {
       profiles: Table<ProfileRow, "id", "created_at" | "updated_at">;
-      workspaces: Table<WorkspaceRow, "name" | "slug", Ro>;
+      workspaces: Table<WorkspaceRow, "name" | "slug", "created_at" | "updated_at">;
       workspace_members: Table<WorkspaceMemberRow, "workspace_id" | "user_id", "created_at">;
       social_accounts: Table<SocialAccountRow, "workspace_id" | "network" | "kind" | "external_id" | "name", Ro>;
       oauth_states: Table<OAuthStateRow, "state" | "workspace_id" | "network" | "user_id" | "code_verifier", "created_at">;
