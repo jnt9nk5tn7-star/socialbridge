@@ -141,6 +141,12 @@ a poptávka potřebují Supabase.
 
 ### Testovací náhled se Supabase Free
 
+Stav 20. 12. 2026: Supabase `socialbridge-test` (Free, Frankfurt) je založený přes Vercel Marketplace,
+který sám doplnil proměnné `NEXT_PUBLIC_SUPABASE_*`, `SUPABASE_SECRET_KEY` a další do Production i Preview.
+Migrace jsou nahrané (včetně záznamu v `supabase_migrations.schema_migrations`), adresy přihlášení
+nastavené a `NEXT_PUBLIC_APP_URL` je nastavená pro Preview. Chybí `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET`,
+SMTP a tajemství ve Vault (kroky 4–7 níže).
+
 Limity Free, které nás týkají: 2 projekty, 500 MB databáze, 1 GB úložiště, žádné zálohy, pauza
 po týdnu bez aktivity (úlohy pg_cron volají aplikaci a ta Supabase, takže by k pauze dojít nemělo).
 U nových Free projektů nejde s vestavěným e-mailem upravit šablony, takže v e-mailu nebude kód
