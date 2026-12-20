@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { LiveGo } from "@/components/editor/live/LiveGo";
+import { isDemoMode } from "@/lib/session";
 import { PublicationDay } from "@/components/editor/PublicationDay";
 import { PUBLICATION_SLUG, type PublicationStage } from "@/components/editor/routes";
 import { demoDraft } from "@/lib/demo";
@@ -19,6 +21,8 @@ export default function PublicationDayPage({ params, searchParams }: PageProps<"
   return (
     <Suspense>
       {Promise.all([params, searchParams]).then(([{ krok }, query]) => {
+        if (!isDemoMode()) return <LiveGo query={query} to="timeline" />;
+
         const slug = krok?.join("/") ?? "";
         const stage = STAGES.find(([, value]) => value === slug)?.[0];
         if (!stage) notFound();
