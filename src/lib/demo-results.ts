@@ -1,5 +1,5 @@
 import { BRAND_RESULTS, RESULTS, resultPostHref, withPeriod } from "@/components/results/routes";
-import { demoToday } from "./demo";
+import { demoAccountsNeedingRenewal, demoToday } from "./demo";
 import type { PostDetail } from "./domain";
 import type {
   BrandNetworkRow,
@@ -442,7 +442,11 @@ function fallbackPanel(post: PostDetail): PostRecord["panel"] {
     return { ...live("–", "–", "–"), window: hours < 72 ? "live" : "missing" };
   }
   if (post.state === "draft") return { kind: "release", mode: "draft", approval: "Zatím neodesláno" };
-  if (post.state === "scheduled") return { kind: "release", mode: "ready", approval: APPROVED };
+  if (post.state === "scheduled") {
+    // A profile whose access expired cannot publish until someone signs in again.
+    const mode = demoAccountsNeedingRenewal.includes(post.network) ? "missing_access" : "ready";
+    return { kind: "release", mode, approval: APPROVED };
+  }
   return { kind: "release", mode: "pending", approval: "Odesláno ke schválení" };
 }
 
