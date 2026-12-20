@@ -128,6 +128,15 @@ OAuth redirect URI pro Meta a TikTok: `https://<doména aplikace>/api/connection
 Proměnné nastavit pro Production i Preview. Preview nasazení sdílí stejnou databázi; pokud to nevadí
 v pilotu, stačí jeden projekt Supabase, jinak druhý projekt jen pro Preview.
 
+## Testovací náhled
+
+Vercel nasadí každou větev jako náhled (Preview), chráněný přihlášením do Vercelu. Větev
+`claude/project-thread-1bwlg1` (PR #6) spojuje všechny otevřené PR, takže její náhled ukazuje web,
+aplikaci, backend i admin API najednou. Odkaz na náhled píše Vercel do PR #6.
+
+Bez proměnných Supabase funguje web, ukázka a aplikace na ukázkových datech; registrace, přihlášení
+a poptávka potřebují Supabase.
+
 ## Co po nasazení zatím nefunguje
 
 - Stránky aplikace (`/plan`, `/knihovna`, `/vysledky`…) běží na ukázkových datech a nejsou chráněné
