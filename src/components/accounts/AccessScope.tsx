@@ -25,15 +25,28 @@ export const SCOPES: { value: Scope; title: string; text: string }[] = [
 export const scopeTitle = (scope: Scope) => SCOPES.find((s) => s.value === scope)!.title;
 
 /** 155 px radio card with a 23 px ring ("Publikace a výsledky", "Pouze výsledky"). */
-export function ScopeOption({ option, checked, onSelect }: { option: (typeof SCOPES)[number]; checked: boolean; onSelect: () => void }) {
+export function ScopeOption({
+  option,
+  checked,
+  onSelect,
+  width = 786,
+  height = 155,
+}: {
+  option: { title: string; text: string };
+  checked: boolean;
+  onSelect: () => void;
+  width?: number;
+  height?: number;
+}) {
   return (
     <button
       type="button"
       role="radio"
       aria-checked={checked}
       onClick={onSelect}
+      style={{ width, height }}
       className={clsx(
-        "relative block h-[155px] w-[786px] rounded-[15px] text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+        "relative block rounded-[15px] text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         checked ? "border-[1.5px] border-primary bg-hint" : "border border-line bg-paper hover:border-[var(--choice-border)]",
       )}
     >
