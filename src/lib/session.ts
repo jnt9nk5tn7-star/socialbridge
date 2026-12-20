@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -59,6 +60,8 @@ type MembershipRow = {
 
 /** The signed-in user and their workspaces, once per request. null = not signed in. */
 export const getSession = cache(async (): Promise<Session | null> => {
+  // Per request: the auth client reads the clock (token expiry), which prerendering forbids.
+  await io();
   const supabase = await createClient();
   const {
     data: { user },
