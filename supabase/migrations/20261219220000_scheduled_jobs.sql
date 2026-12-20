@@ -4,6 +4,8 @@
 -- from Supabase Vault, so nothing secret lives in this file, and a job does nothing until both exist:
 --   app_url,   app_cron_secret    → <app>/api/cron/publish | metrics | tokens   (CRON_SECRET of the app)
 --   admin_url, admin_cron_secret  → <admin>/api/cron/jobs | monitoring         (CRON_SECRET of the admin)
+-- Optional app_bypass / admin_bypass: Vercel "Protection Bypass for Automation" secret, sent as
+-- x-vercel-protection-bypass, for deployments behind Vercel Authentication (previews).
 -- Set them once in the SQL editor:
 --   select vault.create_secret('https://app.example.com', 'app_url');
 --   select vault.create_secret('<CRON_SECRET>', 'app_cron_secret');
@@ -34,15 +36,22 @@ begin
     declare
       base text;
       secret text;
+      bypass text;
+      headers jsonb;
     begin
       select decrypted_secret into base from vault.decrypted_secrets where name = target || '_url';
       select decrypted_secret into secret from vault.decrypted_secrets where name = target || '_cron_secret';
       if base is null or secret is null then
         return null;
       end if;
+      select decrypted_secret into bypass from vault.decrypted_secrets where name = target || '_bypass';
+      headers := jsonb_build_object('Authorization', 'Bearer ' || secret);
+      if bypass is not null then
+        headers := headers || jsonb_build_object('x-vercel-protection-bypass', bypass);
+      end if;
       return net.http_get(
         url := rtrim(base, '/') || path,
-        headers := jsonb_build_object('Authorization', 'Bearer ' || secret),
+        headers := headers,
         timeout_milliseconds := timeout_ms
       );
     end

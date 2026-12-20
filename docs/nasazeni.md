@@ -31,6 +31,8 @@ select vault.create_secret('https://<doména aplikace>', 'app_url');
 select vault.create_secret('<CRON_SECRET aplikace>', 'app_cron_secret');
 select vault.create_secret('https://<doména adminu>', 'admin_url');
 select vault.create_secret('<CRON_SECRET adminu>', 'admin_cron_secret');
+-- jen pokud je nasazení za Vercel Authentication (náhledy):
+select vault.create_secret('<Protection Bypass for Automation>', 'app_bypass');
 ```
 
 Změna hodnoty: `select vault.update_secret((select id from vault.secrets where name = 'app_url'), 'https://…');`
@@ -136,6 +138,29 @@ aplikaci, backend i admin API najednou. Odkaz na náhled píše Vercel do PR #6.
 
 Bez proměnných Supabase funguje web, ukázka a aplikace na ukázkových datech; registrace, přihlášení
 a poptávka potřebují Supabase.
+
+### Testovací náhled se Supabase Free
+
+Limity Free, které nás týkají: 2 projekty, 500 MB databáze, 1 GB úložiště, žádné zálohy, pauza
+po týdnu bez aktivity (úlohy pg_cron volají aplikaci a ta Supabase, takže by k pauze dojít nemělo).
+U nových Free projektů nejde s vestavěným e-mailem upravit šablony, takže v e-mailu nebude kód
+`{{ .Token }}`. Vestavěný e-mail navíc posílá jen členům týmu v Supabase a nejvýš 2 za hodinu.
+Pro registraci s kódem je proto potřeba vlastní SMTP (např. Resend, zdarma 3 000 e-mailů měsíčně).
+
+1. Supabase → New project: tarif Free, region Central EU (Frankfurt), uložit heslo databáze.
+2. Migrace z větve `claude/project-thread-1bwlg1`: `npx supabase login`,
+   `npx supabase link --project-ref <ref>`, `npx supabase db push`.
+3. Authentication → URL Configuration: Site URL = adresa náhledu, Redirect URLs
+   `https://socialbridge-git-claude-project-thread-1bwlg1-jakub-cech1.vercel.app/**` a `https://*-jakub-cech1.vercel.app/**`.
+4. SMTP (Resend): ověřit doménu v Resendu (DNS záznamy), vytvořit API klíč; v Supabase Authentication →
+   SMTP Settings: host `smtp.resend.com`, port `465`, uživatel `resend`, heslo = API klíč, odesílatel
+   např. `no-reply@spacek.digital`. Pak v šabloně Confirm signup přidat `{{ .Token }}`.
+5. Vercel → socialbridge → Settings → Environment Variables (prostředí Preview): proměnné aplikace z tabulky
+   níže, `NEXT_PUBLIC_APP_URL` = adresa náhledu, `SOCIAL_CONNECTORS_MODE=sandbox`.
+6. Vercel → Settings → Deployment Protection → Protection Bypass for Automation: vytvořit tajemství.
+7. Supabase SQL editor: `app_url` (adresa náhledu), `app_cron_secret` (= `CRON_SECRET`) a
+   `app_bypass` (tajemství z kroku 6) přes `vault.create_secret`.
+8. Vercel → Deployments → poslední náhled → Redeploy (proměnné `NEXT_PUBLIC_*` se čtou při buildu).
 
 ## Co po nasazení zatím nefunguje
 
