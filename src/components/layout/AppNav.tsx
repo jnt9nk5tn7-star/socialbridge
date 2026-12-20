@@ -61,10 +61,10 @@ export function AppNavView({ workspace, user, pathname }: AppNavProps & { pathna
 
         <span aria-hidden="true" className="ml-[23px] h-[30px] w-px bg-nav-divider" />
 
-        {/* Workspace switcher ("Profil / Sever" + "Přepnout pracovní prostor") */}
-        <button
-          type="button"
-          className="relative ml-[11px] flex h-11 w-[115px] shrink-0 items-center rounded-[10px] focus-visible:outline-2 focus-visible:outline-primary"
+        {/* Workspace switcher ("Profil / Sever" + "Přepnout pracovní prostor"): opens "P01 / Pracovní prostory". */}
+        <Link
+          href="/prostory"
+          className="relative ml-[11px] flex h-11 w-[115px] shrink-0 items-center rounded-[10px] transition-colors duration-200 hover:bg-hint focus-visible:outline-2 focus-visible:outline-primary"
           aria-label={`Pracovní prostor ${workspace.name}, přepnout`}
         >
           <span className="ml-[5px] flex w-[105px] items-center justify-center gap-[10px]">
@@ -74,7 +74,7 @@ export function AppNavView({ workspace, user, pathname }: AppNavProps & { pathna
             <span className="text-[18px] leading-[25px] font-bold tracking-[-0.014em] text-ink">{workspace.name}</span>
           </span>
           <ChevronDownIcon size={13} className="absolute top-[15.5px] left-[101px] text-ink" />
-        </button>
+        </Link>
 
         {theme === "light" && <ThemeToggle className="ml-[2px]" />}
 
