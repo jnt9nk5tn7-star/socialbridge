@@ -70,7 +70,8 @@ export async function PausePage({ params, stage }: { params: Promise<{ sit: stri
       text="Pokud už termín některého příspěvku uplynul, automaticky se nevydá. Tým mu musí vybrat nový čas."
       box={{ title: "Povolíš budoucí vydávání", text: where, tone: "mint" }}
       secondary={{ label: "Zatím neobnovovat", href: accountHref(network, "pozastaveno") }}
-      primary={{ label: "Obnovit publikaci", href: accountHref(network) }}
+      // A profile that needed renewal was renewed before it could be paused (S09/S10).
+      primary={{ label: "Obnovit publikaci", href: `${accountHref(network)}${findAccount(network)?.status === "renew" ? "?obnoveno=1" : ""}` }}
     />
   );
 }

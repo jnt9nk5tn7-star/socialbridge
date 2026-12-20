@@ -35,7 +35,7 @@ function Row({ icon, title, detail, chip, gap }: { icon: ReactNode; title: strin
  */
 export function WorkspaceDetail({ workspace, setupQuery }: { workspace: Workspace; setupQuery?: string }) {
   const editable = setupQuery !== undefined;
-  const list = editable ? `${WORKSPACES}?novy=1` : WORKSPACES;
+  const list = editable ? `${WORKSPACES}?novy=1&${setupQuery}` : WORKSPACES;
   return (
     <div className="mx-auto flex w-[1160px] flex-col gap-[27px] pt-[67px]">
       <div className="flex h-[94px] items-center justify-between">

@@ -55,7 +55,7 @@ async function Content({ params, searchParams }: PageProps<"/nastaveni/site/prip
         <p className="absolute top-[362px] left-[25px] w-[418px] text-[16px] leading-[24px] font-medium tracking-[-0.01em] text-text">
           Ve správě profilu najdeš rozsah přístupu i možnost účet bezpečně odpojit.
         </p>
-        <Btn href={`${accountHref(network, "ucet")}?profil=${candidate.id}`} tone="outline-bold" height={47} width={421} className="absolute top-[458px] left-[25px]">
+        <Btn href={`${accountHref(network, "ucet")}?profil=${candidate.id}${resultsOnly ? "&rozsah=vysledky" : ""}`} tone="outline-bold" height={47} width={421} className="absolute top-[458px] left-[25px]">
           Spravovat připojený profil
         </Btn>
       </Card>

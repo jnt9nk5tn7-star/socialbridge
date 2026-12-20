@@ -8,8 +8,8 @@ import { Chip, CodeTile, InfoBanner, NEW_WORKSPACE, ProfileIcon, TILE_TONE, WORK
 /** Column offsets of "Prostor / Sociální profily / Tým / Moje role" (from the row's left edge). */
 const COLUMNS = { profiles: 385, team: 603, role: 778 };
 
-function WorkspaceRow({ workspace }: { workspace: Workspace }) {
-  const href = workspace.current ? "/plan" : `${WORKSPACES}/${workspace.id}`;
+function WorkspaceRow({ workspace, query }: { workspace: Workspace; query?: string }) {
+  const href = workspace.current ? "/plan" : `${WORKSPACES}/${workspace.id}${query ? `?${query}` : ""}`;
   return (
     <li className="relative flex h-[105px] items-center rounded-[20px] border border-line bg-paper px-6">
       <CodeTile
@@ -69,7 +69,8 @@ function WorkspaceRow({ workspace }: { workspace: Workspace }) {
 }
 
 /** "P01 / Pracovní prostory": every client or market the user belongs to. */
-export function WorkspaceList({ workspaces }: { workspaces: Workspace[] }) {
+/** `setupQuery` carries the choices of a workspace just set up (P02–P04) to its detail. */
+export function WorkspaceList({ workspaces, setupQuery }: { workspaces: Workspace[]; setupQuery?: string }) {
   return (
     <div className="mx-auto w-[1160px] pt-[67px]">
       <div className="flex items-start justify-between">
@@ -95,7 +96,7 @@ export function WorkspaceList({ workspaces }: { workspaces: Workspace[] }) {
       </div>
       <ul aria-label="Prostory" className="mt-3 flex flex-col gap-3">
         {workspaces.map((w) => (
-          <WorkspaceRow key={w.id} workspace={w} />
+          <WorkspaceRow key={w.id} workspace={w} query={w.id === "sever-polsko" ? setupQuery : undefined} />
         ))}
       </ul>
 

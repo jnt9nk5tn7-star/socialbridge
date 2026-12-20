@@ -12,7 +12,8 @@ import { AccountStatusChip, accountHref } from "./parts";
  */
 /** Settings of a listed profile, carrying a state the list was left in (paused, renewed). */
 function settingsHref(account: SocialAccount) {
-  if (!account.primary) return `${accountHref(account.network, "ucet")}?profil=${account.profile}`;
+  if (!account.primary)
+    return `${accountHref(account.network, "ucet")}?profil=${account.profile}${account.access === "Pouze výsledky" ? "&rozsah=vysledky" : ""}`;
   if (account.status === "paused") return `${accountHref(account.network)}?pozastaveno=1`;
   if (account.network === "tiktok" && account.status === "connected") return `${accountHref(account.network)}?obnoveno=1`;
   return accountHref(account.network);
