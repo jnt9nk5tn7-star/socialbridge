@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { PlanView } from "@/components/plan/PlanView";
-import { accountsNeedingRenewal, listMonthThemes, listPlannedPosts } from "@/lib/data";
+import { accountsNeedingRenewal, listMonthThemes, listPlannedPosts, listPlanResultSummaries } from "@/lib/data";
 import { demoAccountsNeedingRenewal, demoPosts, demoThemes, demoToday } from "@/lib/demo";
+import { demoPlanSummaries } from "@/lib/demo-results";
 import { isDemoMode, requireWorkspace, todayIn } from "@/lib/session";
 
 export default function PlanPage() {
@@ -22,17 +23,34 @@ function monthEdge(today: string, months: number) {
 async function Plan() {
   if (isDemoMode()) {
     // The prototype's sample data is pinned to its own "today".
-    return <PlanView today={demoToday} posts={demoPosts} themes={demoThemes} renewNetwork={demoAccountsNeedingRenewal[0]} />;
+    return (
+      <PlanView
+        today={demoToday}
+        posts={demoPosts}
+        themes={demoThemes}
+        renewNetwork={demoAccountsNeedingRenewal[0]}
+        resultSummaries={demoPlanSummaries}
+      />
+    );
   }
   const { workspace } = await requireWorkspace();
   const today = todayIn(workspace.timeZone);
   const year = Number(today.slice(0, 4));
   // The plan pages through weeks, months and quarters on the client: load a year around today.
-  const [posts, themes, themesNext, renew] = await Promise.all([
+  const [posts, themes, themesNext, renew, summaries] = await Promise.all([
     listPlannedPosts({ workspaceId: workspace.id, from: monthEdge(today, -6), to: monthEdge(today, 13) }),
     listMonthThemes({ workspaceId: workspace.id, year }),
     listMonthThemes({ workspaceId: workspace.id, year: year + 1 }),
     accountsNeedingRenewal(workspace.id),
+    listPlanResultSummaries(workspace),
   ]);
-  return <PlanView today={today} posts={posts} themes={[...themes, ...themesNext]} renewNetwork={renew[0]} />;
+  return (
+    <PlanView
+      today={today}
+      posts={posts}
+      themes={[...themes, ...themesNext]}
+      renewNetwork={renew[0]}
+      resultSummaries={summaries}
+    />
+  );
 }

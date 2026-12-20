@@ -12,15 +12,15 @@ const HEAD = "absolute top-[18px] text-[14px] leading-[19px] font-semibold track
 const LABEL = "absolute text-[14px] leading-[19px] font-medium tracking-[-0.004em] whitespace-nowrap text-muted";
 
 /** "44 / Přehled sítí za 28 dní" (Figma 10:1139) and "45 / … za 7 dní" (10:1140). */
-export function BrandResultsView({ brand }: { brand: BrandResults }) {
+export function BrandResultsView({ brand, name = "Sever Outdoor" }: { brand: BrandResults; name?: string }) {
   const { period } = brand;
-  const instagram = brand.rows.find((row) => row.href);
+  const instagram = brand.rows.find((row) => row.network === "instagram" && row.href);
   return (
     <>
       <ResultsHeader
         fallback={withPeriod(RESULTS, period)}
         title="Výsledky značky"
-        subtitle={`Sever Outdoor    /    ${brand.range}    /    Prvních 72 hodin po vydání`}
+        subtitle={`${name}    /    ${brand.range}    /    Prvních 72 hodin po vydání`}
         actions={
           <>
             <PeriodSwitch
@@ -54,12 +54,27 @@ export function BrandResultsView({ brand }: { brand: BrandResults }) {
       </Card>
 
       {/* "Porovnání sítí": y 362 */}
-      <Card shadow aria-label="Porovnání sítí" className="relative mt-[19px] h-[452px] w-[1344px]">
+      <Card
+        shadow
+        aria-label="Porovnání sítí"
+        className="relative mt-[19px] w-[1344px]"
+        style={{ height: brand.rows.length ? 64 + brand.rows.length * 97 : 200 }}
+      >
         <p className={clsx(HEAD, "left-[21px]")}>Profil</p>
         <p className={clsx(HEAD, "left-[234px]")}>Hlavní metrika</p>
         <p className={clsx(HEAD, "left-[508px]")}>Změna</p>
         <p className={clsx(HEAD, "left-[720px]")}>Úspěch obsahu</p>
         <p className={clsx(HEAD, "left-[994px]")}>Úplná data</p>
+        {brand.rows.length === 0 && (
+          <div className="absolute top-[56px] right-[21px] left-[21px] flex h-[120px] items-center justify-between border-t border-line">
+            <p className="text-[16px] leading-[22px] font-medium tracking-[-0.014em] text-text">
+              Zatím není připojený žádný firemní profil. Výsledky se začnou sbírat po připojení a prvním vydání.
+            </p>
+            <ActionButton href="/nastaveni/site" tone="primary" icon={<ArrowUpRightIcon size={18} />} className="h-11 w-[180px]">
+              Připojit profil
+            </ActionButton>
+          </div>
+        )}
         {brand.rows.map((row, i) => {
           const y = i * 97;
           return (
@@ -137,14 +152,15 @@ export function BrandResultsView({ brand }: { brand: BrandResults }) {
 }
 
 /** "46 / Souhrn značky" (Figma 10:1141) and "47 / Týdenní souhrn značky" (10:1142). */
-export function BrandSummaryView({ brand }: { brand: BrandResults }) {
+export function BrandSummaryView({ brand, name = "Sever Outdoor", short = "Sever" }: { brand: BrandResults; name?: string; short?: string }) {
+  const bottom = 249 + Math.max(brand.rows.length, 1) * 92;
   const overview = withPeriod(BRAND_RESULTS, brand.period);
   return (
     <>
       <ResultsHeader
         fallback={overview}
         title="Souhrn za všechny sítě"
-        subtitle={`Náhled reportu    /    Sever Outdoor    /    ${brand.range}`}
+        subtitle={`Náhled reportu    /    ${name}    /    ${brand.range}`}
         actions={
           <ActionButton href={overview} tone="outline" icon={<ChartIcon />} className="mt-[2px] h-11 w-[201px]">
             Zpět na přehled
@@ -152,11 +168,11 @@ export function BrandSummaryView({ brand }: { brand: BrandResults }) {
         }
       />
 
-      <Card as="article" shadow aria-labelledby="souhrn" className="relative mt-[32px] h-[712px] w-[1344px]">
+      <Card as="article" shadow aria-labelledby="souhrn" className="relative mt-[32px] w-[1344px]" style={{ height: bottom + 95 }}>
         {/* "Zjištění" */}
         <div className="absolute top-[-1px] left-[-1px] h-[179px] w-[1344px] rounded-[18px] border border-line bg-paper whitespace-nowrap">
           <p className="absolute top-6 left-7 text-[12px] leading-[17px] font-bold tracking-[0.08em] whitespace-pre text-primary">
-            {"SEVER    /    TÝMOVÝ REPORT"}
+            {`${short.toUpperCase()}    /    TÝMOVÝ REPORT`}
           </p>
           <h2 id="souhrn" className="absolute top-[61px] left-7 text-[32px] leading-[44px] font-bold tracking-[-0.038em] text-ink">
             {brand.summary.headline}
@@ -194,7 +210,7 @@ export function BrandSummaryView({ brand }: { brand: BrandResults }) {
               <p
                 className={clsx(
                   "absolute left-[513px] text-[17px] leading-[23px] font-bold tracking-[-0.014em] whitespace-nowrap",
-                  row.delta.trend === "up" ? "text-green" : "text-[var(--state-changes-fg)]",
+                  row.delta.trend === "up" ? "text-green" : row.delta.trend === "down" ? "text-[var(--state-changes-fg)]" : "text-muted",
                 )}
                 style={{ top: 276 + y }}
               >
@@ -209,8 +225,11 @@ export function BrandSummaryView({ brand }: { brand: BrandResults }) {
             </div>
           );
         })}
-        <span className="absolute top-[617px] left-[27px] h-px w-[1288px] bg-line" />
-        <p className="absolute top-[655px] left-[27px] text-[14px] leading-[19px] font-medium tracking-[-0.004em] whitespace-pre text-muted">
+        <span className="absolute left-[27px] h-px w-[1288px] bg-line" style={{ top: bottom }} />
+        <p
+          className="absolute left-[27px] text-[14px] leading-[19px] font-medium tracking-[-0.004em] whitespace-pre text-muted"
+          style={{ top: bottom + 38 }}
+        >
           {brand.summary.footer}
         </p>
       </Card>

@@ -1,13 +1,13 @@
-import Image from "next/image";
 import { ActionButton } from "@/components/approval/parts";
 import { ChartIcon, InfoIcon } from "@/components/icons";
 import type { NetworkReport } from "@/lib/domain-results";
-import { BarChart, Card, ChartLegend, DeltaBadge, ResultsHeader } from "./parts";
-import { RESULTS, RESULTS_METHOD, withPeriod } from "./routes";
+import type { Network } from "@/lib/domain";
+import { BarChart, Card, ChartLegend, DeltaBadge, ResultsHeader, Thumb } from "./parts";
+import { RESULTS, RESULTS_METHOD, networkQuery, withPeriod } from "./routes";
 
 /** "23 / Report pro vedení" (Figma 4:24) and "29 / Týdenní report" (4:30). */
-export function ReportView({ report }: { report: NetworkReport }) {
-  const results = withPeriod(RESULTS, report.period);
+export function ReportView({ report, network = "instagram" }: { report: NetworkReport; network?: Network }) {
+  const results = withPeriod(RESULTS, report.period, networkQuery(network));
   return (
     <>
       <ResultsHeader
@@ -30,13 +30,12 @@ export function ReportView({ report }: { report: NetworkReport }) {
       <Card as="article" className="relative mt-[29px] h-[719px] w-[1344px] overflow-hidden" aria-labelledby="report">
         {/* "Shrnutí" */}
         <div className="absolute top-[-1px] left-[-1px] h-[211px] w-[1344px] rounded-[18px] border border-line bg-paper">
-          <Image
+          <Thumb
             src={report.image}
-            alt=""
             width={391}
             height={211}
             priority
-            className="absolute top-[-1px] left-[951px] h-[211px] w-[391px] rounded-tr-[20px] object-cover"
+            className="absolute top-[-1px] left-[951px] h-[211px] w-[391px] rounded-tr-[20px]"
           />
           <p className="absolute top-[26px] left-[28px] text-[12px] leading-[17px] font-bold tracking-[0.07em] whitespace-pre text-primary">
             {report.eyebrow}
