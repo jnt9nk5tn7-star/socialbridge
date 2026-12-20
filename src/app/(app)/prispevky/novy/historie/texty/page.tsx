@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { LiveGo } from "@/components/editor/live/LiveGo";
+import { isDemoMode } from "@/lib/session";
 import { TextCompare } from "@/components/editor/TextCompare";
 import { demoDraft } from "@/lib/demo";
 import { draftState } from "../../[sit]/variant";
@@ -10,7 +12,7 @@ export default function TextComparePage({ searchParams }: PageProps<"/prispevky/
   if (!variant) notFound();
   return (
     <Suspense>
-      {searchParams.then((query) => <TextCompare draft={demoDraft} variant={variant} state={draftState(query)} />)}
+      {searchParams.then((query) => (!isDemoMode() ? <LiveGo query={query} to="variant" /> : <TextCompare draft={demoDraft} variant={variant} state={draftState(query)} />))}
     </Suspense>
   );
 }

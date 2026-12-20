@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { LiveGo } from "@/components/editor/live/LiveGo";
+import { isDemoMode } from "@/lib/session";
 import { FullFormat } from "@/components/editor/FullFormat";
 import { draftState, draftVariant, variantParams } from "../variant";
 
@@ -11,6 +13,8 @@ export default function FullFormatPage({ params, searchParams }: PageProps<"/pri
   return (
     <Suspense>
       {Promise.all([params, searchParams]).then(([{ sit }, query]) => {
+        if (!isDemoMode()) return <LiveGo query={query} to="variant" network={sit} />;
+
         const { draft, variant } = draftVariant(sit);
         return <FullFormat draft={draft} variant={variant} state={draftState(query)} />;
       })}

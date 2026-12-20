@@ -2,6 +2,7 @@ import "server-only";
 import type { Network } from "@/lib/domain";
 import type { PostFormatValue, PostStateValue } from "@/lib/supabase/database.types";
 import { check, db, ok, signedUrls, type Db } from "./client";
+import { activityText, toMember, type PersonRow } from "./people";
 import { setPostMedia } from "./posts";
 import { zonedInstant, zonedParts } from "./time";
 
@@ -261,4 +262,90 @@ export async function listDrafts(workspaceId: string, client?: Db) {
 export async function deleteDraft(postId: string, client?: Db) {
   const c = await db(client);
   ok(await c.from("posts").delete().eq("id", postId).in("state", ["draft", "changes_requested"]), "delete draft");
+}
+
+export type PostPublication = {
+  variantId: string;
+  network: Network;
+  status: string;
+  /** HH:MM and YYYY-MM-DD local of the planned slot, or of publishing when done. */
+  date: string;
+  time: string;
+  permalink: string | null;
+  error: string | null;
+  attempts: number;
+};
+
+export type PostEvent = { who: string; text: string; date: string; time: string };
+
+/** Publication slots of a post (one per variant, the newest) and its feed, for the timeline. */
+export async function getPostProgress(post: EditorPost, client?: Db): Promise<{ publications: PostPublication[]; events: PostEvent[] }> {
+  const c = await db(client);
+  const [pubs, events] = await Promise.all([
+    c.from("publications").select("variant_id, network, status, scheduled_at, published_at, permalink, last_error, attempts, created_at").eq("post_id", post.id).order("created_at", { ascending: false }),
+    c.from("activity_events").select("kind, actor_id, data, created_at").eq("post_id", post.id).order("created_at", { ascending: false }).limit(50),
+  ]);
+  const pubRows = check(pubs, "publications") as unknown as {
+    variant_id: string; network: Network; status: string; scheduled_at: string; published_at: string | null; permalink: string | null; last_error: string | null; attempts: number;
+  }[];
+  const seen = new Set<string>();
+  const publications: PostPublication[] = [];
+  for (const p of pubRows) {
+    if (seen.has(p.variant_id)) continue;
+    seen.add(p.variant_id);
+    const at = zonedParts(p.published_at ?? p.scheduled_at, post.timeZone);
+    publications.push({ variantId: p.variant_id, network: p.network, status: p.status, date: at.date, time: at.time, permalink: p.permalink, error: p.last_error, attempts: p.attempts });
+  }
+  const eventRows = check(events, "activity") as unknown as { kind: string; actor_id: string | null; data: Record<string, unknown>; created_at: string }[];
+  const ids = [...new Set(eventRows.map((e) => e.actor_id).filter((x): x is string => Boolean(x)))];
+  const people = ids.length
+    ? (check(await c.from("profiles").select("id, full_name, full_name_genitive, feminine, name_forms, avatar_tone").in("id", ids), "profiles") as unknown as PersonRow[])
+    : [];
+  return {
+    publications,
+    events: eventRows.map((e) => {
+      const member = toMember(people.find((p) => p.id === e.actor_id) ?? null);
+      const at = zonedParts(e.created_at, post.timeZone);
+      return { who: e.actor_id ? member.name : "Social Bridge", text: activityText(e.kind, member, e.data), date: at.date, time: at.time };
+    }),
+  };
+}
+
+export type ApprovalRound = {
+  requestedBy: string;
+  requestedAt: string;
+  note: string;
+  /** "YYYY-MM-DD HH:MM" local, "" without a deadline */
+  decideBy: string;
+  decision: "approved" | "changes_requested" | null;
+  comment: string;
+};
+
+/** The latest approval round of a post and the manual publications waiting for a person. */
+export async function getReviewState(post: EditorPost, client?: Db) {
+  const c = await db(client);
+  const [rounds, manual] = await Promise.all([
+    c.from("post_approvals").select("requested_by, requested_at, request_note, decide_by, decision, comment").eq("post_id", post.id).order("requested_at", { ascending: false }).limit(1),
+    c.from("publications").select("id, variant_id, status, scheduled_at").eq("post_id", post.id).eq("manual", true).eq("status", "awaiting_confirmation"),
+  ]);
+  const round = (check(rounds, "approvals") as unknown as { requested_by: string | null; requested_at: string; request_note: string | null; decide_by: string | null; decision: ApprovalRound["decision"]; comment: string | null }[])[0];
+  let requestedBy = "";
+  if (round?.requested_by) {
+    const p = ok(await c.from("profiles").select("full_name").eq("id", round.requested_by).maybeSingle(), "profile") as { full_name: string } | null;
+    requestedBy = p?.full_name ?? "";
+  }
+  const deadline = round?.decide_by ? zonedParts(round.decide_by, post.timeZone) : null;
+  return {
+    round: round
+      ? {
+          requestedBy,
+          requestedAt: round.requested_at,
+          note: round.request_note ?? "",
+          decideBy: deadline ? `${deadline.date} ${deadline.time}` : "",
+          decision: round.decision,
+          comment: round.comment ?? "",
+        }
+      : null,
+    manual: (check(manual, "manual") as unknown as { id: string; variant_id: string }[]).map((m) => ({ id: m.id, variantId: m.variant_id })),
+  };
 }
