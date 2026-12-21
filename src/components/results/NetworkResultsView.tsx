@@ -12,6 +12,7 @@ import {
   NextIcon,
   PlusIcon,
 } from "@/components/icons";
+import { DesktopOnly, PhoneOnly } from "@/components/layout/Responsive";
 import { NetworkBadge } from "@/components/ui/NetworkBadge";
 import { NETWORK_LABEL } from "@/lib/domain";
 import type { ChartMetric, MetricTile, NetworkResults } from "@/lib/domain-results";
@@ -30,6 +31,11 @@ export function NetworkResultsView({ results, metric }: { results: NetworkResult
   const labels = results.labels ?? REELS_LABELS;
 
   return (
+    <>
+    <PhoneOnly>
+      <MobileResults results={results} metric={metric} />
+    </PhoneOnly>
+    <DesktopOnly>
     <div className="relative h-[847px]">
       {/* Title and "Výběr dat": y 100 and 155 */}
       <h1 className="absolute top-[22px] left-0 text-[34px] leading-[46px] font-bold tracking-[-0.038em] whitespace-nowrap text-ink">
@@ -212,6 +218,151 @@ export function NetworkResultsView({ results, metric }: { results: NetworkResult
         )}
       </Card>
     </div>
+    </DesktopOnly>
+    </>
+  );
+}
+
+/**
+ * The results on a phone: the period and the way to all networks and the report first, the four
+ * metrics two by two (a chartable one switches the chart), the chart, the tip and the ranked posts.
+ */
+function MobileResults({ results, metric }: { results: NetworkResults; metric: ChartMetric }) {
+  const { period } = results;
+  const chart = results.charts[metric];
+  const net = networkQuery(results.network);
+  const metricQuery: Record<string, string> = { ...net, ...(metric === "ulozeni" ? { metrika: "ulozeni" } : {}) };
+  const labels = results.labels ?? REELS_LABELS;
+  // Two bars per bucket in about 240 px of plot next to the 60 px axis.
+  const barWidth = Math.max(6, Math.min(24, Math.floor((240 / Math.max(1, chart.buckets.length) - 10) / 2)));
+
+  return (
+    <>
+      <h1 className="text-[26px] leading-[34px] font-bold tracking-[-0.035em] text-ink">Výsledky</h1>
+      <p className="mt-1 flex items-center gap-2 text-[14px] leading-[20px] font-medium text-muted">
+        <NetworkBadge network={results.network} size={18} />
+        <span className="font-semibold text-text">{NETWORK_LABEL[results.network]}</span>
+        <span>· {results.range}</span>
+      </p>
+      <p className="mt-[2px] text-[13px] leading-[18px] font-medium text-muted">{results.coverage}</p>
+
+      <nav aria-label="Délka období" className="mt-4 grid h-10 grid-cols-2 gap-[3px] rounded-[12px] bg-segment p-1">
+        {(["7", "28"] as const).map((value) => (
+          <Link
+            key={value}
+            href={withPeriod(RESULTS, value, metricQuery)}
+            aria-current={value === period ? "page" : undefined}
+            className={clsx(
+              "flex items-center justify-center rounded-[9px] text-[14px] leading-[19px] tracking-[-0.01em] transition-colors duration-200",
+              value === period ? "bg-segment-active font-bold text-ink shadow-[0_1px_2px_#0f1a3d14]" : "font-semibold text-segment-text",
+              FOCUS,
+            )}
+          >
+            {value === "7" ? "7 dní" : "28 dní"}
+          </Link>
+        ))}
+      </nav>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <ActionButton href={withPeriod(BRAND_RESULTS, period)} tone="outline" icon={<LayersIcon />} className="h-10 text-[14px]">
+          Všechny sítě
+        </ActionButton>
+        <ActionButton href={withPeriod(RESULTS_REPORT, period, net)} tone="primary" bold raised icon={<FileIcon size={18} />} className="h-10 text-[14px]">
+          Report
+        </ActionButton>
+      </div>
+
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        {results.metrics.map((tile) => {
+          const active = tile.chart === metric;
+          return (
+            <Link
+              key={tile.label}
+              href={
+                tile.chart
+                  ? withPeriod(RESULTS, period, { ...net, ...(tile.chart === "ulozeni" ? { metrika: "ulozeni" } : {}) })
+                  : RESULTS_METHOD
+              }
+              aria-current={active ? "true" : undefined}
+              className={clsx(
+                "flex min-h-[96px] flex-col gap-1 rounded-[14px] p-3 transition-colors duration-200",
+                active ? "border-[1.5px] border-primary bg-hint" : "border border-line bg-paper",
+                FOCUS,
+              )}
+            >
+              <span className={clsx("text-[13px] leading-[18px] font-semibold", active ? "text-primary" : "text-text")}>{tile.label}</span>
+              <span className="text-[22px] leading-[30px] font-bold tracking-[-0.03em] text-ink">{tile.value}</span>
+              <DeltaChip delta={tile.delta} className="h-6 px-2 text-[11px]" />
+            </Link>
+          );
+        })}
+      </div>
+
+      <Card shadow radius={16} className="mt-4 p-3" aria-labelledby="graf-mobil">
+        <h2 id="graf-mobil" className="text-[17px] leading-[23px] font-bold tracking-[-0.02em] text-ink">
+          {chart.title}
+        </h2>
+        <ChartLegend className="mt-1 flex-wrap" />
+        <BarChart chart={chart} width="100%" barWidth={barWidth} plot={140} className="mt-4" />
+      </Card>
+
+      <Card radius={16} className="mt-3 p-4" aria-labelledby="tip-mobil">
+        <p className="text-[11px] leading-[16px] font-bold tracking-[0.07em] text-primary">TIP DO PLÁNU</p>
+        <h2 id="tip-mobil" className="mt-2 text-[19px] leading-[25px] font-bold tracking-[-0.022em] text-ink">
+          {results.tip.title}
+        </h2>
+        <p className="mt-2 text-[14px] leading-[21px] font-medium text-text">{results.tip.text}</p>
+        <div className="mt-3 flex gap-2">
+          <ActionButton href={results.tip.action?.href ?? NEW_POST} tone="primary" icon={<PlusIcon />} className="h-11 min-w-0 flex-1 text-[14px]">
+            <span className="truncate">{results.tip.action?.label ?? "Připravit další variantu"}</span>
+          </ActionButton>
+          <ActionButton href={results.tip.href} tone="outline-accent" icon={<ArrowUpRightIcon size={18} />} className="h-11 px-3 text-[14px]">
+            Detail
+          </ActionButton>
+        </div>
+      </Card>
+
+      <Card shadow radius={16} className="mt-3 pt-3" aria-labelledby="reels-mobil">
+        <div className="flex items-start justify-between gap-2 px-3">
+          <div className="min-w-0">
+            <h2 id="reels-mobil" className="text-[17px] leading-[23px] font-bold tracking-[-0.02em] text-ink">
+              {labels.title}
+            </h2>
+            <p className="mt-[2px] text-[12.5px] leading-[17px] font-medium text-muted">{labels.note}</p>
+          </div>
+          <ActionButton href={withPeriod(RESULTS_COMPARE, period, net)} tone="hint" icon={<CompareIcon />} className="h-9 shrink-0 rounded-[9px] px-3 text-[13px]">
+            Porovnat
+          </ActionButton>
+        </div>
+        <ul className="mt-2">
+          {results.top.map((post) => (
+            <li key={post.id} className="border-t border-line first:border-t-0">
+              <Link href={post.href} className={clsx("flex items-center gap-3 px-3 py-3 active:bg-hint", FOCUS)}>
+                <Thumb src={post.image} width={56} height={44} className="h-11 w-14 shrink-0 rounded-[9px]" />
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="truncate text-[14px] leading-[19px] font-bold tracking-[-0.01em] text-ink">{post.title}</span>
+                  <span className="line-clamp-2 text-[12px] leading-[17px] font-medium text-muted">
+                    {`${post.published} · ${labels.columns[0]} ${post.reach} · ${labels.columns[1]} ${post.saves}`}
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="text-[13px] leading-[18px] font-bold text-ink">{post.rate}</span>
+                    <span className="relative h-[6px] flex-1 rounded-[4px] bg-hint">
+                      <span className="absolute inset-y-0 left-0 rounded-[4px] bg-primary" style={{ width: `${Math.round(post.share * 100)}%` }} />
+                    </span>
+                  </span>
+                </span>
+                <NextIcon size={16} className="shrink-0 text-muted" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {results.top.length === 0 && (
+          <div className="mx-3 mb-3 rounded-[12px] bg-well p-4 text-center">
+            <p className="text-[15px] leading-[21px] font-bold text-ink">Zatím tu nejsou žádné příspěvky s daty</p>
+            <p className="mt-1 text-[13px] leading-[19px] font-medium text-muted">Po vydání příspěvku se tu objeví jeho dosah a výsledky za prvních 72 hodin.</p>
+          </div>
+        )}
+      </Card>
+    </>
   );
 }
 

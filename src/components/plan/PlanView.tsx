@@ -11,6 +11,8 @@ import { StateLegend } from "@/components/ui/StateBadge";
 import { MONTHS, addDays, fromKey, quarterOf, startOfWeek, weekTitle } from "@/lib/calendar";
 import type { MonthTheme } from "@/lib/demo";
 import { NETWORK_LABEL, NETWORKS, type Network, type PlannedPost } from "@/lib/domain";
+import { DesktopOnly, PhoneOnly } from "@/components/layout/Responsive";
+import { MobilePlan } from "./MobilePlan";
 import { MonthGrid } from "./MonthGrid";
 import type { PlanResultsSummary } from "@/lib/domain-results";
 import { NetworkResultsSummary } from "./NetworkResultsSummary";
@@ -77,6 +79,10 @@ export function PlanView({
 
   return (
     <>
+      <PhoneOnly>
+        <MobilePlan today={todayKey} posts={posts} renewNetwork={renewNetwork} canCreate={canCreate} networks={networks} />
+      </PhoneOnly>
+      <DesktopOnly>
       {/* Row 1: period, renewal banner, scale, new post (y 105–154 in the design) */}
       <div className="mt-[27px] flex h-[49px] items-center">
         <div className="flex min-w-[354px] shrink-0 items-center gap-[11px] pr-6">
@@ -199,6 +205,7 @@ export function PlanView({
           <PostList monday={monday} posts={visiblePosts} canCreate={canCreate} />
         )}
       </div>
+      </DesktopOnly>
     </>
   );
 }
