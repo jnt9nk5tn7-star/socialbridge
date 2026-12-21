@@ -62,7 +62,7 @@ function Tick() {
 /** "Časová osa vydání" in one slim row: the six stages, the active one highlighted. */
 export function LiveStepper({ steps, active, fullHref }: { steps: Step[]; active: number; fullHref?: string }) {
   return (
-    <nav aria-label="Časová osa vydání" className="mt-3 flex items-center gap-1 rounded-[14px] border border-line bg-paper p-1.5">
+    <nav aria-label="Časová osa vydání" className="mt-3 flex items-center gap-1 overflow-x-auto rounded-[14px] border border-line bg-paper p-1.5">
       <ol className="flex min-w-0 flex-1 items-center gap-1">
         {steps.map((step, i) => {
           const state = i < active ? "done" : i === active ? "active" : "idle";
@@ -78,7 +78,7 @@ export function LiveStepper({ steps, active, fullHref }: { steps: Step[]; active
               >
                 {state === "done" ? <Tick /> : i + 1}
               </span>
-              <span className="flex min-w-0 flex-col">
+              <span className={clsx("min-w-0 flex-col", state === "active" ? "flex" : "hidden sm:flex")}>
                 <span className={clsx("truncate text-[13px] leading-[17px] font-bold", state === "active" ? "text-primary" : state === "done" ? "text-ink" : "text-text")}>
                   {step.label}
                 </span>
@@ -91,11 +91,11 @@ export function LiveStepper({ steps, active, fullHref }: { steps: Step[]; active
             <li key={step.label} className={clsx("flex min-w-0 items-center gap-1", i > 0 && "flex-1")}>
               {i > 0 && <span aria-hidden="true" className={clsx("h-[2px] min-w-2 flex-1 rounded-full", i <= active ? "bg-step-line-done" : "bg-step-line")} />}
               {step.href && state !== "active" ? (
-                <Link href={step.href} className={clsx(classes, "transition-colors duration-200 hover:bg-well", FOCUS)}>
+                <Link href={step.href} title={`${step.label}: ${step.detail}`} className={clsx(classes, "transition-colors duration-200 hover:bg-well", FOCUS)}>
                   {content}
                 </Link>
               ) : (
-                <div className={classes} aria-current={state === "active" ? "step" : undefined}>
+                <div className={classes} title={`${step.label}: ${step.detail}`} aria-current={state === "active" ? "step" : undefined}>
                   {content}
                 </div>
               )}

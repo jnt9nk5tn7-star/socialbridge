@@ -76,10 +76,10 @@ export function liveSteps(input: {
 
 /**
  * What still stops a variant from going out, or null when it is ready. Only a text post needs no
- * picture or video; a story goes out without its caption (the connectors drop it), so it needs none.
+ * picture or video, and only a text post needs a caption: media posts may go out without one.
  */
 export function missing(post: { media: readonly unknown[] }, variant: { format: string; caption: string }) {
   if (!post.media.length && variant.format !== "text") return "Chybí fotka nebo video";
-  if (!variant.caption.trim() && variant.format !== "story") return "Chybí text";
+  if (!variant.caption.trim() && variant.format === "text") return "Chybí text";
   return null;
 }
