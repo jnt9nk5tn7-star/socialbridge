@@ -19,7 +19,7 @@ import { ThemeToggle } from "./ThemeToggle";
 type Section = { href: string; label: string; width: number; Icon: ComponentType<{ size?: number }> };
 
 // Widths of the "Pracovní plocha" items in the design.
-const SECTIONS: Section[] = [
+export const SECTIONS: Section[] = [
   { href: "/plan", label: "Plán", width: 104, Icon: CalendarIcon },
   { href: "/schvalovani", label: "Schvalování", width: 155, Icon: TickCircleIcon },
   { href: "/knihovna", label: "Knihovna", width: 134, Icon: ImageIcon },
@@ -29,12 +29,12 @@ const SECTIONS: Section[] = [
 // A post opened from the plan keeps "Plán" highlighted, as in "Detail příspěvku / Kalendář".
 const ALSO_ACTIVE: Record<string, string[]> = { "/plan": ["/prispevky"] };
 
-function isActive(pathname: string | null, href: string) {
+export function isActive(pathname: string | null, href: string) {
   if (pathname === null) return false;
   return [href, ...(ALSO_ACTIVE[href] ?? [])].some((base) => pathname === base || pathname.startsWith(`${base}/`));
 }
 
-type AppNavProps = {
+export type AppNavProps = {
   workspace: { name: string };
   user: { name: string; initials: string };
 };
@@ -52,7 +52,7 @@ export function AppNavView({ workspace, user, pathname }: AppNavProps & { pathna
   const settingsActive = isActive(pathname, "/nastaveni");
 
   return (
-    <header className="sticky top-0 z-30 bg-nav transition-colors duration-[var(--theme-transition)]">
+    <header className="sticky top-0 z-30 bg-nav max-md:hidden transition-colors duration-[var(--theme-transition)]">
       <div className="flex h-[77px] items-center px-12">
         <Link href="/plan" aria-label="Social Bridge – Plán" className="rounded-[10px] focus-visible:outline-2 focus-visible:outline-primary">
           <Logo />

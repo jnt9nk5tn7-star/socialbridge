@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { NetworkResultsView } from "@/components/results/NetworkResultsView";
 import { readChartMetric, readNetwork, readPeriod } from "@/components/results/routes";
 import { canManage, loadResults, pickNetwork } from "@/lib/data";
+import { DesktopOnly, PhoneOnly } from "@/components/layout/Responsive";
 import { PrimaryButton } from "@/components/ui/Button";
 import { demoNetworkResults } from "@/lib/demo-results";
 import type { ChartMetric, ResultPeriod } from "@/lib/domain-results";
@@ -36,7 +37,20 @@ async function Results({ period, metric, network }: { period: ResultPeriod; metr
 function NoProfiles({ manager }: { manager: boolean }) {
   return (
     <>
-      <h1 className="mt-[29px] text-[34px] leading-[46px] font-bold tracking-[-0.038em] text-ink">Výsledky</h1>
+      <PhoneOnly>
+        <NoProfilesBody manager={manager} />
+      </PhoneOnly>
+      <DesktopOnly>
+        <NoProfilesBody manager={manager} />
+      </DesktopOnly>
+    </>
+  );
+}
+
+function NoProfilesBody({ manager }: { manager: boolean }) {
+  return (
+    <>
+      <h1 className="mt-[29px] text-[34px] max-md:mt-0 max-md:text-[26px] max-md:leading-[34px] leading-[46px] font-bold tracking-[-0.038em] text-ink">Výsledky</h1>
       <section className="mt-6 flex flex-col items-start gap-3 rounded-[18px] border border-line bg-paper px-7 py-8">
         <h2 className="text-[20px] leading-[27px] font-bold tracking-[-0.023em] text-ink">Zatím není připojený žádný profil</h2>
         <p className="max-w-[640px] text-[15px] leading-[22px] font-medium text-text">
