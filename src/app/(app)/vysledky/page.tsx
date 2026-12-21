@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { NetworkResultsView } from "@/components/results/NetworkResultsView";
 import { readChartMetric, readNetwork, readPeriod } from "@/components/results/routes";
-import { loadResults, pickNetwork } from "@/lib/data";
+import { canManage, loadResults, pickNetwork } from "@/lib/data";
+import { PrimaryButton } from "@/components/ui/Button";
 import { demoNetworkResults } from "@/lib/demo-results";
 import type { ChartMetric, ResultPeriod } from "@/lib/domain-results";
 import { buildNetworkResults } from "@/lib/results/build";
@@ -22,7 +23,26 @@ async function Results({ period, metric, network }: { period: ResultPeriod; metr
   if (isDemoMode()) return <NetworkResultsView results={demoNetworkResults[period]} metric={metric} />;
   const { workspace } = await requireWorkspace();
   const { rows, networks, ctx } = await loadResults(workspace, period);
+  if (!networks.length) return <NoProfiles manager={canManage(workspace.role)} />;
   const shown = pickNetwork(network, networks);
   const results = buildNetworkResults(rows, shown, period, ctx, networks.includes(shown));
   return <NetworkResultsView results={results} metric={metric} />;
+}
+
+/** Before any profile is connected there is nothing to measure: no empty charts, one way forward. */
+function NoProfiles({ manager }: { manager: boolean }) {
+  return (
+    <>
+      <h1 className="mt-[29px] text-[34px] leading-[46px] font-bold tracking-[-0.038em] text-ink">Výsledky</h1>
+      <section className="mt-6 flex flex-col items-start gap-3 rounded-[18px] border border-line bg-paper px-7 py-8">
+        <h2 className="text-[20px] leading-[27px] font-bold tracking-[-0.023em] text-ink">Zatím není připojený žádný profil</h2>
+        <p className="max-w-[640px] text-[15px] leading-[22px] font-medium text-text">
+          Výsledky se začnou sbírat po připojení firemního profilu a vydání prvního příspěvku. Úplná čísla odečítáme 72 hodin po vydání.
+        </p>
+        <PrimaryButton href={manager ? "/nastaveni/site/pripojit" : "/nastaveni/site"} className="mt-2 w-[200px]">
+          {manager ? "Připojit profil" : "Sítě a účty"}
+        </PrimaryButton>
+      </section>
+    </>
+  );
 }

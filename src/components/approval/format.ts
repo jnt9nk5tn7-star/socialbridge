@@ -63,4 +63,5 @@ export const FORMAT_NOUN: Record<
   reel: { nom: "Reel", long: "Reel", acc: "Reel", gen: "Reelu", dat: "Reelu", feminine: false },
   video: { nom: "Video", long: "Video", acc: "video", gen: "videa", dat: "videu", feminine: false },
   story: { nom: "Příběh", long: "Příběh", acc: "příběh", gen: "příběhu", dat: "příběhu", feminine: false },
+  text: { nom: "Text", long: "Textový příspěvek", acc: "text", gen: "textu", dat: "textu", feminine: false },
 };

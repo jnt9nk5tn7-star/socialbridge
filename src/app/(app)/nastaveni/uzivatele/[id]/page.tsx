@@ -3,7 +3,7 @@ import { saveMemberAccess } from "@/app/(app)/nastaveni/actions";
 import { AccessForm } from "@/components/settings/AccessForm";
 import { scopeOf } from "@/components/settings/invite";
 import { PageHeader, SettingsTabs } from "@/components/settings/parts";
-import { memberById, settingsSource } from "@/components/settings/source";
+import { getAccounts, memberById, settingsSource } from "@/components/settings/source";
 
 /** "N06 / Přístup člena" (Figma 24:2867): role and profiles of one member. */
 export default function MemberPage({ params }: PageProps<"/nastaveni/uzivatele/[id]">) {
@@ -30,13 +30,14 @@ async function Header() {
 }
 
 async function Member({ id }: { id: string }) {
-  const [member, source] = await Promise.all([memberById(decodeURIComponent(id)), settingsSource()]);
+  const [member, source, accounts] = await Promise.all([memberById(decodeURIComponent(id)), settingsSource(), getAccounts()]);
   return (
     <AccessForm
       mode="member"
       person={member}
       brand={source.brand.name}
       live={!source.demo}
+      networks={source.demo ? undefined : [...new Set(accounts.map((a) => a.network))]}
       initial={{ role: member.role, scope: scopeOf(member.networks) }}
       pauseHref={`/nastaveni/uzivatele/${member.id}/${member.status === "paused" ? "obnovit" : "pozastavit"}`}
       save={source.demo ? undefined : saveMemberAccess.bind(null, member.id)}

@@ -19,7 +19,7 @@ export default function PublishTimesPage({ searchParams }: PageProps<"/prispevky
 async function Content({ searchParams }: { searchParams: PageProps<"/prispevky/novy/terminy">["searchParams"] }) {
   const query = await searchParams;
   if (isDemoMode()) return <PublishTimes draft={demoDraft} plan={demoPublishPlan} state={draftState(query)} />;
-  const { session, post, author, approver } = await loadLivePost(query);
+  const { session, post, author, approver } = await loadLivePost(query, { edit: true });
   const place = countryOf(session.workspace.countryCode);
   return (
     <LiveTerms

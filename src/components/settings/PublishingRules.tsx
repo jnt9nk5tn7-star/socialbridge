@@ -1,10 +1,19 @@
 "use client";
 
+import clsx from "clsx";
 import { useState, useTransition } from "react";
 import { ClockIcon } from "@/components/icons";
 import { Choice, Toggle } from "./Choice";
 import { RightIcon } from "./icons";
 import { Btn, Card } from "./parts";
+
+/** The live app's first rule (workspaces.requires_approval); the prototype does not show it. */
+const REQUIRED = {
+  key: "required",
+  title: "Schválení před vydáním",
+  text: "Příspěvek se naplánuje až po souhlasu schvalovatele. Vlastník a správci ho mohou naplánovat i bez schválení.",
+  on: true,
+};
 
 const RULES = [
   { key: "batch", title: "Schvalování po sítích", text: "Každá varianta může dostat samostatné rozhodnutí.", on: true },
@@ -39,6 +48,10 @@ export function PublishingRules({
   save?: (state: PublishingState) => Promise<{ error: string } | void>;
   example?: string;
 }) {
+  const live = Boolean(save || initial);
+  // Recommended times are not computed yet: the live app does not offer the rule or the link.
+  const shown = live ? [REQUIRED, ...RULES.filter((r) => r.key !== "hint")] : RULES;
+  const readOnly = live && !save;
   const [rules, setRulesState] = useState<Record<string, boolean>>(() => initial?.rules ?? Object.fromEntries(RULES.map((r) => [r.key, r.on])));
   const [deadline, setDeadlineState] = useState(initial?.deadline ?? "12");
   const [remind, setRemindState] = useState(initial?.remind ?? "1");
@@ -66,17 +79,19 @@ export function PublishingRules({
   };
 
   return (
-    <div className="mt-[30px] flex gap-5">
-      <Card className="h-[644px] w-[757px] shrink-0 px-[23px] pt-[21px]">
+    <fieldset disabled={readOnly} className="mt-[30px] flex min-w-0 gap-5">
+      <legend className="sr-only">Pravidla schvalování a publikace</legend>
+      <Card className={clsx("w-[757px] shrink-0 px-[23px] pt-[21px]", live ? "pb-2" : "h-[644px]")}>
         <h2 className="pl-px text-[20px] leading-[27px] font-bold tracking-[-0.023em] text-ink">Pravidla pro tým</h2>
+        {readOnly && <p className="mt-2 text-[14px] leading-[20px] font-semibold text-muted">Pravidla mění vlastník nebo správce prostoru.</p>}
         <ul className="mt-[24px]">
-          {RULES.map((rule) => (
+          {shown.map((rule) => (
             <li key={rule.key} className="relative h-[108px] border-t border-line pt-5 pl-px">
               <p className="text-[17px] leading-[23px] font-bold tracking-[-0.01em] text-ink">{rule.title}</p>
               <p className="mt-[10px] w-[603px] text-[15px] leading-[22px] font-medium tracking-[-0.01em] text-text">{rule.text}</p>
               <Toggle
                 label={rule.title}
-                checked={rules[rule.key]}
+                checked={rules[rule.key] ?? rule.on}
                 onChange={(on) => setRules((r) => ({ ...r, [rule.key]: on }))}
                 className="absolute top-[36px] right-[5px]"
               />
@@ -99,7 +114,7 @@ export function PublishingRules({
             {error ?? "Pokud připomínka vychází do minulosti, upozornění dorazí při předání ke schválení."}
           </p>
         </Card>
-        <div className="h-[198px] rounded-[17px] bg-hint px-6 pt-[22px]">
+        <div className={clsx("h-[198px] rounded-[17px] bg-hint px-6 pt-[22px]", live && "hidden")}>
           <div className="flex items-center gap-[11px]">
             <ClockIcon size={23} className="text-primary" />
             <h2 className="text-[18px] leading-[25px] font-bold tracking-[-0.023em] text-primary">Kdy publikovat?</h2>
@@ -112,6 +127,6 @@ export function PublishingRules({
           </Btn>
         </div>
       </div>
-    </div>
+    </fieldset>
   );
 }

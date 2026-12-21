@@ -20,12 +20,15 @@ export function AccountSettings({
   connectedBy,
   timezone,
   blocked = "Bez něj nemůžeme v 17:30 vydat video „Po práci na stěnu“.",
+  manager = true,
 }: {
   account: SocialAccount;
   connectedBy: string;
   timezone: string;
   /** What waits for the renewal. */
   blocked?: string;
+  /** Only the owner and admins renew, pause or add profiles; others see the state. */
+  manager?: boolean;
 }) {
   const { network, status } = account;
   const publishing =
@@ -77,17 +80,25 @@ export function AccountSettings({
         <h2 className="absolute top-[27px] left-[25px] text-[21px] leading-[29px] font-bold tracking-[-0.023em] text-ink">Publikace</h2>
         <h3 className="absolute top-[88px] left-[25px] text-[18px] leading-[25px] font-bold tracking-[-0.023em] text-ink">{publishing.title}</h3>
         <p className="absolute top-[132px] left-[25px] w-[442px] text-[16px] leading-[24px] font-medium tracking-[-0.01em] text-text">{publishing.text}</p>
-        <Btn href={publishing.action.href} tone={publishing.action.tone} height={47} width={449} className="absolute top-[282px] left-[25px]">
-          <span className="font-bold">{publishing.action.label}</span>
-        </Btn>
+        {manager ? (
+          <Btn href={publishing.action.href} tone={publishing.action.tone} height={47} width={449} className="absolute top-[282px] left-[25px]">
+            <span className="font-bold">{publishing.action.label}</span>
+          </Btn>
+        ) : (
+          <p className="absolute top-[282px] left-[25px] w-[449px] rounded-[12px] bg-sand px-4 py-3 text-[14px] leading-[20px] font-semibold text-amber">
+            Publikaci a připojení profilu mění vlastník nebo správce prostoru.
+          </p>
+        )}
         <div className="absolute top-[386px] left-[25px] h-px w-[449px] bg-line" />
         <h3 className="absolute top-[423px] left-[25px] text-[18px] leading-[25px] font-bold tracking-[-0.023em] text-ink">Další možnosti</h3>
         <p className="absolute top-[474px] left-[25px] w-[433px] text-[15px] leading-[23px] font-medium tracking-[-0.01em] text-text">
           Pro stejnou značku můžeš mít více profilů na jedné síti. Každý účet má vlastní nastavení přístupu.
         </p>
-        <Btn href={CONNECT} tone="outline-bold" height={48} width={449} className="absolute top-[605px] left-[25px]">
-          Otevřít výběr sítí
-        </Btn>
+        {manager && (
+          <Btn href={CONNECT} tone="outline-bold" height={48} width={449} className="absolute top-[605px] left-[25px]">
+            Otevřít výběr sítí
+          </Btn>
+        )}
       </Card>
     </div>
   );

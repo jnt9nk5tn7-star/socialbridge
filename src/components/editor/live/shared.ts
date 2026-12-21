@@ -16,8 +16,8 @@ export const LIVE = {
 /** Formats each network takes, the first being the default for a photo. */
 export const NETWORK_FORMATS: Record<Network, PostFormat[]> = {
   instagram: ["photo", "carousel", "reel", "story"],
-  facebook: ["photo", "carousel", "video", "story"],
-  linkedin: ["photo", "carousel", "video"],
+  facebook: ["text", "photo", "carousel", "video", "story"],
+  linkedin: ["text", "photo", "carousel", "video"],
   tiktok: ["video", "carousel"],
 };
 
@@ -26,6 +26,8 @@ export function defaultFormat(network: Network, media: { kind: string }[]): Post
   const video = media.some((m) => m.kind === "video");
   if (video) return network === "instagram" ? "reel" : "video";
   if (media.length > 1) return "carousel";
+  // LinkedIn and Facebook also take a post with no picture.
+  if (!media.length && (network === "linkedin" || network === "facebook")) return "text";
   return network === "tiktok" ? "carousel" : "photo";
 }
 
@@ -70,4 +72,11 @@ export function liveSteps(input: {
     { label: "Vydání", detail: "Automaticky", href: id ? LIVE.timeline(id) : undefined },
     { label: "Výsledky", detail: "Po 72 hodinách", href: id ? LIVE.timeline(id) : undefined },
   ];
+}
+
+/** What still stops a variant from going out, or null when it is ready. Only a text post needs no picture or video. */
+export function missing(post: { media: readonly unknown[] }, variant: { format: string; caption: string }) {
+  if (!post.media.length && variant.format !== "text") return "Chybí fotka nebo video";
+  if (!variant.caption.trim()) return "Chybí text";
+  return null;
 }

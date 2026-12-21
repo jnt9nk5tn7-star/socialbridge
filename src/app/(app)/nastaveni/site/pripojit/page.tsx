@@ -41,7 +41,7 @@ async function Content({ searchParams }: { searchParams: Promise<Query> }) {
         <Card className="h-[615px] min-w-0 flex-1 px-[27px] pt-[26px]">
           <h2 className="text-[24px] leading-[33px] font-bold tracking-[-0.023em] text-ink">Vyber síť</h2>
           <p className="mt-[14px] text-[16px] leading-[22px] font-medium tracking-[-0.01em] text-muted">Můžeš přidat další profil na síti, kterou už používáš.</p>
-          <Picker query={query} />
+          {source.manager && <Picker query={query} />}
         </Card>
         <ConnectAside
           brand={source.brand.name}

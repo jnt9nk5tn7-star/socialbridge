@@ -26,7 +26,7 @@ async function Content({ params, searchParams }: PageProps<"/prispevky/novy/[sit
     const { draft, variant } = draftVariant(sit);
     return <VariantEditor draft={draft} variant={variant} state={draftState(query)} />;
   }
-  const { post, author, approver } = await loadLivePost(query);
+  const { post, author, approver } = await loadLivePost(query, { edit: true });
   if (!post) notFound();
   const wanted = queryId(query, "v");
   const variant = post.variants.find((v) => v.id === wanted) ?? post.variants.find((v) => v.network === sit);

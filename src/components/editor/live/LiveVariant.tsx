@@ -62,7 +62,7 @@ function FeedPreview({ post, network, name, detail, text, format }: { post: Edit
       {textFirst ? (
         <>
           <div className="pb-2.5">{caption}</div>
-          {picture}
+          {(format !== "text" || file) && picture}
           <div aria-hidden="true" className="flex justify-between px-4 py-2.5 text-[12px] font-semibold text-muted">
             <span>Líbí se mi</span>
             <span>Komentovat</span>
@@ -217,7 +217,7 @@ export function LiveVariant({
             className="mt-2 h-[240px] w-full resize-y rounded-[10px] border border-line bg-field px-3 py-2.5 text-[15px] leading-[23px] font-medium text-ink transition-colors outline-none placeholder:text-muted focus-visible:border-primary"
           />
 
-          <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-well p-2">
+          <div className={clsx("mt-3 flex items-center gap-3 rounded-[12px] bg-well p-2", format === "text" && !file && "hidden")}>
             <div className="h-11 w-14 shrink-0 overflow-hidden rounded-[7px] bg-paper">
               {file?.kind === "image" && file.url && (
                 // eslint-disable-next-line @next/next/no-img-element -- signed URL

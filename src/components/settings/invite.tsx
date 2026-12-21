@@ -34,7 +34,7 @@ export function draftInvitation(name: string, email: string, role: Role, scope: 
 export function invitationFrom(query: Query, live = false): Invitation {
   const role = typeof query.role === "string" && (ROLES as readonly string[]).includes(query.role) ? (query.role as Role) : demoInvitation.role;
   const scope =
-    typeof query.profily === "string" && query.profily in INVITE_SCOPES ? (query.profily as InviteScope) : demoInvitation.scope;
+    typeof query.profily === "string" && query.profily in INVITE_SCOPES ? (query.profily as InviteScope) : live ? "vse" : demoInvitation.scope;
   if (!live) return { ...demoInvitation, role, scope };
   const text = (v: Query[string]) => (typeof v === "string" ? v : "");
   return draftInvitation(text(query.jmeno), text(query.email), role, scope);

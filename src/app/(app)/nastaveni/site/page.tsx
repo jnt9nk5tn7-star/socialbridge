@@ -59,14 +59,24 @@ export default function AccountsPage({ searchParams }: PageProps<"/nastaveni/sit
         trail={[{ label: "Nastavení", href: "/nastaveni" }, { label: "Sítě a účty" }]}
         title="Sítě a účty"
         actions={
-          <Btn href={CONNECT} tone="primary" height={46} width={209}>
-            <span className="whitespace-pre">{"+   Připojit účet"}</span>
-          </Btn>
+          <Suspense>
+            <ConnectButton />
+          </Suspense>
         }
       />
       <Suspense>
         <Content searchParams={searchParams} />
       </Suspense>
     </>
+  );
+}
+
+/** "+ Připojit účet": only the owner and admins connect profiles. */
+async function ConnectButton() {
+  if (!(await settingsSource()).manager) return null;
+  return (
+    <Btn href={CONNECT} tone="primary" height={46} width={209}>
+      <span className="whitespace-pre">{"+   Připojit účet"}</span>
+    </Btn>
   );
 }

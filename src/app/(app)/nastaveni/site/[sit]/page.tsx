@@ -34,7 +34,7 @@ async function Content({ params, searchParams }: PageProps<"/nastaveni/site/[sit
           </Btn>
         }
       />
-      <AccountSettings account={{ ...account, status }} connectedBy={connectedBy} timezone={source.brand.timezone} blocked={blocked} />
+      <AccountSettings account={{ ...account, status }} connectedBy={connectedBy} timezone={source.brand.timezone} blocked={blocked} manager={source.manager} />
     </>
   );
 }

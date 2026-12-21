@@ -10,7 +10,7 @@ import { fromKey, longDate } from "@/lib/calendar";
 import type { EditorPost } from "@/lib/data/editor";
 import { POST_FORMAT_LABEL, type PostFormat } from "@/lib/domain";
 import { variantsCount } from "../routes";
-import { LIVE, liveSteps } from "./shared";
+import { LIVE, liveSteps, missing } from "./shared";
 import { buttonClass, Card, FlowPage, FOCUS, FormError, LiveHeader, LiveStepper } from "./ui";
 
 const STATE_TEXT: Record<string, string> = {
@@ -23,13 +23,6 @@ const STATE_TEXT: Record<string, string> = {
 };
 
 const FIELD = clsx("rounded-[10px] border border-line bg-well px-3 text-[14px] font-bold text-ink", FOCUS);
-
-/** What still stops a variant from going out, or null when it is ready. */
-function missing(post: EditorPost, variant: EditorPost["variants"][number]) {
-  if (!post.media.length && variant.network !== "linkedin" && variant.network !== "facebook") return "Chybí fotka nebo video";
-  if (!variant.caption.trim()) return "Chybí text";
-  return null;
-}
 
 /** One variant as it will go out: picture, text, day and time. */
 function VariantCard({ post, variant, done }: { post: EditorPost; variant: EditorPost["variants"][number]; done: boolean }) {
@@ -97,6 +90,7 @@ export function LiveRequest({
   const editor = first ? LIVE.variant(post.id, first.network, first.id) : LIVE.brief(post.id);
   const approverName = approvers.find((a) => a.id === (post.approverId ?? approverId))?.name ?? "";
   const problems = post.variants.map((v) => missing(post, v)).filter(Boolean);
+  const blocked = problems.length > 0;
 
   function send(skipApproval: boolean) {
     setError(undefined);
@@ -113,7 +107,8 @@ export function LiveRequest({
   }
 
   const done = stage === "done";
-  const planFirst = canSkip && !requiresApproval && !askAnyway;
+  // Planning leads when approval is optional, or when a manager has nobody else to ask.
+  const planFirst = canSkip && (!requiresApproval || !approvers.length) && !askAnyway;
   const header = done
     ? { title: post.state === "scheduled" ? "Příspěvek je v plánu" : "Žádost je odeslaná", back: { href: "/plan", label: "Zpět do plánu" } }
     : { title: planFirst ? "Kontrola a naplánování" : "Odeslat ke schválení", back: { href: LIVE.terms(post.id), label: "Zpět na termíny" } };
@@ -122,7 +117,7 @@ export function LiveRequest({
     <button
       type="button"
       onClick={() => (planFirst ? setAskAnyway(true) : send(false))}
-      disabled={pending || !approvers.length}
+      disabled={pending || blocked || !approvers.length}
       className={buttonClass(tone, "w-full")}
     >
       <SendIcon size={16} strokeWidth={1.6625} />
@@ -130,7 +125,7 @@ export function LiveRequest({
     </button>
   );
   const planButton = (tone: "primary" | "outline") => (
-    <button type="button" onClick={() => send(true)} disabled={pending} className={buttonClass(tone, "w-full")}>
+    <button type="button" onClick={() => send(true)} disabled={pending || blocked} className={buttonClass(tone, "w-full")}>
       <CalendarIcon />
       {pending && tone === "primary" ? "Plánuji…" : planFirst ? "Naplánovat" : "Naplánovat bez schválení"}
     </button>
@@ -167,7 +162,7 @@ export function LiveRequest({
 
         <Card labelledBy="rozhodnuti" className="flex w-full shrink-0 flex-col lg:w-[340px]">
           <h2 id="rozhodnuti" className="text-[16px] leading-[22px] font-bold tracking-[-0.02em] text-ink">
-            {done ? "Všechno připraveno" : planFirst ? "Vše sedí?" : "Kdo příspěvek schválí?"}
+            {done ? (post.state === "scheduled" ? "Všechno připraveno" : "Co bude dál") : planFirst ? "Vše sedí?" : "Kdo příspěvek schválí?"}
           </h2>
 
           {done ? (
@@ -175,7 +170,7 @@ export function LiveRequest({
               <p className="mt-2 text-[14px] leading-[21px] font-medium text-text">
                 {post.state === "scheduled"
                   ? "Příspěvek se vydá automaticky ve zvolených časech. Každá síť dostane vlastní stav a své výsledky."
-                  : `${approverName || "Schvalovatel"} dostal příspěvek ke kontrole. Do schválení se nic nezveřejní.`}
+                  : `${approverName ? `Ke kontrole ho má ${approverName}.` : "Příspěvek čeká na kontrolu."} Do schválení se nic nezveřejní.`}
               </p>
               <div className="mt-4 flex flex-col gap-2">
                 <Link href="/plan" className={buttonClass("primary", "w-full")}>
@@ -193,7 +188,16 @@ export function LiveRequest({
             <>
               {planFirst && (
                 <p className="mt-2 text-[13px] leading-[19px] font-medium text-muted">
-                  Schválení v tomto prostoru není povinné. Příspěvek se vydá automaticky ve zvolených časech.
+                  {requiresApproval ? (
+                    <>
+                      V prostoru zatím není nikdo další, kdo může schvalovat. Jako správce příspěvek naplánuješ rovnou.{" "}
+                      <Link href="/nastaveni/uzivatele/pozvat" className={clsx("rounded font-bold text-primary hover:underline", FOCUS)}>
+                        Pozvat schvalovatele
+                      </Link>
+                    </>
+                  ) : (
+                    "Schválení v tomto prostoru není povinné. Příspěvek se vydá automaticky ve zvolených časech."
+                  )}
                 </p>
               )}
               {!planFirst &&
@@ -210,7 +214,7 @@ export function LiveRequest({
                   </label>
                 ) : (
                   <p className="mt-3 rounded-[10px] bg-well px-3 py-2.5 text-[13px] leading-[19px] font-medium text-text">
-                    V prostoru zatím není nikdo, kdo může schvalovat.{" "}
+                    V prostoru zatím není nikdo další, kdo může schvalovat.{" "}
                     <Link href="/nastaveni/uzivatele/pozvat" className={clsx("rounded font-bold text-primary hover:underline", FOCUS)}>
                       Pozvat kolegu
                     </Link>
@@ -233,13 +237,13 @@ export function LiveRequest({
                     placeholder="Na co se má podívat, co je důležité…"
                     className="mt-1.5 h-[88px] resize-none rounded-[10px] border border-line bg-well px-3 py-2 text-[14px] leading-[21px] font-medium text-ink outline-none focus-visible:border-primary"
                   />
-                  {requiresApproval && <p className="mt-2 text-[12px] leading-[17px] font-semibold text-text">Do schválení se nic nezveřejní.</p>}
+                  {requiresApproval && !canSkip && <p className="mt-2 text-[12px] leading-[17px] font-semibold text-text">Do schválení se nic nezveřejní.</p>}
                 </>
               )}
               {problems.length > 0 && (
                 <p className="mt-3 flex items-start gap-1.5 rounded-[10px] bg-hint px-3 py-2 text-[12px] leading-[17px] font-semibold text-primary">
                   <AlertIcon size={14} />
-                  Některé síti něco chybí. Doplň to v textech, jinak se příspěvek nemusí vydat.
+                  Některé síti něco chybí. Doplň to, než příspěvek naplánuješ nebo pošleš ke schválení.
                 </p>
               )}
               <div className="mt-4 flex flex-col gap-2">

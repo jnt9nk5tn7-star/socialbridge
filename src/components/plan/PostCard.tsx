@@ -37,13 +37,12 @@ export function MonthPostCard({ post }: { post: PlannedPost }) {
       )}
       style={{ background: CARD_BG[post.state] }}
     >
-      <Image
-        src={post.image}
-        alt=""
-        width={35}
-        height={35}
-        className="size-[35px] shrink-0 rounded-[6px] object-cover"
-      />
+      {/* A text post or one without media yet has no picture: an empty tile keeps the row aligned. */}
+      {post.image ? (
+        <Image src={post.image} alt="" width={35} height={35} className="size-[35px] shrink-0 rounded-[6px] object-cover" />
+      ) : (
+        <span aria-hidden="true" className="size-[35px] shrink-0 rounded-[6px] bg-well" />
+      )}
       <span className="flex h-[38px] min-w-0 flex-1 flex-col justify-center gap-px">
         <span className="truncate text-[12.5px] leading-[17px] font-bold tracking-[-0.005em] text-ink">{post.title}</span>
         <span className="flex h-[15px] items-center gap-[5px]">

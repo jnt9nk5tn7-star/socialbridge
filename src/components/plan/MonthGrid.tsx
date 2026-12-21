@@ -40,12 +40,15 @@ export function MonthGrid({
   today,
   posts,
   onOpenWeek,
+  canCreate = true,
 }: {
   year: number;
   month: number;
   today: Date;
   posts: PlannedPost[];
   onOpenWeek?: (date: Date) => void;
+  /** Approvers and analysts do not create posts: no "new post" on empty days. */
+  canCreate?: boolean;
 }) {
   const weeks = monthWeeks(year, month);
   const todayKey = toKey(today);
@@ -96,8 +99,8 @@ export function MonthGrid({
                 className={clsx("group relative", i > 0 && "border-l border-line")}
                 style={{ background, height: cellHeight }}
               >
-                {cell.inMonth && dayPosts.length === 0 && cell.key !== freeDay && (
-                  // An empty day opens a new post for that date, as in the prototype.
+                {canCreate && cell.inMonth && cell.key >= todayKey && dayPosts.length === 0 && cell.key !== freeDay && (
+                  // An empty day from today on opens a new post for that date, as in the prototype.
                   <Link
                     href={`/prispevky/novy?datum=${cell.key}`}
                     aria-label={`Nový příspěvek na ${cell.day}. ${cell.date.getMonth() + 1}.`}
@@ -129,7 +132,7 @@ export function MonthGrid({
                       +{dayPosts.length - perDay} další
                     </span>
                   )}
-                  {i === 0 && cell.inMonth && !isToday && dayPosts.length <= perDay && (
+                  {i === 0 && dayPosts.length <= perDay && (
                     <span className="absolute top-[5px] right-[2px] text-[11px] leading-[15px] font-semibold tracking-[-0.005em] text-[var(--cal-week-label)]">
                       T{cell.isoWeek}
                     </span>
@@ -141,7 +144,7 @@ export function MonthGrid({
                     {dayPosts.slice(0, perDay).map((post) => (
                       <MonthPostCard key={post.id} post={post} />
                     ))}
-                    {cell.inMonth && cell.key === freeDay && <AddPostSlot date={cell.key} />}
+                    {canCreate && cell.inMonth && cell.key === freeDay && <AddPostSlot date={cell.key} />}
                   </div>
                 )}
               </div>

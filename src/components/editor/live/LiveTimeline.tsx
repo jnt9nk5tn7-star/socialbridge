@@ -31,17 +31,20 @@ export function LiveTimeline({
   publications,
   events,
   title = "Časová osa příspěvku",
+  canEdit = true,
 }: {
   post: EditorPost;
   author: string;
   approver: string;
   publications: PostPublication[];
   events: PostEvent[];
+  /** Approvers and analysts follow the post, they do not edit it. */
+  canEdit?: boolean;
   title?: string;
 }) {
   const first = post.variants[0];
   const active = POST_STAGE[post.state] ?? 0;
-  const editable = post.state === "draft" || post.state === "changes_requested";
+  const editable = canEdit && (post.state === "draft" || post.state === "changes_requested");
   return (
     <FlowPage>
       <LiveHeader

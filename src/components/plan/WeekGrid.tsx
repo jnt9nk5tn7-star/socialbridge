@@ -13,7 +13,7 @@ import { STATE_DOT } from "./PostCard";
  */
 const COLUMNS = "grid-cols-7";
 
-export function WeekGrid({ monday, today, posts }: { monday: Date; today: Date; posts: PlannedPost[] }) {
+export function WeekGrid({ monday, today, posts, canCreate = true }: { monday: Date; today: Date; posts: PlannedPost[]; canCreate?: boolean }) {
   const todayKey = toKey(today);
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   const sorted = [...posts].sort((a, b) => a.time.localeCompare(b.time));
@@ -58,6 +58,10 @@ export function WeekGrid({ monday, today, posts }: { monday: Date; today: Date; 
             <div className="flex flex-col gap-[10px] px-[9px] pt-[13px] pb-5">
               {dayPosts.length > 0 ? (
                 dayPosts.map((post) => <WeekPostCard key={post.id} post={post} />)
+              ) : !canCreate || key < todayKey ? (
+                <p className="flex h-[54px] w-full items-center justify-center rounded-[11px] bg-[var(--week-card)] text-[13px] leading-[18px] font-medium tracking-[-0.005em] text-muted">
+                  Volno
+                </p>
               ) : (
                 <Link
                   href={`/prispevky/novy?datum=${key}`}
@@ -83,7 +87,11 @@ function WeekPostCard({ post }: { post: PlannedPost }) {
       aria-label={`${post.title}, ${NETWORK_LABEL[post.network]}, ${post.time}, ${POST_STATE_LABEL[post.state]}`}
       className="flex w-full min-w-0 flex-col rounded-[13px] bg-[var(--week-card)] p-[7px] pb-3 transition-[filter] duration-200 hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-primary"
     >
-      <Image src={post.image} alt="" width={240} height={320} className="aspect-[3/4] max-h-[240px] w-full rounded-[9px] object-cover" />
+      {post.image ? (
+        <Image src={post.image} alt="" width={240} height={320} className="aspect-[3/4] max-h-[240px] w-full rounded-[9px] object-cover" />
+      ) : (
+        <span aria-hidden="true" className="block aspect-[3/4] max-h-[240px] w-full rounded-[9px] bg-well" />
+      )}
       <span className="mt-3 flex h-[22px] items-center gap-[7px] px-[5px]">
         <NetworkBadge network={post.network} size={19} />
         <span className="text-[14px] leading-[19px] font-semibold tracking-[-0.01em] text-text">{post.time}</span>

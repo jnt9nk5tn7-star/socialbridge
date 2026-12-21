@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { confirmManualAction, decideAction } from "@/app/(app)/schvalovani/actions";
-import { LIVE, liveSteps } from "@/components/editor/live/shared";
+import { LIVE, liveSteps, missing } from "@/components/editor/live/shared";
 import { buttonClass, FlowPage, LiveHeader, LiveStepper } from "@/components/editor/live/ui";
 import { variantsCount } from "@/components/editor/routes";
-import { CheckIcon, PencilIcon, SendIcon } from "@/components/icons";
+import { AlertIcon, CheckIcon, PencilIcon, SendIcon } from "@/components/icons";
 import { NetworkBadge } from "@/components/ui/NetworkBadge";
 import { fromKey, longDate, weekdayShortDate } from "@/lib/calendar";
 import type { ApprovalRound, EditorPost } from "@/lib/data/editor";
@@ -37,6 +37,7 @@ export function LiveReview({
   round,
   manual,
   canDecide,
+  canEdit,
 }: {
   post: EditorPost;
   author: string;
@@ -44,6 +45,8 @@ export function LiveReview({
   round: ApprovalRound | null;
   manual: { id: string; variantId: string }[];
   canDecide: boolean;
+  /** Approvers and analysts review, they do not edit. */
+  canEdit: boolean;
 }) {
   const router = useRouter();
   const [decisions, setDecisions] = useState<Record<string, Decision>>(Object.fromEntries(post.variants.map((v) => [v.id, "approved" as Decision])));
@@ -85,10 +88,12 @@ export function LiveReview({
         title={waiting ? "Kontrola příspěvku" : manual.length ? "Potvrzení vydání" : STATE_TEXT[post.state] ?? "Příspěvek"}
         subtitle={`${post.title}  ·  ${round?.requestedBy ? `Ke kontrole od ${round.requestedBy}` : author}`}
         actions={
-          <Link href={first ? LIVE.variant(post.id, first.network, first.id) : LIVE.brief(post.id)} className={buttonClass("secondary")}>
-            <PencilIcon size={16} strokeWidth={1.1083} />
-            Upravit v editoru
-          </Link>
+          canEdit ? (
+            <Link href={first ? LIVE.variant(post.id, first.network, first.id) : LIVE.brief(post.id)} className={buttonClass("secondary")}>
+              <PencilIcon size={16} strokeWidth={1.1083} />
+              Upravit v editoru
+            </Link>
+          ) : undefined
         }
       />
       <LiveStepper
@@ -121,6 +126,12 @@ export function LiveReview({
                 <p className="mt-3 text-[13px] leading-[19px] font-medium whitespace-pre-line text-text">
                   {v.caption || <span className="text-muted">Bez textu</span>}
                 </p>
+                {waiting && missing(post, v) && (
+                  <p className="mt-2 flex items-center gap-1.5 text-[12px] leading-[17px] font-bold text-primary">
+                    <AlertIcon size={14} />
+                    {missing(post, v)}
+                  </p>
+                )}
                 <p className="mt-auto flex items-center justify-between border-t border-line pt-2.5 text-[13px] font-bold text-ink">
                   {post.date ? weekdayShortDate(fromKey(post.date)) : "Bez data"}
                   <span className="text-[16px] text-primary">{v.time}</span>
@@ -214,7 +225,7 @@ export function LiveReview({
               ? canDecide
                 ? returning
                   ? "Vrácený příspěvek se nevydá, dokud autor neodevzdá novou verzi."
-                  : `Schválením naplánuješ ${post.variants.length > 1 ? "všechny sítě" : "příspěvek"} na ${post.date ? weekdayShortDate(fromKey(post.date)) : "zvolený den"}.`
+                  : `Schválením naplánuješ ${post.variants.length > 1 ? "všechny sítě" : "příspěvek"} na ${post.date ? weekdayShortDate(fromKey(post.date)).replace(/\.$/, "") : "zvolený den"}.`
                 : "Příspěvek čeká na rozhodnutí schvalovatele."
               : post.state === "scheduled"
                 ? "Příspěvek je v plánu a vydá se automaticky."

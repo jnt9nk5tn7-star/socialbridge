@@ -3,7 +3,7 @@ import { PublicationResult } from "@/components/editor/PublicationResult";
 import { demoDraft, demoPublicationReview, demoPublishPlan } from "@/lib/demo";
 import { LiveTimeline } from "@/components/editor/live/LiveTimeline";
 import { loadLivePost } from "@/components/editor/live/load";
-import { getPostProgress } from "@/lib/data";
+import { canEditContent, getPostProgress } from "@/lib/data";
 import { isDemoMode } from "@/lib/session";
 import { draftState } from "../[sit]/variant";
 
@@ -19,7 +19,7 @@ export default function Page({ searchParams }: PageProps<"/prispevky/novy/vysled
 async function Content({ searchParams }: { searchParams: PageProps<"/prispevky/novy/vysledek">["searchParams"] }) {
   const query = await searchParams;
   if (isDemoMode()) return <PublicationResult draft={demoDraft} plan={demoPublishPlan} review={demoPublicationReview} state={draftState(query)} />;
-  const { post, author, approver } = await loadLivePost(query);
+  const { session, post, author, approver } = await loadLivePost(query);
   const progress = await getPostProgress(post!);
-  return <LiveTimeline post={post!} author={author} approver={approver} title="Výsledek příspěvku" {...progress} />;
+  return <LiveTimeline post={post!} author={author} approver={approver} title="Výsledek příspěvku" {...progress} canEdit={canEditContent(session.workspace.role)} />;
 }
