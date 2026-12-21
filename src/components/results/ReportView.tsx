@@ -27,15 +27,15 @@ export function ReportView({ report, network = "instagram" }: { report: NetworkR
       />
 
       {/* "Report / Sever": y 198 */}
-      <Card as="article" className="relative mt-[29px] h-[719px] w-[1344px] overflow-hidden" aria-labelledby="report">
+      <Card as="article" className="relative mt-[29px] h-[719px] w-full overflow-hidden" aria-labelledby="report">
         {/* "Shrnutí" */}
-        <div className="absolute top-[-1px] left-[-1px] h-[211px] w-[1344px] rounded-[18px] border border-line bg-paper">
+        <div className="absolute top-[-1px] right-[-1px] left-[-1px] h-[211px] rounded-[18px] border border-line bg-paper">
           <Thumb
             src={report.image}
             width={391}
             height={211}
             priority
-            className="absolute top-[-1px] left-[951px] h-[211px] w-[391px] rounded-tr-[20px]"
+            className="absolute top-[-1px] right-0 h-[211px] w-[391px] rounded-tr-[20px]"
           />
           <p className="absolute top-[26px] left-[28px] text-[12px] leading-[17px] font-bold tracking-[0.07em] whitespace-pre text-primary">
             {report.eyebrow}
@@ -75,22 +75,22 @@ export function ReportView({ report, network = "instagram" }: { report: NetworkR
             );
           })}
         </dl>
-        <span className="absolute top-[326px] left-[28px] h-px w-[1284px] bg-line" />
+        <span className="absolute top-[326px] right-[28px] left-[28px] h-px bg-line" />
 
         <h3 className="absolute top-[352px] left-[28px] text-[20px] leading-[27px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink">
           {report.chart.title}
         </h3>
-        <ChartLegend className="absolute top-[356px] left-[444px]" />
+        <ChartLegend className="absolute top-[356px] right-[571px]" />
         <BarChart
           chart={report.chart}
-          width={737}
+          width="auto"
           plot={161}
           barWidth={report.period === "28" ? 40.62 : 26}
-          className="absolute top-[403px] left-[28px]"
+          className="absolute top-[403px] right-[571px] left-[28px]"
         />
 
         {/* "Doporučení" */}
-        <div className="absolute top-[355px] left-[800px] h-[259px] w-[515px] rounded-[14px] bg-hint tracking-[-0.014em]">
+        <div className="absolute top-[355px] right-[28px] h-[259px] w-[515px] rounded-[14px] bg-hint tracking-[-0.014em]">
           <h3 className="absolute top-[21px] left-[22px] text-[19px] leading-[26px] font-bold whitespace-nowrap text-primary">
             {report.advice.title}
           </h3>
@@ -102,7 +102,7 @@ export function ReportView({ report, network = "instagram" }: { report: NetworkR
           </p>
         </div>
 
-        <span className="absolute top-[638px] left-[28px] h-px w-[1284px] bg-line" />
+        <span className="absolute top-[638px] right-[28px] left-[28px] h-px bg-line" />
         <p className="absolute top-[666px] left-[28px] text-[14px] leading-[19px] font-medium tracking-[-0.004em] whitespace-pre text-muted">
           {report.footer}
         </p>

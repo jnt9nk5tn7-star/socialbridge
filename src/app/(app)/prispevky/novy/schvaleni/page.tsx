@@ -21,8 +21,9 @@ async function Content({ searchParams }: { searchParams: PageProps<"/prispevky/n
   if (isDemoMode()) {
     return <DraftDecision stage="request" draft={demoDraft} plan={demoPublishPlan} approval={demoDraftApproval} state={draftState(query)} />;
   }
-  const { session, post, author } = await loadLivePost(query);
-  const approvers = await listApprovers(session.workspace.id);
+  const { session, post, author } = await loadLivePost(query, { edit: true });
+  // Nobody approves their own post.
+  const approvers = (await listApprovers(session.workspace.id)).filter((a) => a.id !== session.user.id);
   const sent = post!.state !== "draft" && post!.state !== "changes_requested";
   return (
     <LiveRequest

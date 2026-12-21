@@ -28,6 +28,7 @@ export function LibraryView({
   brand,
   assets,
   canUpload = false,
+  canCreate = true,
 }: {
   view: View;
   items: LibraryItem[];
@@ -35,6 +36,8 @@ export function LibraryView({
   /** Uploaded files ("Podklady"); the prototype's sample has none. */
   assets?: LibraryAsset[];
   canUpload?: boolean;
+  /** Approvers and analysts do not create posts. */
+  canCreate?: boolean;
 }) {
   const shown = view === "drafts" ? items.filter((item) => item.state === "draft") : items;
   const header = HEADER[view];
@@ -51,9 +54,11 @@ export function LibraryView({
         </div>
         <div className="mt-[2px] flex gap-[14px]">
           {canUpload && <UploadButton />}
-          <PrimaryButton href="/prispevky/novy" icon={<PlusIcon size={18} />} className="w-[186px]">
-            Nový příspěvek
-          </PrimaryButton>
+          {canCreate && (
+            <PrimaryButton href="/prispevky/novy" icon={<PlusIcon size={18} />} className="w-[186px]">
+              Nový příspěvek
+            </PrimaryButton>
+          )}
         </div>
       </div>
 

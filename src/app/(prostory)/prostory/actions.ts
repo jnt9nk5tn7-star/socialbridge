@@ -11,8 +11,11 @@ async function remember(workspaceId: string) {
   (await cookies()).set(WORKSPACE_COOKIE, workspaceId, { path: "/", maxAge: YEAR, sameSite: "lax", httpOnly: true, secure: true });
 }
 
-/** "Dokončit nastavení" (P04): saves the workspace and opens its calendar. */
-export async function finishWorkspaceSetup(input: { name: string; countryCode: string }): Promise<{ error: string } | void> {
+/**
+ * "Dokončit nastavení" (P04): saves the workspace and opens its calendar, or the profile connection
+ * when networks were picked in step 2 (they are connected there, by signing in to each network).
+ */
+export async function finishWorkspaceSetup(input: { name: string; countryCode: string; networks?: string[] }): Promise<{ error: string } | void> {
   const session = await getSession();
   if (!session) redirect("/prihlaseni");
   const name = input.name.trim();
@@ -25,5 +28,5 @@ export async function finishWorkspaceSetup(input: { name: string; countryCode: s
     console.error(e);
     return { error: "Prostor se nepodařilo uložit. Zkus to prosím znovu." };
   }
-  redirect("/plan");
+  redirect(input.networks?.length ? "/nastaveni/site/pripojit" : "/plan");
 }

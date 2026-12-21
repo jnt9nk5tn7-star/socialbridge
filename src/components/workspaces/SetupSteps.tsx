@@ -214,7 +214,7 @@ export function PeopleStep({ initial, live }: { initial: SetupState; live?: Live
   const finish = () =>
     startTransition(async () => {
       setError(undefined);
-      const result = await finishWorkspaceSetup({ name: state.name, countryCode: state.country });
+      const result = await finishWorkspaceSetup({ name: state.name, countryCode: state.country, networks: state.networks });
       if (result?.error) setError(result.error);
     });
   return (

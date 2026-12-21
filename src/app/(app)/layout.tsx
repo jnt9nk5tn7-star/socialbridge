@@ -18,7 +18,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={<AppNavView workspace={EMPTY} user={{ name: "", initials: "" }} pathname={null} />}>
         <Nav />
       </Suspense>
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-12 pb-9">{children}</main>
+      <main className="mx-auto w-full flex-1 px-12 pb-9">{children}</main>
     </div>
   );
 }

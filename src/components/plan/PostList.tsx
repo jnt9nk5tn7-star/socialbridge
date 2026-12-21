@@ -11,9 +11,9 @@ import { NETWORK_LABEL, POST_FORMAT_LABEL, type PlannedPost } from "@/lib/domain
  * 1344 px card, 49 px header, 53 px rows separated by a line inset 19 px on both sides.
  * Columns start at 22 (Termín), 253 (Příspěvek), 652 (Síť), 873 (Formát) and 1054 px (Stav).
  */
-const COLUMNS = "grid grid-cols-[231px_399px_221px_181px_1fr_17px] pr-[27px] pl-[22px]";
+const COLUMNS = "grid grid-cols-[231fr_399fr_221fr_181fr_250fr_17px] pr-[27px] pl-[22px]";
 
-export function PostList({ monday, posts }: { monday: Date; posts: PlannedPost[] }) {
+export function PostList({ monday, posts, canCreate = true }: { monday: Date; posts: PlannedPost[]; canCreate?: boolean }) {
   const from = toKey(monday);
   const to = toKey(addDays(monday, 6));
   const rows = posts
@@ -46,9 +46,11 @@ export function PostList({ monday, posts }: { monday: Date; posts: PlannedPost[]
           <div role="row" className="relative mx-[19px] flex h-[53px] items-center border-t border-line pl-[3px]">
             <span role="cell" className="text-[14px] leading-[19px] font-medium tracking-[-0.004em] text-text">
               V tomto týdnu zatím nic není.{" "}
-              <Link href={`/prispevky/novy?datum=${from}`} className="font-bold text-primary hover:underline">
-                Přidat příspěvek
-              </Link>
+              {canCreate && (
+                <Link href="/prispevky/novy" className="font-bold text-primary hover:underline">
+                  Přidat příspěvek
+                </Link>
+              )}
             </span>
           </div>
         )}
@@ -71,7 +73,11 @@ function PostRow({ post }: { post: PlannedPost }) {
         {`${weekday}  ${date.getDate()}. ${date.getMonth() + 1}.   ·   ${post.time}`}
       </span>
       <span role="cell" className="flex min-w-0 items-center gap-[14px]">
-        <Image src={post.image} alt="" width={47} height={35} className="h-[35px] w-[47px] shrink-0 rounded-[7px] object-cover" />
+        {post.image ? (
+          <Image src={post.image} alt="" width={47} height={35} className="h-[35px] w-[47px] shrink-0 rounded-[7px] object-cover" />
+        ) : (
+          <span aria-hidden="true" className="h-[35px] w-[47px] shrink-0 rounded-[7px] bg-well" />
+        )}
         <span className="truncate text-[15px] leading-[21px] font-bold tracking-[-0.014em] text-ink">{post.title}</span>
       </span>
       <span role="cell" className="flex items-center gap-[10px]">

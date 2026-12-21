@@ -13,7 +13,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/prostory">[
     const session = await requireSession();
     // A new account starts by setting up its first workspace.
     if (!session.workspaces.length) redirect("/prostory/novy");
-    return <WorkspaceList workspaces={await listWorkspaceCards(session.workspaces, session.workspace?.id ?? null)} />;
+    return <WorkspaceList live workspaces={await listWorkspaceCards(session.workspaces, session.workspace?.id ?? null)} />;
   }
   const query = await searchParams;
   if (!query.novy) return <WorkspaceList workspaces={demoWorkspaces} />;

@@ -23,7 +23,8 @@ async function Live({ id }: { id: string }) {
   if (!post || post.workspaceId !== session.workspace.id) notFound();
   const [{ round, manual }, author, approver] = await Promise.all([getReviewState(post), personName(post.createdBy), personName(post.approverId)]);
   const canDecide = ["owner", "admin", "approver"].includes(session.workspace.role);
-  return <LiveReview post={post} author={author} approver={approver} round={round} manual={manual} canDecide={canDecide} />;
+  const canEdit = ["owner", "admin", "editor", "publisher"].includes(session.workspace.role);
+  return <LiveReview post={post} author={author} approver={approver} round={round} manual={manual} canDecide={canDecide} canEdit={canEdit} />;
 }
 
 /** Steps under a draft with variants: deciding network by network (53–55). */

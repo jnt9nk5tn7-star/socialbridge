@@ -8,7 +8,7 @@ import { SiteNav } from "@/components/marketing/SiteNav";
 export const metadata: Metadata = {
   title: "Social Bridge – plánování a analytika sociálních sítí",
   description:
-    "Naplánujte obsah pro sociální sítě, schvalte ho s týmem a zjistěte, kdy má největší smysl publikovat.",
+    "Naplánuj obsah pro sociální sítě, schval ho s týmem a zjisti, kdy má největší smysl publikovat.",
 };
 
 export default function HomePage() {

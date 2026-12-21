@@ -86,7 +86,7 @@ function PhotoPanel() {
 function TourPrompt({ className }: { className?: string }) {
   return (
     <p className={clsx("flex h-[39px] flex-wrap items-center gap-x-2 text-[15px] leading-[21px] tracking-[-0.01em]", className)}>
-      <span className="hidden font-medium text-muted min-[400px]:inline">Chcete se nejdřív rozhlédnout?</span>
+      <span className="hidden font-medium text-muted min-[400px]:inline">Chceš se nejdřív rozhlédnout?</span>
       <Link href="/ukazka" className={clsx("inline-flex items-center gap-2 rounded-md font-bold text-primary hover:underline", focus)}>
         Prohlédnout ukázku
         <Arrow className="size-[17px]" />

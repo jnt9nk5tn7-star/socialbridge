@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { PlanView } from "@/components/plan/PlanView";
-import { accountsNeedingRenewal, listMonthThemes, listPlannedPosts, listPlanResultSummaries } from "@/lib/data";
+import { accountsNeedingRenewal, canEditContent, listAccounts, listMonthThemes, listPlannedPosts, listPlanResultSummaries } from "@/lib/data";
 import { demoAccountsNeedingRenewal, demoPosts, demoThemes, demoToday } from "@/lib/demo";
 import { demoPlanSummaries } from "@/lib/demo-results";
 import { isDemoMode, requireWorkspace, todayIn } from "@/lib/session";
@@ -37,13 +37,15 @@ async function Plan() {
   const today = todayIn(workspace.timeZone);
   const year = Number(today.slice(0, 4));
   // The plan pages through weeks, months and quarters on the client: load a year around today.
-  const [posts, themes, themesNext, renew, summaries] = await Promise.all([
+  const [posts, themes, themesNext, renew, summaries, accounts] = await Promise.all([
     listPlannedPosts({ workspaceId: workspace.id, from: monthEdge(today, -6), to: monthEdge(today, 13) }),
     listMonthThemes({ workspaceId: workspace.id, year }),
     listMonthThemes({ workspaceId: workspace.id, year: year + 1 }),
     accountsNeedingRenewal(workspace.id),
     listPlanResultSummaries(workspace),
+    listAccounts(workspace.id, workspace.name),
   ]);
+  const networks = new Set([...accounts.map((a) => a.network), ...posts.map((p) => p.network)]);
   return (
     <PlanView
       today={today}
@@ -51,6 +53,8 @@ async function Plan() {
       themes={[...themes, ...themesNext]}
       renewNetwork={renew[0]}
       resultSummaries={summaries}
+      canCreate={canEditContent(workspace.role)}
+      networks={[...networks]}
     />
   );
 }

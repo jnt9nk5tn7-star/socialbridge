@@ -22,7 +22,8 @@ export type SetupState = { name: string; country: string; networks: string[]; pe
  * A real setup (signed-in user, not the prototype's sample): the owner shown in the preview, and
  * the wizard saves the workspace at the end instead of only showing it.
  */
-export type LiveSetup = { owner: { name: string; initials: string } };
+/** `first`: the account has no workspace yet, so there is nothing to cancel back to. */
+export type LiveSetup = { owner: { name: string; initials: string }; first: boolean };
 
 export function setupHref(path: string, { name, country, networks, people }: SetupState) {
   const query = new URLSearchParams();
@@ -180,9 +181,11 @@ export function SetupShell({
             Název, profily i přístup můžeš kdykoliv změnit.
           </p>
         </div>
-        <WsButton href={WORKSPACES} tone="outline" width={110}>
-          Zrušit
-        </WsButton>
+        {!live?.first && (
+          <WsButton href={WORKSPACES} tone="outline" width={110}>
+            Zrušit
+          </WsButton>
+        )}
       </div>
       <StepTabs active={step} state={state} />
       <div className="flex h-[518px] items-start gap-6">
@@ -201,9 +204,13 @@ export function SetupShell({
         <Summary name={state.name} country={state.country} networks={summaryNetworks} owner={live?.owner ?? DEMO_OWNER} />
       </div>
       <div className="flex h-[54px] items-center justify-between">
-        <WsButton href={back} tone="outline" width={122} icon={<ArrowLeftIcon size={18} />}>
-          Zpět
-        </WsButton>
+        {live?.first && index === 0 ? (
+          <span className="w-[122px]" />
+        ) : (
+          <WsButton href={back} tone="outline" width={122} icon={<ArrowLeftIcon size={18} />}>
+            Zpět
+          </WsButton>
+        )}
         <p className="text-[15px] leading-[21px] font-medium tracking-[-0.01em] whitespace-pre text-muted">
           {note ?? (live ? "Prostor se uloží po dokončení" : "Ukázková data  ·  žádná pozvánka se neodešle")}
         </p>

@@ -30,7 +30,7 @@ export function ApprovalQueue({ posts, activity, today }: { posts: ReviewPost[];
       </header>
 
       <div className="mt-[33px] flex items-start gap-[21px]">
-        <section aria-label="Fronta rozhodnutí" className="flex w-[879px] shrink-0 flex-col gap-[15px]">
+        <section aria-label="Fronta rozhodnutí" className="flex min-w-0 flex-1 flex-col gap-[15px]">
           {posts.map((post) => (
             <QueueRow key={`${post.id}-${post.network}`} post={post} today={today} />
           ))}
@@ -43,38 +43,24 @@ export function ApprovalQueue({ posts, activity, today }: { posts: ReviewPost[];
         </section>
 
         <div className="flex w-[444px] shrink-0 flex-col gap-[18px]">
-          <section aria-labelledby="aktivita" className="relative h-[539px] rounded-[18px] border border-line bg-paper">
-            <h2 id="aktivita" className="absolute top-[25px] left-[26px] text-[23px] leading-[32px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink">
+          <section aria-labelledby="aktivita" className="rounded-[18px] border border-line bg-paper px-[26px] pt-[25px] pb-[10px]">
+            <h2 id="aktivita" className="text-[23px] leading-[32px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink">
               Aktivita týmu
             </h2>
-            <ol>
-              {activity.map((item, i) => {
-                const top = 93 + i * 141;
-                return (
-                  <li key={`${item.at}-${item.post}-${i}`}>
-                    {i > 0 && <span aria-hidden="true" className="absolute left-[26px] h-px w-[390px] bg-line" style={{ top: top - 30 }} />}
-                    <Avatar member={item.who} tone="hint" className="absolute left-[26px]" style={{ top }} />
-                    <p
-                      className="absolute left-[76px] text-[16px] leading-[22px] font-bold tracking-[-0.014em] whitespace-nowrap text-ink"
-                      style={{ top }}
-                    >
-                      {item.text}
-                    </p>
-                    <p
-                      className="absolute left-[76px] text-[15px] leading-[21px] font-medium tracking-[-0.014em] whitespace-nowrap text-text"
-                      style={{ top: top + 31 }}
-                    >
-                      {item.post}
-                    </p>
-                    <p
-                      className="absolute left-[76px] text-[13px] leading-[18px] font-medium tracking-[-0.004em] whitespace-nowrap text-muted"
-                      style={{ top: top + 63 }}
-                    >
+            {activity.length === 0 && <p className="mt-3 pb-4 text-[15px] leading-[21px] font-medium text-muted">Zatím žádná aktivita.</p>}
+            <ol className="mt-[14px]">
+              {activity.map((item, i) => (
+                <li key={`${item.at}-${item.post}-${i}`} className="flex gap-[14px] border-t border-line py-[18px] first:border-t-0 first:pt-[10px]">
+                  <Avatar member={item.who} tone="hint" className="shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-[16px] leading-[22px] font-bold tracking-[-0.014em] text-ink">{item.text}</p>
+                    <p className="mt-[6px] truncate text-[15px] leading-[21px] font-medium tracking-[-0.014em] text-text">{item.post}</p>
+                    <p className="mt-[8px] text-[13px] leading-[18px] font-medium tracking-[-0.004em] text-muted">
                       <time dateTime={item.at}>{activityTime(item.at, today)}</time>
                     </p>
-                  </li>
-                );
-              })}
+                  </div>
+                </li>
+              ))}
             </ol>
           </section>
 
@@ -126,7 +112,7 @@ function QueueRow({ post, today }: { post: ReviewPost; today: string }) {
         tone={post.manual ? "outline" : "primary"}
         bold={!post.manual}
         raised={!post.manual}
-        className="absolute top-[56px] left-[660px] h-11 w-[195px] flex-row-reverse"
+        className="absolute top-[56px] right-[24px] h-11 w-[195px] flex-row-reverse"
         icon={<ArrowRightIcon />}
       >
         {post.manual ? "Ověřit vydání" : "Zkontrolovat"}

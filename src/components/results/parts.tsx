@@ -105,7 +105,8 @@ export function BarChart({
   style,
 }: {
   chart: ResultChart;
-  width: number;
+  /** px, or a CSS width such as "auto" for a chart stretched by its position. */
+  width: number | string;
   barWidth: number;
   plot?: number;
   className?: string;
@@ -114,7 +115,7 @@ export function BarChart({
   const base = 10 + plot;
   const height = (value?: number) => (value === undefined ? 0 : Math.round((value / chart.max) * plot));
   return (
-    <div className={clsx("relative", className)} style={{ ...style, width, height: base + 26 }} role="img" aria-label={chart.title}>
+    <div className={clsx(!/\babsolute\b/.test(className ?? "") && "relative", className)} style={{ ...style, width, height: base + 26 }} role="img" aria-label={chart.title}>
       {chart.ticks.map((tick, i) => {
         const top = base - (i * plot) / 4;
         return (
@@ -230,10 +231,10 @@ export function ValueRow({ label, value, accent, className }: { label: string; v
 }
 
 /** A 9 px track in Hint with the share filled in Terakota. */
-export function ShareBar({ share, width, height = 9, className, style }: { share: number; width: number; height?: number; className?: string; style?: CSSProperties }) {
+export function ShareBar({ share, width, height = 9, className, style }: { share: number; width: number | string; height?: number; className?: string; style?: CSSProperties }) {
   return (
-    <span className={clsx("relative block rounded-[5px] bg-hint", className)} style={{ ...style, width, height }}>
-      <span className="absolute inset-y-0 left-0 rounded-[5px] bg-primary" style={{ width: Math.round(width * share) }} />
+    <span className={clsx(!/\babsolute\b/.test(className ?? "") && "relative", "block rounded-[5px] bg-hint", className)} style={{ ...style, width, height }}>
+      <span className="absolute inset-y-0 left-0 rounded-[5px] bg-primary" style={{ width: `${Math.round(share * 1000) / 10}%` }} />
     </span>
   );
 }

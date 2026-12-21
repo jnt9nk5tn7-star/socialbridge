@@ -36,7 +36,7 @@ export const POST_STATE_SHORT_LABEL: Record<PostState, string> = {
 };
 
 /** Media format of a variant ("Formát" in the post list). */
-export const POST_FORMATS = ["photo", "carousel", "reel", "video", "story"] as const;
+export const POST_FORMATS = ["photo", "carousel", "reel", "video", "story", "text"] as const;
 export type PostFormat = (typeof POST_FORMATS)[number];
 
 export const POST_FORMAT_LABEL: Record<PostFormat, string> = {
@@ -45,6 +45,7 @@ export const POST_FORMAT_LABEL: Record<PostFormat, string> = {
   reel: "Reel",
   video: "Video",
   story: "Příběh",
+  text: "Jen text",
 };
 
 /** One network variant of a post placed in the plan. */

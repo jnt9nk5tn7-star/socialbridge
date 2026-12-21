@@ -12,6 +12,7 @@ import {
   saveBrandStyle,
   saveNotificationEvents,
   savePublishingSettings,
+  setRequiresApproval,
   setAccountPublishing,
   setAccountScope,
   disconnectSocialAccount,
@@ -214,17 +215,20 @@ export async function savePublishing(settings: { rules: Record<string, boolean>;
   if (!manager) return { error: NO_RIGHTS };
   const parsed = z
     .object({
-      rules: z.object({ batch: z.boolean(), recheck: z.boolean(), manual: z.boolean(), hint: z.boolean(), escalate: z.boolean() }),
+      rules: z.object({ required: z.boolean(), batch: z.boolean(), recheck: z.boolean(), manual: z.boolean(), hint: z.boolean(), escalate: z.boolean() }),
       deadline: z.enum(["4", "12", "24"]),
       remind: z.enum(["1", "4", "24"]),
     })
     .safeParse(settings);
   if (!parsed.success) return { error: "Neplatná volba." };
   try {
-    await savePublishingSettings(workspace.id, user.id, parsed.data);
+    const { required, ...rules } = parsed.data.rules;
+    await savePublishingSettings(workspace.id, user.id, { ...parsed.data, rules });
+    if (required !== workspace.requiresApproval) await setRequiresApproval(workspace.id, required);
   } catch (e) {
     return failed(e, "Nastavení se nepodařilo uložit.");
   }
+  revalidatePath("/nastaveni/publikovani");
 }
 
 export async function saveNotifications(events: NotificationEvents): Promise<Result> {

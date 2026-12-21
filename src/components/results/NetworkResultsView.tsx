@@ -69,7 +69,7 @@ export function NetworkResultsView({ results, metric }: { results: NetworkResult
       </div>
 
       {/* "Metriky": y 203 */}
-      <div className="absolute top-[125px] left-0 flex gap-4">
+      <div className="absolute top-[125px] right-0 left-0 grid grid-cols-4 gap-4">
         {results.metrics.map((tile) => (
           <MetricCard
             key={tile.label}
@@ -85,19 +85,19 @@ export function NetworkResultsView({ results, metric }: { results: NetworkResult
       </div>
 
       {/* "Srovnání období": y 330 */}
-      <Card shadow className="absolute top-[252px] left-0 h-[287px] w-[879px]" aria-labelledby="graf">
+      <Card shadow className="absolute top-[252px] right-[465px] left-0 h-[287px]" aria-labelledby="graf">
         <h2
           id="graf"
           className="absolute top-[17px] left-[22px] text-[20px] leading-[27px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink"
         >
           {chart.title}
         </h2>
-        <ChartLegend className="absolute top-[20px] left-[539px]" />
+        <ChartLegend className="absolute top-[20px] right-[24px]" />
         <BarChart
           chart={chart}
-          width={827}
+          width="auto"
           barWidth={period === "28" ? 41 : 26.3}
-          className="absolute top-[70px] left-[23px]"
+          className="absolute top-[70px] right-[29px] left-[23px]"
         />
       </Card>
 
@@ -134,7 +134,7 @@ export function NetworkResultsView({ results, metric }: { results: NetworkResult
       </Card>
 
       {/* "Vybrané Reels": y 632 */}
-      <Card shadow className="absolute top-[554px] left-0 h-[293px] w-[1344px]" aria-labelledby="reels">
+      <Card shadow className="absolute top-[554px] right-0 left-0 h-[293px]" aria-labelledby="reels">
         <h2
           id="reels"
           className="absolute top-[19px] left-[23px] text-[20px] leading-[27px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink"
@@ -148,17 +148,17 @@ export function NetworkResultsView({ results, metric }: { results: NetworkResult
           href={withPeriod(RESULTS_COMPARE, period, net)}
           tone="hint"
           icon={<CompareIcon />}
-          className="absolute top-[13px] left-[1174px] h-[37px] w-[145px] rounded-[9px]"
+          className="absolute top-[13px] right-[24px] h-[37px] w-[145px] rounded-[9px]"
         >
           Porovnat
         </ActionButton>
-        <table className="absolute top-[67px] left-[-1px] w-[1344px] border-collapse text-left">
+        <table className="absolute top-[67px] left-[-1px] w-[calc(100%+1px)] border-collapse text-left">
           <thead>
             <tr className="h-[28px] align-top text-[13px] leading-[18px] font-semibold tracking-[-0.004em] text-muted">
-              <th className="w-[449px] pl-[24px] font-semibold">Příspěvek</th>
-              <th className="w-[235px] pl-px font-semibold">Vydáno</th>
-              <th className="w-[185px] pl-px font-semibold">{labels.columns[0]}</th>
-              <th className="w-[185px] pl-px font-semibold">{labels.columns[1]}</th>
+              <th className="w-[33%] pl-[24px] font-semibold">Příspěvek</th>
+              <th className="w-[17.5%] pl-px font-semibold">Vydáno</th>
+              <th className="w-[13.8%] pl-px font-semibold">{labels.columns[0]}</th>
+              <th className="w-[13.8%] pl-px font-semibold">{labels.columns[1]}</th>
               <th className="pl-px font-semibold">{labels.columns[2]}</th>
             </tr>
           </thead>
@@ -193,7 +193,7 @@ export function NetworkResultsView({ results, metric }: { results: NetworkResult
                   <Link
                     href={post.href}
                     aria-label={`Detail: ${post.title}`}
-                    className={clsx("absolute top-[23px] left-[237px] text-muted hover:text-primary", FOCUS)}
+                    className={clsx("absolute top-[23px] right-[24px] text-muted hover:text-primary", FOCUS)}
                   >
                     <NextIcon size={18} />
                   </Link>
@@ -203,7 +203,7 @@ export function NetworkResultsView({ results, metric }: { results: NetworkResult
           </tbody>
         </table>
         {results.top.length === 0 && (
-          <div className="absolute top-[96px] left-[23px] flex h-[150px] w-[1298px] flex-col items-center justify-center gap-2 rounded-[14px] bg-well text-center">
+          <div className="absolute top-[96px] right-[23px] left-[23px] flex h-[150px] flex-col items-center justify-center gap-2 rounded-[14px] bg-well text-center">
             <p className="text-[17px] leading-[23px] font-bold tracking-[-0.014em] text-ink">Zatím tu nejsou žádné příspěvky s daty</p>
             <p className="text-[15px] leading-[21px] font-medium tracking-[-0.014em] text-muted">
               Po vydání příspěvku se tu objeví jeho dosah a výsledky za prvních 72 hodin.
@@ -223,7 +223,7 @@ function MetricCard({ tile, active, href }: { tile: MetricTile; active: boolean;
       href={href}
       aria-current={active ? "true" : undefined}
       className={clsx(
-        "relative block h-[111px] w-[324px] rounded-[17px] transition-colors duration-200",
+        "relative block h-[111px] w-full rounded-[17px] transition-colors duration-200",
         active ? "border-[1.5px] border-primary bg-hint" : "border border-line bg-paper hover:bg-hint",
         FOCUS,
       )}
@@ -239,8 +239,8 @@ function MetricCard({ tile, active, href }: { tile: MetricTile; active: boolean;
       <span className="absolute top-[46px] left-[17px] text-[30px] leading-[41px] font-bold tracking-[-0.038em] whitespace-nowrap text-ink">
         {tile.value}
       </span>
-      <DeltaChip delta={tile.delta} className="absolute top-[54px] left-[194px]" />
-      <Icon size={17} className={clsx("absolute top-[15px] left-[282px]", active ? "text-primary" : "text-muted")} />
+      <DeltaChip delta={tile.delta} className="absolute top-[54px] right-[24px]" />
+      <Icon size={17} className={clsx("absolute top-[15px] right-[25px]", active ? "text-primary" : "text-muted")} />
     </Link>
   );
 }

@@ -16,7 +16,7 @@ export default function WorkspacesLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={<WorkspaceNav user={{ name: "", initials: "" }} current="" />}>
         <Nav />
       </Suspense>
-      <main className="mx-auto w-full max-w-[1440px] flex-1 pb-9">{children}</main>
+      <main className="w-full flex-1 px-12 pb-9">{children}</main>
     </div>
   );
 }

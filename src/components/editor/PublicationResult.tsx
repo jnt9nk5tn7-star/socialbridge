@@ -24,6 +24,7 @@ const FORMAT_PLURAL: Record<PostFormat, string> = {
   reel: "Reels",
   video: "videa",
   story: "příběhy",
+  text: "textové příspěvky",
 };
 
 /** The meters are 355 px wide and end at 5 % (71 px per percentage point, as drawn). */

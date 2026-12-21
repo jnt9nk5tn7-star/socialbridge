@@ -15,7 +15,7 @@ export function Networks() {
     <section aria-label="Podporované sítě" className="bg-web-section">
       <div className="relative mx-auto hidden h-[146px] w-[1240px] xl:block">
         <div className="absolute top-[46px] left-11 flex h-[58px] w-[1152px] items-center justify-center gap-16">
-          <p className="text-[17px] leading-[22px] font-medium tracking-[-0.011em] text-muted">Naplánujte obsah pro</p>
+          <p className="text-[17px] leading-[22px] font-medium tracking-[-0.011em] text-muted">Naplánuj obsah pro</p>
           {NETWORKS.map((n) => (
             <span key={n.id} className="flex items-center gap-3">
               <NetworkBadge network={n.id} size={29} />
@@ -61,25 +61,25 @@ const FEATURES: Feature[] = [
     image: "obsah",
     eyebrow: "01     /     Tvorba",
     title: ["Každá síť má svůj", "vlastní formát."],
-    body: "Z jednoho námětu připravíte Reel na Instagram i fotku s příběhem na LinkedIn. Náhled máte při psaní hned vedle textu.",
+    body: "Z jednoho námětu připravíš Reel na Instagram i fotku s příběhem na LinkedIn. Náhled máš při psaní hned vedle textu.",
     bodyWidth: 495,
     link: { href: "/ukazka/obsah", label: "Otevřít editor" },
     mobileImage: "m-obsah",
     mobileTitle: "Každá síť má svůj formát.",
-    mobileBody: "Z jednoho námětu připravíte Reel na Instagram i fotku s příběhem na LinkedIn.",
+    mobileBody: "Z jednoho námětu připravíš Reel na Instagram i fotku s příběhem na LinkedIn.",
     mobileLink: { href: "/ukazka/obsah", label: "Otevřít editor" },
   },
   {
     image: "casy",
     eyebrow: "02     /     Doporučený čas",
     title: ["Ráno na LinkedIn.", "Večer na Instagram."],
-    body: "Podívejte se, jak se dařilo podobným příspěvkům na vašem profilu. U každé sítě uvidíte důvod doporučení a čas můžete sami změnit.",
+    body: "Podívej se, jak se dařilo podobným příspěvkům na tvém profilu. U každé sítě uvidíš důvod doporučení a čas můžeš změnit.",
     bodyWidth: 549,
     link: { href: "/ukazka/terminy", label: "Porovnat časy" },
     mobileImage: "m-casy",
     mobileTitle: "Kdy se vyplatí publikovat?",
     mobileBody:
-      "Na každé síti uvidíte návrh času i důvody podle výsledků podobných příspěvků. Termín můžete sami změnit.",
+      "Na každé síti uvidíš návrh času i důvody podle výsledků podobných příspěvků. Termín můžeš změnit.",
     mobileLink: { href: "/ukazka/terminy", label: "Porovnat časy" },
   },
   {

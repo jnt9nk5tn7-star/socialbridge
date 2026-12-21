@@ -25,6 +25,11 @@ function WorkspaceRow({ workspace, query }: { workspace: Workspace; query?: stri
           {`${workspace.country}  ·  ${workspace.city}`}
         </p>
       </div>
+      {workspace.profiles.length === 0 && (
+        <span className="absolute text-[14px] leading-[19px] font-medium text-muted" style={{ left: COLUMNS.profiles }}>
+          Zatím žádné
+        </span>
+      )}
       <ul aria-label="Sociální profily" className="absolute flex gap-[10px]" style={{ left: COLUMNS.profiles - 1 }}>
         {workspace.profiles.map((p) => (
           <li key={`${p.network}-${p.name}`} title={p.name}>
@@ -70,7 +75,7 @@ function WorkspaceRow({ workspace, query }: { workspace: Workspace; query?: stri
 
 /** "P01 / Pracovní prostory": every client or market the user belongs to. */
 /** `setupQuery` carries the choices of a workspace just set up (P02–P04) to its detail. */
-export function WorkspaceList({ workspaces, setupQuery }: { workspaces: Workspace[]; setupQuery?: string }) {
+export function WorkspaceList({ workspaces, setupQuery, live = false }: { workspaces: Workspace[]; setupQuery?: string; live?: boolean }) {
   return (
     <div className="mx-auto w-[1160px] pt-[67px]">
       <div className="flex items-start justify-between">
@@ -103,14 +108,17 @@ export function WorkspaceList({ workspaces, setupQuery }: { workspaces: Workspac
       <div className="mt-[19px]">
         <InfoBanner>Nový prostor je soukromý. Profily i lidi vybereš zvlášť. Přístupy z jiných prostorů se sem nepřenášejí.</InfoBanner>
       </div>
-      <div className="mt-[19px] flex justify-between">
-        <WsButton href="/nastaveni/uzivatele" tone="outline" width={230}>
-          Správa českého týmu
-        </WsButton>
-        <WsButton href={NEW_WORKSPACE} tone="outline" width={228}>
-          Vyzkoušet vlastní údaje
-        </WsButton>
-      </div>
+      {/* The prototype's two shortcuts; the live list has "Nový prostor" and each row's link. */}
+      {!live && (
+        <div className="mt-[19px] flex justify-between">
+          <WsButton href="/nastaveni/uzivatele" tone="outline" width={230}>
+            Správa českého týmu
+          </WsButton>
+          <WsButton href={NEW_WORKSPACE} tone="outline" width={228}>
+            Vyzkoušet vlastní údaje
+          </WsButton>
+        </div>
+      )}
     </div>
   );
 }

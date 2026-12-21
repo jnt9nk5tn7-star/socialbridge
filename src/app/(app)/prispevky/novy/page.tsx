@@ -18,7 +18,7 @@ export default function NewPostPage({ searchParams }: PageProps<"/prispevky/novy
 async function Content({ searchParams }: { searchParams: PageProps<"/prispevky/novy">["searchParams"] }) {
   const query = await searchParams;
   if (isDemoMode()) return <NewPostBrief draft={demoDraft} inspiration={demoInspiration} state={readDraftState(demoDraft, query)} />;
-  const { session, post, author, approver } = await loadLivePost(query, { required: false });
+  const { session, post, author, approver } = await loadLivePost(query, { required: false, edit: true });
   const accounts = await liveAccounts(session.workspace.id);
   const today = todayIn(session.workspace.timeZone);
   const date = typeof query.datum === "string" && /^\d{4}-\d{2}-\d{2}$/.test(query.datum) && query.datum >= today ? query.datum : today;
@@ -31,6 +31,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/prispevky/n
       author={author}
       approver={approver}
       today={date}
+      minDate={today}
     />
   );
 }

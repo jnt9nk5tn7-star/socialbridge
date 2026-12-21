@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { saveBriefAction } from "@/app/(app)/prispevky/actions";
 import { BookmarkIcon, FileIcon, ImageIcon, PencilIcon, PlayIcon, PlusIcon } from "@/components/icons";
@@ -9,22 +9,21 @@ import { NetworkBadge } from "@/components/ui/NetworkBadge";
 import { fromKey, longDate } from "@/lib/calendar";
 import type { EditorPost } from "@/lib/data/editor";
 import { NETWORK_LABEL, POST_FORMAT_LABEL, type Network, type PostFormat } from "@/lib/domain";
-import { EditorHeader } from "../EditorHeader";
-import { PostStepper } from "../PostStepper";
 import { networksTitle, textsCount, variantsCount } from "../routes";
 import { defaultFormat, LIVE, liveSteps, ratio } from "./shared";
+import { buttonClass, Card, FlowPage, FOCUS, FormError, LiveHeader, LiveStepper } from "./ui";
 import { uploadMedia, type UploadedMedia } from "./upload";
 
 export type LiveAccount = { id: string; network: Network; name: string; handle: string | null; status: string };
 
 const CHIP_TONES = ["bg-hint text-primary", "bg-lilac text-purple", "bg-mint text-green", "bg-well text-text"];
-const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+const CONNECT = "/nastaveni/site/pripojit";
 
 type Chosen = { accountId: string; time: string; format: PostFormat };
 
 /**
- * "07 / Nový příspěvek" on real data: the brief card becomes the form (title, picture, brief),
- * the networks card picks the connected profiles and their times. Same layout as the prototype.
+ * "07 / Nový příspěvek" on real data: name, picture and brief on the left, the profiles the post
+ * goes to and the day on the right. Times are set in "Termíny", texts in the editor.
  */
 export function LiveBrief({
   post,
@@ -33,14 +32,19 @@ export function LiveBrief({
   author,
   approver,
   today,
+  minDate,
 }: {
   post: EditorPost | null;
   accounts: LiveAccount[];
   workspaceName: string;
   author: string;
   approver: string;
+  /** Initial day of a new post (today or the calendar cell it was opened from). */
   today: string;
+  /** The workspace's current day: earlier days cannot be picked. */
+  minDate: string;
 }) {
+  const router = useRouter();
   const [title, setTitle] = useState(post?.title ?? "");
   const [brief, setBrief] = useState(post?.brief ?? "");
   const [date, setDate] = useState(post?.date || today);
@@ -52,18 +56,20 @@ export function LiveBrief({
   );
   const [postId, setPostId] = useState(post?.id);
   const [error, setError] = useState<string>();
+  const [saved, setSaved] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [pending, startTransition] = useTransition();
   const fileInput = useRef<HTMLInputElement>(null);
 
   const accountOf = (id: string) => accounts.find((a) => a.id === id);
-  const toggle = (account: LiveAccount) =>
+  const toggle = (account: LiveAccount) => {
+    setError(undefined);
     setChosen((list) =>
       list.some((c) => c.accountId === account.id)
         ? list.filter((c) => c.accountId !== account.id)
         : [...list, { accountId: account.id, time: list[0]?.time ?? "09:00", format: defaultFormat(account.network, media) }],
     );
-  const setTime = (accountId: string, time: string) => setChosen((list) => list.map((c) => (c.accountId === accountId ? { ...c, time } : c)));
+  };
 
   async function onFiles(files: FileList | null) {
     if (!files?.length) return;
@@ -84,8 +90,15 @@ export function LiveBrief({
     }
   }
 
-  function save(next: "editor" | "stay") {
+  /** Saves the brief; "editor" continues to the first network, "stay" keeps the page, a path leaves to it. */
+  function save(next: "editor" | "stay" | { leaveTo: string }) {
     setError(undefined);
+    setSaved(false);
+    if (typeof next === "object" && !title.trim()) {
+      // An empty brief can leave as is; anything typed or uploaded needs a title to be saved first.
+      if (!brief.trim() && media.length === 0) return router.push(next.leaveTo);
+      return setError("Doplň název příspěvku, ať se rozpracovaný koncept uloží.");
+    }
     startTransition(async () => {
       const result = await saveBriefAction(
         {
@@ -96,58 +109,53 @@ export function LiveBrief({
           mediaAssetIds: media.map((m) => m.id),
           variants: chosen.map((c) => ({ socialAccountId: c.accountId, time: c.time, format: c.format })),
         },
-        next,
+        next === "editor" ? "editor" : "stay",
       );
-      if (result && "error" in result) setError(result.error);
-      else if (result && "id" in result && !postId) {
+      if (result && "error" in result) return setError(result.error);
+      if (result && "id" in result && !postId) {
         setPostId(result.id);
         window.history.replaceState(null, "", LIVE.brief(result.id));
       }
+      if (typeof next === "object") router.push(next.leaveTo);
+      else setSaved(true);
     });
   }
 
   const cover = media[0];
   const selected = chosen.map((c) => ({ ...c, account: accountOf(c.accountId) })).filter((c) => c.account);
   const firstVariant = post?.variants[0];
+  const noAccounts = accounts.length === 0;
+  const busy = pending || uploading;
 
   return (
-    <>
-      <EditorHeader
+    <FlowPage>
+      <LiveHeader
         backHref="/plan"
         backLabel="Zpět do plánu"
         title={post ? "Úprava příspěvku" : "Nový příspěvek"}
-        subtitle={`${date ? longDate(fromKey(date)) : "Bez termínu"}    /    ${workspaceName}`}
+        subtitle={`${date ? longDate(fromKey(date)) : "Bez termínu"}  ·  ${workspaceName}`}
         actions={
-          <button
-            type="button"
-            onClick={() => save("stay")}
-            disabled={pending || uploading}
-            className={clsx(
-              "flex h-11 w-[191px] items-center justify-center gap-2 rounded-[10px] border border-line bg-paper text-[15px] leading-[21px] font-bold tracking-[-0.01em] whitespace-nowrap text-text transition-colors duration-200 hover:bg-hint disabled:opacity-70",
-              FOCUS,
-            )}
-          >
-            <BookmarkIcon size={18} strokeWidth={2.2167} />
-            Uložit koncept
+          <button type="button" onClick={() => save("stay")} disabled={busy} className={buttonClass("secondary")}>
+            <BookmarkIcon size={16} strokeWidth={2.2167} />
+            {saved ? "Uloženo" : "Uložit koncept"}
           </button>
         }
       />
-      <PostStepper
-        className="mt-[15px]"
+      <LiveStepper
         steps={liveSteps({
-          id: post?.id,
+          id: postId,
           author,
-          content: variantsCount(selected.length),
+          content: selected.length ? variantsCount(selected.length) : "Bez sítě",
           date,
           approver,
           firstVariant: firstVariant ? { network: firstVariant.network, id: firstVariant.id } : undefined,
         })}
         active={0}
-        fullHref={post ? LIVE.timeline(post.id) : undefined}
+        fullHref={postId ? LIVE.timeline(postId) : undefined}
       />
 
-      <div className="mt-[22px] flex gap-[21px]">
-        <article className="relative h-[706px] w-[831px] shrink-0 rounded-[20px] border border-line bg-paper shadow-[var(--shadow-card)]">
+      <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-start">
+        <Card label="Zadání příspěvku" className="min-w-0 flex-1">
           <label htmlFor="post-title" className="sr-only">
             Název příspěvku
           </label>
@@ -157,196 +165,175 @@ export function LiveBrief({
             onChange={(e) => setTitle(e.target.value)}
             maxLength={200}
             placeholder="Název příspěvku"
-            className="absolute top-[24px] left-[21px] h-[42px] w-[789px] rounded-[10px] border border-transparent bg-transparent px-2 text-[25px] leading-[34px] font-bold tracking-[-0.025em] text-ink transition-colors outline-none placeholder:text-muted hover:border-line focus-visible:border-primary"
+            className="-mx-2 w-[calc(100%+16px)] rounded-[9px] border border-transparent bg-transparent px-2 py-0.5 text-[20px] leading-[28px] font-bold tracking-[-0.025em] text-ink transition-colors outline-none placeholder:text-muted hover:border-line focus-visible:border-primary"
           />
-          <p className="absolute top-[72px] left-[29px] text-[15px] leading-[21px] font-medium tracking-[-0.014em] whitespace-pre text-muted">
-            {`${workspaceName}   ·   Námět od ${author}`}
-          </p>
+          <p className="mt-0.5 text-[13px] leading-[18px] font-medium text-muted">{`${workspaceName}  ·  Námět od ${author}`}</p>
 
-          <div className="absolute top-[121px] left-[29px] h-[334px] w-[771px] overflow-hidden rounded-[14px] bg-well">
-            {cover ? (
-              cover.kind === "video" ? (
-                <video src={cover.url} className="size-full object-cover" muted playsInline controls />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element -- local preview or a signed URL
-                <img src={cover.url} alt="" className="size-full object-cover" />
-              )
-            ) : (
-              <button
-                type="button"
-                onClick={() => fileInput.current?.click()}
-                disabled={uploading}
-                className={clsx("flex size-full flex-col items-center justify-center gap-3 text-muted transition-colors hover:text-primary", FOCUS)}
-              >
-                <ImageIcon size={32} />
-                <span className="text-[17px] leading-[23px] font-bold tracking-[-0.014em]">
-                  {uploading ? "Nahrávám…" : "Nahrát fotku nebo video"}
-                </span>
-                <span className="text-[14px] leading-[19px] font-medium">JPG, PNG, MP4 nebo MOV</span>
-              </button>
-            )}
-            {cover && (
-              <div className="absolute right-3 bottom-3 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => fileInput.current?.click()}
-                  disabled={uploading}
-                  className={clsx("flex h-9 items-center gap-2 rounded-[9px] bg-paper/90 px-3 text-[13px] font-bold text-ink", FOCUS)}
-                >
-                  <PlusIcon size={16} />
-                  {uploading ? "Nahrávám…" : "Přidat soubor"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMedia(media.slice(1))}
-                  className={clsx("flex h-9 items-center rounded-[9px] bg-paper/90 px-3 text-[13px] font-bold text-muted", FOCUS)}
-                >
-                  Odebrat
-                </button>
+          <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+            <div>
+              <div className="relative aspect-[4/3] max-h-[340px] w-full overflow-hidden rounded-[12px] bg-well">
+                {cover ? (
+                  cover.kind === "video" ? (
+                    <video src={cover.url} className="size-full object-cover" muted playsInline controls />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element -- local preview or a signed URL
+                    <img src={cover.url} alt="" className="size-full object-cover" />
+                  )
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => fileInput.current?.click()}
+                    disabled={uploading}
+                    className={clsx("flex size-full flex-col items-center justify-center gap-2 text-muted transition-colors hover:text-primary", FOCUS)}
+                  >
+                    <ImageIcon size={26} />
+                    <span className="text-[15px] leading-[21px] font-bold">{uploading ? "Nahrávám…" : "Nahrát fotku nebo video"}</span>
+                    <span className="text-[12px] leading-[17px] font-medium">JPG, PNG, MP4 nebo MOV</span>
+                  </button>
+                )}
+                {cover && (
+                  <div className="absolute right-2 bottom-2 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => fileInput.current?.click()}
+                      disabled={uploading}
+                      className={clsx("flex h-8 items-center gap-1.5 rounded-[8px] bg-paper/90 px-2.5 text-[12px] font-bold text-ink", FOCUS)}
+                    >
+                      <PlusIcon size={14} />
+                      {uploading ? "Nahrávám…" : "Přidat soubor"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMedia(media.slice(1))}
+                      className={clsx("flex h-8 items-center rounded-[8px] bg-paper/90 px-2.5 text-[12px] font-bold text-muted", FOCUS)}
+                    >
+                      Odebrat
+                    </button>
+                  </div>
+                )}
+                <input ref={fileInput} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => onFiles(e.target.files)} />
               </div>
-            )}
-            <input ref={fileInput} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => onFiles(e.target.files)} />
-          </div>
-
-          <ul aria-label="Obsah balíčku" className="absolute top-[475px] left-[29px] flex h-[39px] items-center gap-[12px]">
-            {selected.map((c, i) => {
-              const still = c.format === "photo" || c.format === "carousel";
-              return (
-                <li
-                  key={c.accountId}
-                  className={clsx(
-                    "flex h-[28px] items-center gap-[6px] rounded-[9px] px-[10px] text-[12px] leading-[17px] font-bold tracking-[-0.004em] whitespace-pre",
-                    CHIP_TONES[i % CHIP_TONES.length],
-                  )}
-                >
-                  {still ? <ImageIcon size={14} strokeWidth={1.3875} /> : <PlayIcon />}
-                  {`${POST_FORMAT_LABEL[c.format]}${cover ? `   /   ${ratio(cover.width, cover.height)}` : ""}`}
-                </li>
-              );
-            })}
-            <li className="flex h-[28px] items-center gap-[6px] rounded-[9px] bg-well px-[10px] text-[12px] leading-[17px] font-bold tracking-[-0.004em] whitespace-nowrap text-text">
-              <FileIcon />
-              {selected.length ? textsCount(selected.length) : "Bez textů"}
-            </li>
-          </ul>
-          <label htmlFor="post-brief" className="absolute top-[547px] left-[29px] text-[17px] leading-[23px] font-bold tracking-[-0.014em] text-ink">
-            Zadání
-          </label>
-          <textarea
-            id="post-brief"
-            value={brief}
-            onChange={(e) => setBrief(e.target.value)}
-            maxLength={10000}
-            placeholder="O čem příspěvek je, pro koho a co má čtenář udělat."
-            className="absolute top-[582px] left-[21px] h-[104px] w-[789px] resize-none rounded-[10px] border border-transparent bg-transparent px-2 py-1 text-[18px] leading-[29px] font-medium tracking-[-0.014em] text-text transition-colors outline-none placeholder:text-muted hover:border-line focus-visible:border-primary"
-          />
-        </article>
-
-        <div className="flex w-[492px] shrink-0 flex-col gap-[20px]">
-          <section aria-labelledby="site-namet" className="rounded-[20px] border border-line bg-paper px-[24px] pt-[23px] pb-[24px] shadow-[var(--shadow-card)]">
-            <h2 id="site-namet" className="text-[20px] leading-[27px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink">
-              {selected.length ? networksTitle(selected.length) : "Kam příspěvek půjde?"}
-            </h2>
-            <div className="mt-[13px] flex items-center justify-between">
-              <p className="text-[15px] leading-[21px] font-medium tracking-[-0.014em] whitespace-nowrap text-muted">Čas i text doladíš v editoru.</p>
-              <label className="flex items-center gap-2 text-[14px] leading-[19px] font-semibold text-text">
-                <span className="sr-only">Den vydání</span>
-                <input
-                  type="date"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className={clsx("h-[34px] rounded-[9px] border border-line bg-well px-2 text-[14px] font-bold text-ink", FOCUS)}
-                />
-              </label>
+              {media.length > 1 && <p className="mt-1.5 text-[12px] font-medium text-muted">{`${media.length} soubory · první je titulní`}</p>}
             </div>
 
-            {accounts.length === 0 ? (
-              <div className="mt-[20px] rounded-[12px] bg-well px-[17px] py-[16px]">
-                <p className="text-[16px] leading-[22px] font-bold tracking-[-0.014em] text-ink">Zatím nemáš připojený žádný profil</p>
-                <p className="mt-1 text-[14px] leading-[19px] font-medium text-muted">Připoj firemní profil a pak sem vyber, kam příspěvek půjde.</p>
-                <Link href="/nastaveni/site/pripojit" className={clsx("mt-3 inline-block rounded-[6px] text-[15px] font-bold text-primary hover:underline", FOCUS)}>
-                  Připojit profil  →
-                </Link>
-              </div>
-            ) : (
-              <ul className="mt-[20px] flex flex-col gap-[14px]">
+            <div className="flex min-h-[220px] flex-col">
+              <label htmlFor="post-brief" className="text-[14px] leading-[19px] font-bold text-ink">
+                Zadání
+              </label>
+              <textarea
+                id="post-brief"
+                value={brief}
+                onChange={(e) => setBrief(e.target.value)}
+                maxLength={10000}
+                placeholder="O čem příspěvek je, pro koho a co má čtenář udělat."
+                className="mt-2 min-h-[160px] w-full flex-1 resize-none rounded-[10px] border border-line bg-field px-3 py-2 text-[15px] leading-[23px] font-medium text-text transition-colors outline-none placeholder:text-muted focus-visible:border-primary"
+              />
+              {selected.length > 0 && (
+                <ul aria-label="Obsah balíčku" className="mt-3 flex flex-wrap items-center gap-2">
+                  {selected.map((c, i) => {
+                    const still = c.format === "photo" || c.format === "carousel";
+                    return (
+                      <li
+                        key={c.accountId}
+                        className={clsx("flex h-7 items-center gap-1.5 rounded-[8px] px-2.5 text-[12px] leading-[17px] font-bold whitespace-nowrap", CHIP_TONES[i % CHIP_TONES.length])}
+                      >
+                        {still ? <ImageIcon size={13} strokeWidth={1.3875} /> : <PlayIcon />}
+                        {`${NETWORK_LABEL[c.account!.network]} · ${POST_FORMAT_LABEL[c.format]}${cover ? ` · ${ratio(cover.width, cover.height)}` : ""}`}
+                      </li>
+                    );
+                  })}
+                  <li className="flex h-7 items-center gap-1.5 rounded-[8px] bg-well px-2.5 text-[12px] leading-[17px] font-bold whitespace-nowrap text-text">
+                    <FileIcon />
+                    {textsCount(selected.length)}
+                  </li>
+                </ul>
+              )}
+            </div>
+          </div>
+        </Card>
+
+        <Card labelledBy="site-namet" className="w-full shrink-0 lg:w-[360px]">
+          <h2 id="site-namet" className="text-[16px] leading-[22px] font-bold tracking-[-0.02em] text-ink">
+            {selected.length ? networksTitle(selected.length) : "Kam příspěvek půjde?"}
+          </h2>
+
+          {noAccounts ? (
+            <div className="mt-3 rounded-[12px] bg-well px-4 py-3">
+              <p className="text-[14px] leading-[19px] font-bold text-ink">Zatím nemáš připojený žádný profil</p>
+              <p className="mt-1 text-[13px] leading-[18px] font-medium text-muted">
+                Příspěvek můžeš rozepsat a uložit jako koncept. Do editoru textů pro sítě ho pošleš, až připojíš firemní profil.
+              </p>
+            </div>
+          ) : (
+            <>
+              <p className="mt-1 text-[13px] leading-[18px] font-medium text-muted">Vyber profily. Časy nastavíš v kroku Termíny.</p>
+              <ul className="mt-3 flex flex-col gap-2">
                 {accounts.map((account) => {
                   const pick = chosen.find((c) => c.accountId === account.id);
                   return (
-                    <li key={account.id} className={clsx("relative h-[76px] rounded-[12px] bg-well transition-opacity", !pick && "opacity-60")}>
+                    <li key={account.id}>
                       <button
                         type="button"
                         role="checkbox"
                         aria-checked={Boolean(pick)}
                         onClick={() => toggle(account)}
-                        className={clsx("absolute inset-0 rounded-[12px] text-left", FOCUS)}
+                        className={clsx(
+                          "flex w-full items-center gap-3 rounded-[12px] border px-3 py-2 text-left transition-colors duration-200",
+                          pick ? "border-primary/50 bg-hint" : "border-transparent bg-well hover:border-line",
+                          FOCUS,
+                        )}
                       >
-                        <NetworkBadge network={account.network} size={30} className="absolute top-[23px] left-[17px]" />
-                        <span className="absolute top-[16px] left-[60px] max-w-[250px] truncate text-[16px] leading-[22px] font-bold tracking-[-0.014em] whitespace-nowrap text-ink">
-                          {account.name}
+                        <NetworkBadge network={account.network} size={26} />
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="truncate text-[14px] leading-[19px] font-bold text-ink">{account.name}</span>
+                          <span className="truncate text-[12px] leading-[17px] font-medium text-muted">
+                            {pick ? `${NETWORK_LABEL[account.network]} · ${POST_FORMAT_LABEL[pick.format]}` : NETWORK_LABEL[account.network]}
+                          </span>
                         </span>
-                        <span className="absolute top-[42px] left-[60px] text-[14px] leading-[19px] font-medium tracking-[-0.004em] whitespace-pre text-muted">
-                          {pick ? `${NETWORK_LABEL[account.network]}   ·   ${POST_FORMAT_LABEL[pick.format]}` : `${NETWORK_LABEL[account.network]}   ·   nevybráno`}
+                        <span
+                          aria-hidden="true"
+                          className={clsx(
+                            "flex size-5 shrink-0 items-center justify-center rounded-[6px] border text-[12px] font-bold",
+                            pick ? "border-primary bg-primary text-on-primary" : "border-line bg-paper",
+                          )}
+                        >
+                          {pick ? "✓" : ""}
                         </span>
                       </button>
-                      {pick && (
-                        <input
-                          type="time"
-                          aria-label={`Čas vydání: ${account.name}`}
-                          value={pick.time}
-                          onChange={(e) => setTime(account.id, e.target.value)}
-                          className={clsx(
-                            "absolute top-[20px] right-[16px] h-[36px] w-[96px] rounded-[9px] border border-line bg-paper px-2 text-[16px] font-bold text-ink",
-                            FOCUS,
-                          )}
-                        />
-                      )}
                     </li>
                   );
                 })}
               </ul>
-            )}
+            </>
+          )}
 
-            {error && (
-              <p role="alert" className="mt-[14px] text-[14px] leading-[19px] font-semibold text-primary">
-                {error}
-              </p>
-            )}
-            <button
-              type="button"
-              onClick={() => save("editor")}
-              disabled={pending || uploading}
-              className={clsx(
-                "mt-[20px] flex h-[49px] w-full items-center justify-center gap-[8px] rounded-[12px] bg-primary text-[15px] leading-[21px] font-bold tracking-[-0.014em] text-on-primary shadow-[var(--shadow-button)] transition-[filter] duration-200 hover:brightness-[1.06] disabled:opacity-70",
-                FOCUS,
-              )}
-            >
-              <PencilIcon size={18} strokeWidth={1.3125} />
-              {pending ? "Ukládám…" : "Otevřít v editoru"}
-            </button>
-            <Link
-              href="/knihovna"
-              className={clsx(
-                "mt-[11px] flex h-[44px] w-full items-center justify-center gap-[8px] rounded-[12px] text-[15px] leading-[21px] font-semibold tracking-[-0.014em] text-muted transition-colors duration-200 hover:bg-well",
-                FOCUS,
-              )}
-            >
-              <ImageIcon />
-              Procházet knihovnu
-            </Link>
-          </section>
+          <label className="mt-4 flex items-center justify-between gap-3 text-[13px] leading-[18px] font-semibold text-muted">
+            Den vydání
+            <input type="date" value={date} min={minDate} onChange={(e) => setDate(e.target.value)} className={clsx("h-9 rounded-[9px] border border-line bg-well px-2 text-[14px] font-bold text-ink", FOCUS)} />
+          </label>
 
-          <aside aria-labelledby="inspirace" className="rounded-[18px] border border-line bg-paper px-[24px] py-[23px]">
-            <p className="text-[12px] leading-[17px] font-bold tracking-[0.07em] whitespace-nowrap text-primary">INSPIRACE Z VÝSLEDKŮ</p>
-            <h2 id="inspirace" className="mt-[18px] text-[23px] leading-[32px] font-bold tracking-[-0.025em] text-ink">
-              Zatím bez výsledků
-            </h2>
-            <p className="mt-[10px] text-[16px] leading-[24px] font-medium tracking-[-0.014em] text-text">
-              Jakmile budou mít tvoje příspěvky první výsledky, ukážeme tu, co fungovalo nejlépe.
-            </p>
-          </aside>
-        </div>
+          <div className="mt-4 flex flex-col gap-2">
+            <FormError>{error}</FormError>
+            {noAccounts ? (
+              <button type="button" onClick={() => save({ leaveTo: CONNECT })} disabled={busy} className={buttonClass("primary", "w-full")}>
+                <PlusIcon size={16} />
+                {pending ? "Ukládám…" : "Připojit profil"}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => (selected.length ? save("editor") : setError("Vyber aspoň jeden profil, kam příspěvek půjde."))}
+                disabled={busy}
+                aria-disabled={!selected.length}
+                className={buttonClass("primary", clsx("w-full", !selected.length && "opacity-60"))}
+              >
+                <PencilIcon size={16} strokeWidth={1.3125} />
+                {pending ? "Ukládám…" : "Pokračovat na texty"}
+              </button>
+            )}
+          </div>
+        </Card>
       </div>
-    </>
+    </FlowPage>
   );
 }

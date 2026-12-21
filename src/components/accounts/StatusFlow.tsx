@@ -66,7 +66,7 @@ export function StatusFlow({ account, crumb, title, chip, heading, text, box, se
         }
       />
       <div className="mt-[27px] flex gap-[22px]">
-        <Card className="relative h-[691px] w-[829px] shrink-0">
+        <Card className="relative h-[691px] min-w-0 flex-1">
           <NetworkBadge network={account.network} size={60} className="absolute top-[29px] left-[29px]" />
           <h2 className="absolute top-[26px] left-[108px] text-[24px] leading-[33px] font-bold tracking-[-0.023em] whitespace-nowrap text-ink">{account.handle}</h2>
           <p className="absolute top-[66px] left-[108px] text-[15px] leading-[21px] font-medium tracking-[-0.01em] whitespace-pre text-muted">
@@ -81,14 +81,14 @@ export function StatusFlow({ account, crumb, title, chip, heading, text, box, se
             <span aria-hidden="true" className="size-[7px] rounded-full bg-current" />
             {chip.label}
           </span>
-          <div className="absolute top-[126px] left-[28px] h-px w-[771px] bg-line" />
+          <div className="absolute top-[126px] left-[28px] right-[28px] h-px bg-line" />
           <h3 className="absolute top-[170px] left-[29px] text-[23px] leading-[31px] font-bold tracking-[-0.023em] text-ink">{heading}</h3>
-          <p className="absolute top-[232px] left-[29px] w-[753px] text-[17px] leading-[26px] font-medium tracking-[-0.01em] text-text">{text}</p>
-          <div className={clsx("absolute top-[354px] left-[29px] h-[121px] w-[769px] rounded-[15px] px-[22px] pt-[22px]", BOX[box.tone])}>
+          <p className="absolute top-[232px] left-[29px] right-[29px] text-[17px] leading-[26px] font-medium tracking-[-0.01em] text-text">{text}</p>
+          <div className={clsx("absolute top-[354px] left-[29px] right-[29px] h-[121px] rounded-[15px] px-[22px] pt-[22px]", BOX[box.tone])}>
             <p className="text-[18px] leading-[25px] font-bold tracking-[-0.023em] text-ink">{box.title}</p>
             <p className="mt-4 text-[15px] leading-[21px] font-medium tracking-[-0.01em] whitespace-pre text-text">{box.text}</p>
           </div>
-          <div className="absolute top-[557px] left-[29px] h-px w-[769px] bg-line" />
+          <div className="absolute top-[557px] left-[29px] right-[29px] h-px bg-line" />
           <ActionBtn a={{ ...secondary, tone: secondary.tone ?? "outline-bold" }} width={257} className="absolute top-[594px] left-[29px]" />
           <ActionBtn a={primary} width={328} className="absolute top-[594px] left-[470px]" />
         </Card>

@@ -56,12 +56,12 @@ export function MethodView({ brand }: { brand?: string } = {}) {
 
       <div className="relative mt-[30px] h-[715px]">
         {/* "Definice metrik" */}
-        <Card as="section" shadow aria-label="Definice metrik" className="absolute top-0 left-0 h-[715px] w-[826px]">
+        <Card as="section" shadow aria-label="Definice metrik" className="absolute top-0 right-[518px] left-0 h-[715px]">
           {DEFINITIONS.map((item, i) => {
             const top = 29 + i * 168;
             return (
               <div key={item.title}>
-                {i > 0 && <span className="absolute left-[25px] h-px w-[774px] bg-line" style={{ top: top - 29 }} />}
+                {i > 0 && <span className="absolute right-[27px] left-[25px] h-px bg-line" style={{ top: top - 29 }} />}
                 <span
                   className="absolute left-[26px] flex size-11 items-center justify-center rounded-[12px] bg-hint text-primary"
                   style={{ top }}
@@ -75,7 +75,7 @@ export function MethodView({ brand }: { brand?: string } = {}) {
                   {item.title}
                 </h2>
                 <p
-                  className="absolute left-[92px] w-[683px] text-[16px] leading-[25px] font-medium tracking-[-0.014em] text-text"
+                  className="absolute right-[27px] left-[92px] text-[16px] leading-[25px] font-medium tracking-[-0.014em] text-text"
                   style={{ top: top + 43 }}
                 >
                   {item.text}
@@ -86,7 +86,7 @@ export function MethodView({ brand }: { brand?: string } = {}) {
         </Card>
 
         {/* "Výpočet na příkladu" */}
-        <Card as="section" radius={18} aria-label="Výpočet na příkladu" className="absolute top-0 left-[846px] h-[391px] w-[498px]">
+        <Card as="section" radius={18} aria-label="Výpočet na příkladu" className="absolute top-0 right-0 h-[391px] w-[498px]">
           <h2 className="absolute top-[25px] left-[25px] text-[23px] leading-[32px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink">
             Ráno na hřebeni
           </h2>
@@ -108,7 +108,7 @@ export function MethodView({ brand }: { brand?: string } = {}) {
         </Card>
 
         {/* "Období a zdroj" */}
-        <Card as="section" shadow aria-label="Zdroj a období" className="absolute top-[409px] left-[846px] h-[306px] w-[498px]">
+        <Card as="section" shadow aria-label="Zdroj a období" className="absolute top-[409px] right-0 h-[306px] w-[498px]">
           <h2 className="absolute top-[22px] left-[23px] text-[20px] leading-[27px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink">
             Zdroj a období
           </h2>

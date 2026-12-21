@@ -43,6 +43,8 @@ export function PlanView({
   themes,
   renewNetwork,
   resultSummaries = {},
+  canCreate = true,
+  networks = NETWORKS,
 }: {
   today: string;
   posts: PlannedPost[];
@@ -50,6 +52,10 @@ export function PlanView({
   renewNetwork?: Network;
   /** Results strip under the plan filtered to one network (owned by the results screens). */
   resultSummaries?: Partial<Record<Network, PlanResultsSummary>>;
+  /** Approvers and analysts review and measure, they do not create posts. */
+  canCreate?: boolean;
+  /** Networks offered in the filter: the workspace's connected ones (and any that still have posts). */
+  networks?: readonly Network[];
 }) {
   const today = fromKey(todayKey);
   // Any day inside the shown period; each scale derives its own period from it.
@@ -111,16 +117,18 @@ export function PlanView({
 
         <div className="ml-auto flex items-center gap-[17px]">
           <SegmentedControl label="Časové měřítko" options={SCALES} value={scale} onChange={setScale} />
-          <PrimaryButton href="/prispevky/novy" icon={<PlusIcon size={18} />} className="w-[186px]">
-            Nový příspěvek
-          </PrimaryButton>
+          {canCreate && (
+            <PrimaryButton href="/prispevky/novy" icon={<PlusIcon size={18} />} className="w-[186px]">
+              Nový příspěvek
+            </PrimaryButton>
+          )}
         </div>
       </div>
 
       {/* Row 2: network filter and legend (y 174–213) */}
       <div className="mt-5 flex h-[39px] items-center justify-between">
         <div role="radiogroup" aria-label="Filtr sítí" className="flex items-center gap-[9px]">
-          {(["all", ...NETWORKS] as const).map((value) => {
+          {(["all", ...NETWORKS.filter((n) => networks.includes(n))] as const).map((value) => {
             const active = filter === value;
             return (
               <button
@@ -152,6 +160,7 @@ export function PlanView({
             month={focus.getMonth()}
             today={today}
             posts={visiblePosts}
+            canCreate={canCreate}
             onOpenWeek={(date) => {
               setFocus(date);
               setScale("week");
@@ -159,7 +168,7 @@ export function PlanView({
           />
         ) : scale === "week" ? (
           <>
-            <WeekGrid monday={monday} today={today} posts={visiblePosts} />
+            <WeekGrid monday={monday} today={today} posts={visiblePosts} canCreate={canCreate} />
             <WeeksInMonth
               monday={monday}
               onSelectWeek={setFocus}
@@ -187,7 +196,7 @@ export function PlanView({
             }}
           />
         ) : (
-          <PostList monday={monday} posts={visiblePosts} />
+          <PostList monday={monday} posts={visiblePosts} canCreate={canCreate} />
         )}
       </div>
     </>

@@ -66,6 +66,11 @@ export function canManage(role: string) {
   return role === "owner" || role === "admin";
 }
 
+/** Who may create and edit posts (public.can_edit_content): approvers and analysts may not. */
+export function canEditContent(role: string) {
+  return role === "owner" || role === "admin" || role === "editor" || role === "publisher";
+}
+
 /** The choice of profiles that matches a list of networks (none = all). */
 export function scopeOfNetworks(networks: readonly string[]): InviteScope {
   if (!networks.length) return "vse";
@@ -384,6 +389,12 @@ export async function savePublishingSettings(workspaceId: string, userId: string
     }),
     "save publishing",
   );
+}
+
+/** "Schválení před vydáním": whether posts need an approval before they are scheduled (public.schedule_post). */
+export async function setRequiresApproval(workspaceId: string, required: boolean, client?: Db) {
+  const c = await db(client);
+  ok(await c.from("workspaces").update({ requires_approval: required }).eq("id", workspaceId), "requires approval");
 }
 
 export type NotificationEvents = Record<string, { app: boolean; mail: boolean }>;

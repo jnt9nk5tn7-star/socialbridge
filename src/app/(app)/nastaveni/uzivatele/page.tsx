@@ -47,15 +47,9 @@ export default function UsersPage({
             >
               Porovnat role
             </Btn>
-            <Btn
-              href="/nastaveni/uzivatele/pozvat"
-              tone="primary"
-              height={43}
-              width={198}
-              icon={<PlusIcon size={17} />}
-            >
-              Pozvat uživatele
-            </Btn>
+            <Suspense>
+              <InviteButton />
+            </Suspense>
           </>
         }
       />
@@ -165,7 +159,7 @@ async function Rows({ paused }: { paused?: string }) {
             </div>
           </td>
           <td className="text-[16px] leading-[22px] font-semibold tracking-[-0.01em] text-ink">
-            {ROLE_LABEL[m.role]}
+            {"owner" in m && m.owner ? "Vlastník" : ROLE_LABEL[m.role]}
           </td>
           <td className="text-[16px] leading-[22px] font-medium tracking-[-0.01em] text-text">
             {networkList(m.networks)}
@@ -208,5 +202,15 @@ async function Rows({ paused }: { paused?: string }) {
         </tr>
       ))}
     </tbody>
+  );
+}
+
+/** "Pozvat uživatele": only the owner and admins invite. */
+async function InviteButton() {
+  if (!(await settingsSource()).manager) return null;
+  return (
+    <Btn href="/nastaveni/uzivatele/pozvat" tone="primary" height={43} width={198} icon={<PlusIcon size={17} />}>
+      Pozvat uživatele
+    </Btn>
   );
 }

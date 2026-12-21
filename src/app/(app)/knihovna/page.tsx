@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { LibraryView } from "@/components/library/LibraryView";
-import { listLibraryAssets, listLibraryItems } from "@/lib/data";
+import { canEditContent, listLibraryAssets, listLibraryItems } from "@/lib/data";
 import { demoLibrary, demoWorkspace } from "@/lib/demo";
 import { isDemoMode, requireWorkspace } from "@/lib/session";
 
@@ -20,5 +20,5 @@ async function Library() {
     listLibraryItems({ workspaceId: workspace.id }),
     listLibraryAssets({ workspaceId: workspace.id, timeZone: workspace.timeZone }),
   ]);
-  return <LibraryView view="all" items={items} assets={assets} brand={workspace.name} canUpload={workspace.role !== "approver"} />;
+  return <LibraryView view="all" items={items} assets={assets} brand={workspace.name} canUpload={canEditContent(workspace.role)} canCreate={canEditContent(workspace.role)} />;
 }

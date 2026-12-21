@@ -3,8 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { CheckIcon, TickCircleIcon } from "@/components/icons";
+import type { Network } from "@/lib/domain";
 import { INVITE_SCOPES, ROLE_LABEL, ROLE_SUMMARY, type InviteScope, type Role, type Tone } from "@/lib/domain-settings";
 import { Choice } from "./Choice";
+import { networkList } from "./format";
 import { CompareIcon, InfoIcon, RightIcon, SendIcon, BackIcon } from "./icons";
 import { AccessFields, INVITE_REVIEW, InviteeHeader, inviteHref, scopeLabel } from "./invite";
 import { Btn, Card, Chip, Initials } from "./parts";
@@ -25,6 +27,7 @@ export function AccessForm({
   brand,
   live = false,
   save,
+  networks,
 }: {
   person: Person;
   initial: { role: Role; scope: InviteScope };
@@ -34,6 +37,8 @@ export function AccessForm({
   /** Live app: the invitee's name and address are typed in, the member's access is saved. */
   live?: boolean;
   save?: (input: { role: Role; scope: InviteScope }) => Promise<{ error: string } | void>;
+  /** Live app: the workspace's connected networks; a profile choice shows only what is connected. */
+  networks?: readonly Network[];
 }) {
   const router = useRouter();
   const [role, setRole] = useState<Role>(initial.role);
@@ -56,7 +61,7 @@ export function AccessForm({
 
   return (
     <div className="mt-[29px] flex gap-[21px]">
-      <Card className="h-[640px] w-[843px] shrink-0 px-[26px] pt-6">
+      <Card className="h-[640px] min-w-0 flex-1 px-[26px] pt-6">
         <div className="-ml-px">
           {live && mode === "invite" ? (
             <div className="flex items-center gap-[18px]">
@@ -94,7 +99,7 @@ export function AccessForm({
             <InviteeHeader person={person} />
           )}
         </div>
-        <div aria-hidden="true" className="mt-6 -ml-px h-px w-[789px] bg-line" />
+        <div aria-hidden="true" className="mt-6 -ml-px h-px w-full bg-line" />
 
         <div className="mt-[18px] flex h-[39px] items-center justify-between">
           <h2 className="mt-1 text-[18px] leading-[25px] font-bold tracking-[-0.023em] text-ink">Role</h2>
@@ -117,7 +122,7 @@ export function AccessForm({
           className="mt-[18px]"
           value={scope}
           onChange={setScope}
-          options={(Object.keys(INVITE_SCOPES) as InviteScope[]).map((value) => ({ value, label: scopeLabel(value) }))}
+          options={scopeOptions(networks, initial.scope)}
         />
         <p
           role={error ? "alert" : undefined}
@@ -206,4 +211,15 @@ function Note({ tone, icon, title, children }: { tone: "hint" | "mint"; icon: Re
       <p className="mt-[31px] w-[424px] text-[16px] leading-[24px] font-medium tracking-[-0.01em] text-text">{children}</p>
     </div>
   );
+}
+
+/** "Všechny profily" and the groups that have a connected profile (the current choice stays offered). */
+function scopeOptions(networks: readonly Network[] | undefined, current: InviteScope) {
+  return (Object.keys(INVITE_SCOPES) as InviteScope[]).flatMap((value) => {
+    const group: readonly Network[] = INVITE_SCOPES[value];
+    if (!networks || value === "vse") return [{ value, label: scopeLabel(value) }];
+    const connected = group.filter((n) => networks.includes(n));
+    if (!connected.length) return value === current ? [{ value, label: scopeLabel(value) }] : [];
+    return [{ value, label: networkList([...connected]) }];
+  });
 }

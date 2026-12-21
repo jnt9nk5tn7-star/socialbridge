@@ -6,7 +6,7 @@ import { Btn, Card, Chip, FOCUS, IconTile, Initials, PageHeader, SettingsTabs } 
 import { Suspense } from "react";
 import { NETWORK_LABEL } from "@/lib/domain";
 import type { Tone } from "@/lib/domain-settings";
-import { getAccounts, getBrand, getTeam } from "@/components/settings/source";
+import { getAccounts, getBrand, getTeam, settingsSource } from "@/components/settings/source";
 
 const TILES: { title: string; text: string; href: string; tone: Tone; icon: ReactNode }[] = [
   {
@@ -70,28 +70,31 @@ function networksText(count: number) {
 }
 
 async function Overview() {
-  const [brand, team, accounts] = await Promise.all([getBrand(), getTeam(), getAccounts()]);
+  const [brand, team, accounts, { manager }] = await Promise.all([getBrand(), getTeam(), getAccounts(), settingsSource()]);
   const networks = new Set(accounts.map((a) => a.network)).size;
   const renew = accounts.find((a) => a.status === "renew");
   const status = renew
     ? { tone: "sand" as Tone, text: `${NETWORK_LABEL[renew.network]} potřebuje obnovu`, action: "Obnovit připojení", href: `/nastaveni/site/${renew.network}/obnovit` }
     : accounts.length
       ? { tone: "mint" as Tone, text: "Profily jsou připojené", action: "Spravovat profily", href: "/nastaveni/site" }
-      : { tone: "sand" as Tone, text: "Zatím žádný profil", action: "Připojit profil", href: "/nastaveni/site/pripojit" };
+      : { tone: "sand" as Tone, text: "Zatím žádný profil", action: manager ? "Připojit profil" : "Sítě a účty", href: manager ? "/nastaveni/site/pripojit" : "/nastaveni/site" };
   return (
     <>
       <PageHeader
         title="Nastavení"
         subtitle={`${brand.name}   /   Pracovní prostor značky`}
         actions={
-          <>
-            <Btn href="/nastaveni/site/pripojit" tone="outline" width={172} icon={<PlusIcon size={17} />}>
-              Připojit profil
-            </Btn>
-            <Btn href="/nastaveni/uzivatele/pozvat" tone="primary" width={199} icon={<PlusIcon size={17} />}>
-              Pozvat uživatele
-            </Btn>
-          </>
+          // Only the owner and admins connect profiles and invite people.
+          manager && (
+            <>
+              <Btn href="/nastaveni/site/pripojit" tone="outline" width={172} icon={<PlusIcon size={17} />}>
+                Připojit profil
+              </Btn>
+              <Btn href="/nastaveni/uzivatele/pozvat" tone="primary" width={199} icon={<PlusIcon size={17} />}>
+                Pozvat uživatele
+              </Btn>
+            </>
+          )
         }
       />
       <SettingsTabs active="prehled" />
