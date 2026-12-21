@@ -1,7 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-/** Refreshes the Supabase session cookie before pages render (Server Components cannot write cookies). */
+/**
+ * Refreshes the Supabase session cookie before pages render (Server Components
+ * cannot write cookies). It also keeps Next.js, whose workspace root is the
+ * repository root, from picking up the app's ../src/proxy.ts.
+ */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
