@@ -32,7 +32,7 @@ export function LiveHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex min-h-[44px] items-center gap-3">
+    <header className="flex min-h-[44px] flex-wrap items-center gap-x-3 gap-y-2">
       <Link
         href={backHref}
         aria-label={backLabel}
@@ -41,11 +41,11 @@ export function LiveHeader({
       >
         <ArrowLeftIcon />
       </Link>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[180px] flex-1">
         <h1 className="truncate text-[22px] leading-[28px] font-bold tracking-[-0.03em] text-ink">{title}</h1>
         {subtitle && <p className="truncate text-[13px] leading-[18px] font-medium text-muted">{subtitle}</p>}
       </div>
-      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+      {actions && <div className="flex max-w-full flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }
