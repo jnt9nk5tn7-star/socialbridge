@@ -1,21 +1,16 @@
 "use client";
 
 import clsx from "clsx";
-import Link from "next/link";
 import { useState, useTransition } from "react";
 import { saveVariantAction } from "@/app/(app)/prispevky/actions";
-import { BookmarkIcon, ClockIcon, SmallTickIcon } from "@/components/icons";
+import { BookmarkIcon, ChatIcon, ClockIcon, HeartIcon, ImageIcon, SendIcon, SmallTickIcon } from "@/components/icons";
 import { NetworkBadge } from "@/components/ui/NetworkBadge";
-import { fromKey, longDate, weekdayShortDate } from "@/lib/calendar";
+import { fromKey, longDate } from "@/lib/calendar";
 import type { EditorPost } from "@/lib/data/editor";
-import { NETWORK_LABEL, POST_FORMAT_LABEL, type PostFormat, type PostMedia } from "@/lib/domain";
+import { NETWORK_LABEL, POST_FORMAT_LABEL, type Network, type PostFormat, type PostMedia } from "@/lib/domain";
 import type { PostFormatValue } from "@/lib/supabase/database.types";
-import { EditorHeader } from "../EditorHeader";
-import { InstagramPreview, LinkedInPreview } from "../NetworkPreview";
-import { PostStepper } from "../PostStepper";
 import { duration, LIVE, liveSteps, NETWORK_FORMATS, pixels, ratio } from "./shared";
-
-const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+import { buttonClass, Card, FlowPage, FOCUS, FormError, INPUT, LiveHeader, LiveStepper } from "./ui";
 
 /** Character limits of the networks' captions. */
 const LIMIT: Record<string, number> = { instagram: 2200, facebook: 63206, linkedin: 3000, tiktok: 2200 };
@@ -29,9 +24,70 @@ export function previewMedia(post: EditorPost): PostMedia {
   return { kind: "tile", lines: ["BEZ", "FOTKY"], icon: "mountain" };
 }
 
+/** How the post will look in the feed: text above the picture on LinkedIn and Facebook, below it elsewhere. */
+function FeedPreview({ post, network, name, detail, text, format }: { post: EditorPost; network: Network; name: string; detail: string; text: string; format: PostFormat }) {
+  const file = post.media[0];
+  const tall = format === "reel" || format === "story" || (network === "tiktok" && format === "video");
+  const picture = (
+    <div className={clsx("relative w-full overflow-hidden bg-well", tall ? "aspect-[9/16] max-h-[420px]" : "aspect-[4/5] max-h-[360px]")}>
+      {file?.kind === "image" && file.url ? (
+        // eslint-disable-next-line @next/next/no-img-element -- signed URL
+        <img src={file.url} alt="" className="size-full object-cover" />
+      ) : file?.kind === "video" && file.url ? (
+        <video src={file.url} className="size-full object-cover" muted playsInline />
+      ) : (
+        <span className="flex size-full flex-col items-center justify-center gap-1 text-[12px] font-semibold text-muted">
+          <ImageIcon size={22} />
+          Bez fotky nebo videa
+        </span>
+      )}
+    </div>
+  );
+  const caption = (
+    <p className={clsx("px-3 text-[13px] leading-[19px] font-medium whitespace-pre-line text-text", text ? "line-clamp-6" : "text-muted")}>
+      {text || "Text se ukáže tady."}
+    </p>
+  );
+  const textFirst = network === "linkedin" || network === "facebook";
+  return (
+    <article aria-label={`Náhled: ${NETWORK_LABEL[network]}`} className="overflow-hidden rounded-[14px] border border-line bg-paper">
+      <div className="flex items-center gap-2 px-3 py-2.5">
+        <span className="flex size-8 items-center justify-center rounded-full bg-avatar text-[13px] font-bold text-primary">{name.slice(0, 1).toUpperCase()}</span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[13px] leading-[18px] font-bold text-ink">{name}</span>
+          <span className="truncate text-[11px] leading-[15px] font-medium text-muted">{detail}</span>
+        </span>
+        <NetworkBadge network={network} size={20} />
+      </div>
+      {textFirst ? (
+        <>
+          <div className="pb-2.5">{caption}</div>
+          {picture}
+          <div aria-hidden="true" className="flex justify-between px-4 py-2.5 text-[12px] font-semibold text-muted">
+            <span>Líbí se mi</span>
+            <span>Komentovat</span>
+            <span>Sdílet</span>
+          </div>
+        </>
+      ) : (
+        <>
+          {picture}
+          <div aria-hidden="true" className="flex items-center gap-3 px-3 py-2 text-ink">
+            <HeartIcon />
+            <ChatIcon size={19} strokeWidth={1.05} />
+            <SendIcon />
+            <BookmarkIcon size={19} className="ml-auto" />
+          </div>
+          <div className="pb-3">{caption}</div>
+        </>
+      )}
+    </article>
+  );
+}
+
 /**
  * "08 / Instagram · Reel", "09 / LinkedIn · Fotka" on real data: the variant's text and format
- * are edited in place, the times in "Termíny vydání", the preview follows the text.
+ * are edited here with a live preview beside them; the day and times come in the next step.
  */
 export function LiveVariant({
   post,
@@ -47,15 +103,13 @@ export function LiveVariant({
   const variant = post.variants.find((v) => v.id === variantId) ?? post.variants[0];
   const [caption, setCaption] = useState(variant.caption);
   const [format, setFormat] = useState<PostFormat>(variant.format as PostFormat);
-  const [time, setTime] = useState(variant.time || "09:00");
   const [error, setError] = useState<string>();
   const [saved, setSaved] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const file = post.media[0];
-  const media = previewMedia(post);
-  const profile = { name: (variant.account.handle ?? variant.account.name).replace(/^@/, ""), detail: variant.account.name };
   const formats = NETWORK_FORMATS[variant.network];
+  const time = variant.time || "09:00";
 
   function save(next: Parameters<typeof saveVariantAction>[1]) {
     setError(undefined);
@@ -68,94 +122,89 @@ export function LiveVariant({
   }
 
   return (
-    <>
-      <EditorHeader
+    <FlowPage>
+      <LiveHeader
         backHref={LIVE.brief(post.id)}
         backLabel="Zpět na zadání"
         title={post.title}
-        subtitle={`${post.date ? longDate(fromKey(post.date), true) : "Bez termínu"}`}
-        actionsTop={12}
+        subtitle={post.date ? longDate(fromKey(post.date), true) : "Bez termínu"}
         actions={
           <>
-            <button
-              type="button"
-              onClick={() => save("stay")}
-              disabled={pending}
-              className={clsx(
-                "flex h-11 w-[175px] items-center justify-center gap-2 rounded-[12px] border border-line bg-paper text-[15px] leading-[21px] font-semibold tracking-[-0.014em] whitespace-nowrap text-ink transition-colors duration-200 hover:bg-hint disabled:opacity-70",
-                FOCUS,
-              )}
-            >
-              <BookmarkIcon size={18} strokeWidth={2.2167} />
+            <button type="button" onClick={() => save("stay")} disabled={pending} className={buttonClass("secondary")}>
+              <BookmarkIcon size={16} strokeWidth={2.2167} />
               {saved ? "Uloženo" : "Uložit koncept"}
             </button>
-            <button
-              type="button"
-              onClick={() => save("terms")}
-              disabled={pending}
-              className={clsx(
-                "inline-flex h-11 w-[236px] items-center justify-center gap-2 rounded-[12px] bg-primary px-[22px] text-[15px] leading-[21px] font-bold tracking-[-0.014em] whitespace-nowrap text-on-primary shadow-[var(--shadow-button)] transition-[filter] duration-200 hover:brightness-[1.06] disabled:opacity-70",
-                FOCUS,
-              )}
-            >
-              <ClockIcon size={18} strokeWidth={1.10833} />
-              Vybrat termíny
+            <button type="button" onClick={() => save("terms")} disabled={pending} className={buttonClass("primary")}>
+              <ClockIcon size={16} strokeWidth={1.10833} />
+              Pokračovat na termíny
             </button>
           </>
         }
       />
-      <PostStepper
-        className="mt-[15px]"
+      <LiveStepper
         steps={liveSteps({ id: post.id, author, content: NETWORK_LABEL[variant.network], date: post.date, approver, firstVariant: { network: variant.network, id: variant.id } })}
         active={1}
         fullHref={LIVE.timeline(post.id)}
       />
 
-      <div className="mt-[20px] flex gap-[20px]">
-        <section aria-labelledby="varianty" className="relative min-h-[710px] w-[783px] shrink-0 rounded-[20px] border border-line bg-paper px-[27px] pt-[24px] pb-[27px] shadow-[var(--shadow-card)]">
-          <h2 id="varianty" className="text-[20px] leading-[27px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink">
-            Varianty příspěvku
-          </h2>
-          <nav aria-label="Varianty" className="mt-[20px] flex min-h-[61px] w-[727px] flex-wrap items-center gap-[5px] rounded-[14px] bg-well p-[5px]">
-            {post.variants.map((item) => {
-              const active = item.id === variant.id;
-              const content = (
-                <>
-                  <NetworkBadge network={item.network} />
-                  <span className={clsx("truncate text-[16px] leading-[22px] font-bold tracking-[-0.014em] whitespace-nowrap", active ? "text-primary" : "text-text")}>
-                    {NETWORK_LABEL[item.network]}
-                  </span>
-                  <span className="text-[14px] leading-[19px] font-medium tracking-[-0.004em] whitespace-nowrap text-muted">
-                    {POST_FORMAT_LABEL[(active ? format : item.format) as PostFormat] ?? ""}
-                  </span>
-                  <span className={clsx("ml-auto text-[15px] leading-[21px] font-bold tracking-[-0.014em] whitespace-nowrap", active ? "text-primary" : "text-muted")}>
-                    {active ? time : item.time}
-                  </span>
-                </>
-              );
-              const classes = "relative flex h-[51px] w-[356px] shrink-0 items-center gap-[12px] rounded-[11px] px-[14px]";
-              return active ? (
-                <div key={item.id} aria-current="page" className={clsx(classes, "border border-line bg-segment-active")}>
-                  {content}
-                </div>
-              ) : (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => save({ variantId: item.id, network: item.network })}
-                  className={clsx(classes, "text-left transition-colors duration-200 hover:bg-paper", FOCUS)}
-                >
-                  {content}
-                </button>
-              );
-            })}
-          </nav>
+      <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-start">
+        <Card labelledBy="varianty" className="min-w-0 flex-1">
+          {post.variants.length > 1 && (
+            <nav aria-label="Varianty" className="mb-4 flex flex-wrap gap-1 rounded-[12px] bg-well p-1">
+              {post.variants.map((item) => {
+                const active = item.id === variant.id;
+                const content = (
+                  <>
+                    <NetworkBadge network={item.network} size={20} />
+                    <span className={clsx("truncate text-[13px] leading-[18px] font-bold", active ? "text-primary" : "text-text")}>{item.account.name}</span>
+                    <span className="text-[12px] leading-[17px] font-medium whitespace-nowrap text-muted">
+                      {POST_FORMAT_LABEL[(active ? format : item.format) as PostFormat] ?? ""}
+                    </span>
+                  </>
+                );
+                const classes = "flex h-9 min-w-0 max-w-[280px] items-center gap-2 rounded-[9px] px-2.5";
+                return active ? (
+                  <div key={item.id} aria-current="page" className={clsx(classes, "border border-line bg-segment-active")}>
+                    {content}
+                  </div>
+                ) : (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => save({ variantId: item.id, network: item.network })}
+                    title="Uloží text a přepne na další síť"
+                    className={clsx(classes, "text-left transition-colors duration-200 hover:bg-paper", FOCUS)}
+                  >
+                    {content}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
 
-          <div className="mt-[32px] flex items-center justify-between">
-            <label htmlFor="caption" className="text-[16px] leading-[22px] font-bold tracking-[-0.014em] whitespace-nowrap text-ink">
-              Text pro {NETWORK_LABEL[variant.network]}
+          <div className="flex items-center gap-2">
+            <NetworkBadge network={variant.network} size={22} />
+            <h2 id="varianty" className="min-w-0 flex-1 truncate text-[16px] leading-[22px] font-bold tracking-[-0.02em] text-ink">
+              {`${variant.account.name}`}
+              <span className="font-medium text-muted">{`  ·  ${NETWORK_LABEL[variant.network]}`}</span>
+            </h2>
+            <label className="flex items-center gap-2 text-[12px] leading-[17px] font-semibold text-muted">
+              Formát
+              <select value={format} onChange={(e) => setFormat(e.target.value as PostFormat)} className={INPUT}>
+                {formats.map((f) => (
+                  <option key={f} value={f}>
+                    {POST_FORMAT_LABEL[f]}
+                  </option>
+                ))}
+              </select>
             </label>
-            <span className="text-[13px] leading-[18px] font-semibold text-muted">
+          </div>
+
+          <div className="mt-4 flex items-center justify-between">
+            <label htmlFor="caption" className="text-[14px] leading-[19px] font-bold text-ink">
+              Text příspěvku
+            </label>
+            <span className="text-[12px] leading-[17px] font-semibold text-muted">
               {caption.length.toLocaleString("cs-CZ")} / {LIMIT[variant.network].toLocaleString("cs-CZ")}
             </span>
           </div>
@@ -165,101 +214,51 @@ export function LiveVariant({
             onChange={(e) => setCaption(e.target.value)}
             maxLength={LIMIT[variant.network]}
             placeholder={`Napiš text pro ${NETWORK_LABEL[variant.network]}.`}
-            className="mt-[14px] h-[133px] w-[727px] resize-none rounded-[13px] border border-line bg-field px-[18px] py-[16px] text-[17px] leading-[27px] font-medium tracking-[-0.014em] text-ink transition-colors outline-none placeholder:text-muted focus-visible:border-primary"
+            className="mt-2 h-[240px] w-full resize-y rounded-[10px] border border-line bg-field px-3 py-2.5 text-[15px] leading-[23px] font-medium text-ink transition-colors outline-none placeholder:text-muted focus-visible:border-primary"
           />
 
-          <div className="mt-[17px] flex h-[84px] w-[727px] items-center gap-[16px] rounded-[13px] bg-well px-[12px]">
-            <div className="h-[60px] w-[80px] shrink-0 overflow-hidden rounded-[8px] bg-paper">
+          <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-well p-2">
+            <div className="h-11 w-14 shrink-0 overflow-hidden rounded-[7px] bg-paper">
               {file?.kind === "image" && file.url && (
                 // eslint-disable-next-line @next/next/no-img-element -- signed URL
                 <img src={file.url} alt="" className="size-full object-cover" />
               )}
             </div>
-            <div className="flex w-[300px] shrink-0 flex-col gap-[4px]">
-              <p className="truncate text-[15px] leading-[21px] font-bold tracking-[-0.014em] whitespace-nowrap text-ink">
-                {file ? file.fileName : "Bez fotky nebo videa"}
-              </p>
-              <p className="text-[14px] leading-[19px] font-medium tracking-[-0.004em] whitespace-pre text-muted">
-                {file ? [pixels(file.width, file.height), duration(file.durationMs) || (file.kind === "image" ? "Fotografie" : "Video")].filter(Boolean).join("   ·   ") : "Přidáš v zadání"}
+            <div className="flex min-w-0 flex-1 flex-col">
+              <p className="truncate text-[13px] leading-[18px] font-bold text-ink">{file ? file.fileName : "Bez fotky nebo videa"}</p>
+              <p className="truncate text-[12px] leading-[17px] font-medium text-muted">
+                {file
+                  ? [pixels(file.width, file.height), duration(file.durationMs) || (file.kind === "image" ? "Fotografie" : "Video")].filter(Boolean).join("  ·  ")
+                  : "Fotku nebo video přidáš v zadání."}
               </p>
             </div>
-            <label className="ml-auto flex items-center gap-2 text-[13px] leading-[18px] font-semibold text-muted">
-              Formát
-              <select
-                value={format}
-                onChange={(e) => setFormat(e.target.value as PostFormat)}
-                className={clsx("h-[36px] rounded-[9px] border border-line bg-paper px-2 text-[14px] font-bold text-ink", FOCUS)}
-              >
-                {formats.map((f) => (
-                  <option key={f} value={f}>
-                    {POST_FORMAT_LABEL[f]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {file && (
-              <p className="flex h-[28px] items-center gap-[6px] rounded-[9px] bg-mint px-[10px] text-[12px] leading-[17px] font-bold tracking-[-0.004em] whitespace-nowrap text-green">
+            {file && ratio(file.width, file.height) && (
+              <p className="flex h-7 items-center gap-1.5 rounded-[8px] bg-mint px-2.5 text-[12px] leading-[17px] font-bold whitespace-nowrap text-green">
                 <SmallTickIcon strokeWidth={1.07917} />
-                {ratio(file.width, file.height) || "Soubor"}
+                {ratio(file.width, file.height)}
               </p>
             )}
           </div>
-
-          <span aria-hidden="true" className="mt-[23px] block h-px w-[727px] bg-line" />
-          <div className="mt-[18px] flex items-center justify-between">
-            <h3 className="text-[20px] leading-[27px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink">Termíny vydání</h3>
-            <Link
-              href={LIVE.terms(post.id)}
-              className={clsx(
-                "flex h-[39px] w-[201px] items-center justify-center rounded-[10px] bg-hint text-[15px] leading-[21px] font-bold tracking-[-0.01em] whitespace-pre text-primary transition-[filter] duration-200 hover:brightness-[0.97]",
-                FOCUS,
-              )}
-            >
-              {"Všechny termíny  →"}
-            </Link>
+          <div className="mt-3">
+            <FormError>{error}</FormError>
           </div>
-          <div className="mt-[16px] flex h-[68px] w-[727px] items-center gap-[12px] rounded-[13px] bg-well px-[16px]">
-            <NetworkBadge network={variant.network} size={26} />
-            <span className="flex w-[397px] shrink-0 flex-col gap-[2px]">
-              <span className="truncate text-[15px] leading-[21px] font-bold tracking-[-0.014em] whitespace-nowrap text-ink">{variant.account.name}</span>
-              <span className="text-[13px] leading-[18px] font-medium tracking-[-0.004em] whitespace-pre text-muted">
-                {`${POST_FORMAT_LABEL[format]}${file ? `  ·  ${ratio(file.width, file.height)}` : ""}`}
-              </span>
-            </span>
-            <span className="text-[14px] leading-[19px] font-semibold tracking-[-0.004em] whitespace-nowrap text-text">
-              {post.date ? weekdayShortDate(fromKey(post.date)) : "Bez data"}
-            </span>
-            <input
-              type="time"
-              aria-label="Čas vydání"
-              value={time}
-              onChange={(e) => setTime(e.target.value)}
-              className={clsx("ml-auto h-[36px] w-[109px] rounded-[9px] border border-line bg-paper px-2 text-[15px] font-bold text-ink", FOCUS)}
-            />
-          </div>
-          {error && (
-            <p role="alert" className="mt-[14px] text-[14px] leading-[19px] font-semibold text-primary">
-              {error}
-            </p>
-          )}
-        </section>
+        </Card>
 
-        <section aria-labelledby="nahled" className="relative h-[710px] w-[541px] shrink-0">
-          <h2 id="nahled" className="absolute top-[26px] left-[28px] text-[17px] leading-[23px] font-bold tracking-[-0.014em] whitespace-nowrap text-ink">
+        <section aria-labelledby="nahled" className="w-full shrink-0 lg:w-[340px]">
+          <h2 id="nahled" className="mb-2 flex items-center justify-between text-[13px] leading-[18px] font-bold text-ink">
             Náhled na síti
+            <span className="font-medium text-muted">{`${NETWORK_LABEL[variant.network]} · ${POST_FORMAT_LABEL[format]}`}</span>
           </h2>
-          <p className="absolute top-[21px] left-[365px] flex h-[28px] items-center rounded-[9px] border border-line bg-paper px-[10px] text-[12px] leading-[17px] font-bold tracking-[-0.004em] whitespace-pre text-text">
-            {`${NETWORK_LABEL[variant.network]}  /  ${POST_FORMAT_LABEL[format]}`}
-          </p>
-          <div className="absolute top-[78px] left-[55px]">
-            {variant.network === "linkedin" ? (
-              <LinkedInPreview profile={profile} text={caption} media={media} />
-            ) : (
-              <InstagramPreview width={431} mediaHeight={391} profile={profile} text={caption} media={media} duration={duration(file?.durationMs ?? null) || undefined} />
-            )}
-          </div>
+          <FeedPreview
+            post={post}
+            network={variant.network}
+            name={(variant.account.handle ?? variant.account.name).replace(/^@/, "")}
+            detail={variant.account.name}
+            text={caption}
+            format={format}
+          />
         </section>
       </div>
-    </>
+    </FlowPage>
   );
 }

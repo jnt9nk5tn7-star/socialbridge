@@ -566,6 +566,11 @@ html {
   --z: var(--fit-app, 1);
   zoom: var(--z);
 }
+/* Fluid screens inside the app frame keep their real size (src/lib/fit.ts). */
+.fit-app .fit-reset {
+  --z: 1;
+  zoom: var(--fit-app-inv, 1);
+}
 @media (min-width: 80rem) {
   .fit-web {
     --z: var(--fit-web, 1);
