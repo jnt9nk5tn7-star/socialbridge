@@ -12,6 +12,7 @@ import { MONTHS, addDays, fromKey, quarterOf, startOfWeek, weekTitle } from "@/l
 import type { MonthTheme } from "@/lib/demo";
 import { NETWORK_LABEL, NETWORKS, type Network, type PlannedPost } from "@/lib/domain";
 import { MonthGrid } from "./MonthGrid";
+import type { PlanResultsSummary } from "@/lib/domain-results";
 import { NetworkResultsSummary } from "./NetworkResultsSummary";
 import { PostList } from "./PostList";
 import { QuarterView } from "./QuarterView";
@@ -41,11 +42,14 @@ export function PlanView({
   posts,
   themes,
   renewNetwork,
+  resultSummaries = {},
 }: {
   today: string;
   posts: PlannedPost[];
   themes: MonthTheme[];
   renewNetwork?: Network;
+  /** Results strip under the plan filtered to one network (owned by the results screens). */
+  resultSummaries?: Partial<Record<Network, PlanResultsSummary>>;
 }) {
   const today = fromKey(todayKey);
   // Any day inside the shown period; each scale derives its own period from it.
@@ -164,7 +168,7 @@ export function PlanView({
                 setScale("month");
               }}
             />
-            {filter !== "all" && <NetworkResultsSummary network={filter} />}
+            {filter !== "all" && resultSummaries[filter] && <NetworkResultsSummary summary={resultSummaries[filter]} />}
           </>
         ) : scale === "quarter" ? (
           <QuarterView

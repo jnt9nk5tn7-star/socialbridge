@@ -1,15 +1,17 @@
 import clsx from "clsx";
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { DecisionChip } from "@/components/approval/parts";
 import { ArrowDownRightIcon, ArrowLeftIcon, ArrowUpRightIcon } from "@/components/icons";
 import { BackButton } from "@/components/post/BackButton";
-import type { Delta, ResultChart, ResultPeriod } from "@/lib/domain-results";
+import type { Delta, RankLabels, ResultChart, ResultPeriod } from "@/lib/domain-results";
 
 export const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 /** "+18,5 %" in mint with an up arrow, "−0,06 p. b." in pink with a down arrow (28 px chip). */
 export function DeltaChip({ delta, className, style }: { delta: Delta; className?: string; style?: CSSProperties }) {
+  if (delta.trend === "none") return <DeltaBadge delta={delta} className={className} style={style} />;
   const up = delta.trend === "up";
   return (
     <DecisionChip
@@ -29,7 +31,11 @@ export function DeltaBadge({ delta, className, style }: { delta: Delta; classNam
     <span
       className={clsx(
         "flex h-7 w-max items-center rounded-[9px] px-[10px] text-[12px] leading-[17px] font-bold tracking-[-0.004em] whitespace-nowrap",
-        delta.trend === "up" ? "bg-mint text-green" : "bg-[var(--state-changes-bg)] text-[var(--state-changes-fg)]",
+        delta.trend === "up"
+          ? "bg-mint text-green"
+          : delta.trend === "down"
+            ? "bg-[var(--state-changes-bg)] text-[var(--state-changes-fg)]"
+            : "bg-well text-muted",
         className,
       )}
       style={style}
@@ -229,5 +235,45 @@ export function ShareBar({ share, width, height = 9, className, style }: { share
     <span className={clsx("relative block rounded-[5px] bg-hint", className)} style={{ ...style, width, height }}>
       <span className="absolute inset-y-0 left-0 rounded-[5px] bg-primary" style={{ width: Math.round(width * share) }} />
     </span>
+  );
+}
+
+/** Heading and columns of the ranked list on Instagram ("Vybrané Reels"), as in the prototype. */
+export const REELS_LABELS: RankLabels = {
+  title: "Vybrané Reels",
+  compareTitle: "Porovnání Reels",
+  note: "Podle míry uložení za prvních 72 hodin",
+  columns: ["Dosah", "Uložení", "Míra uložení"],
+  unit: "Reels",
+};
+
+/**
+ * A post's picture. Stored media come as signed URLs (valid for an hour), which are shown as they
+ * are; without a picture the frame stays in the inset colour.
+ */
+export function Thumb({
+  src,
+  width,
+  height,
+  priority,
+  className,
+}: {
+  src: string;
+  width: number;
+  height: number;
+  priority?: boolean;
+  className?: string;
+}) {
+  if (!src) return <span aria-hidden className={clsx("block bg-well", className)} />;
+  return (
+    <Image
+      src={src}
+      alt=""
+      width={width}
+      height={height}
+      priority={priority}
+      unoptimized={/^https?:/.test(src)}
+      className={clsx("object-cover", className)}
+    />
   );
 }

@@ -9,7 +9,7 @@ import { Card, FOCUS, ResultsHeader } from "./parts";
 import { RESULTS, RESULTS_COMPARE, RESULTS_METHOD } from "./routes";
 
 /** "22 / Ráno na hřebeni" (Figma 4:23): the post as published and its first 72 hours. */
-export function PostResultView({ result }: { result: PostResult }) {
+export function PostResultView({ result, compare = RESULTS_COMPARE }: { result: PostResult; compare?: string }) {
   return (
     <>
       <ResultsHeader
@@ -18,7 +18,7 @@ export function PostResultView({ result }: { result: PostResult }) {
         subtitle={result.subtitle}
         actions={
           <>
-            <ActionButton href={RESULTS_COMPARE} tone="outline" icon={<CompareIcon />} className="mt-px h-11 w-[155px]">
+            <ActionButton href={compare} tone="outline" icon={<CompareIcon />} className="mt-px h-11 w-[155px]">
               Porovnat
             </ActionButton>
             <ActionButton href={NEW_POST} tone="primary" bold raised icon={<PlusIcon />} className="mt-px -ml-px h-11 w-[266px]">

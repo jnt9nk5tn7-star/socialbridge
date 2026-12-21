@@ -14,8 +14,8 @@ export type ResultPeriod = (typeof RESULT_PERIODS)[number];
 export const CHART_METRICS = ["dosah", "ulozeni"] as const;
 export type ChartMetric = (typeof CHART_METRICS)[number];
 
-/** A change against the previous period: "+18,5 %" rising, "−0,06 p. b." falling. */
-export type Delta = { text: string; trend: "up" | "down" };
+/** A change against the previous period: "+18,5 %" rising, "−0,06 p. b." falling; "–" with nothing to compare. */
+export type Delta = { text: string; trend: "up" | "down" | "none" };
 
 /** One of the four cards under the title ("Součet dosahů 289 640 +18,5 %"). */
 export type MetricTile = {
@@ -54,7 +54,7 @@ export type RankedPost = {
 };
 
 /** "TIP DO PLÁNU" */
-export type ResultTip = { title: string; text: string; href: string };
+export type ResultTip = { title: string; text: string; href: string; action?: { label: string; href: string } };
 
 /** "19 / Výsledky" for one network and period. */
 export type NetworkResults = {
@@ -69,6 +69,17 @@ export type NetworkResults = {
   tip: ResultTip;
   /** "Vybrané Reels", best save rate first. */
   top: RankedPost[];
+  /** Heading and columns of the ranked list for networks other than Instagram (Reels by default). */
+  labels?: RankLabels;
+};
+
+/** "Vybrané Reels" / "Dosah, Uložení, Míra uložení" on Instagram; other networks rank by their own goal. */
+export type RankLabels = {
+  title: string;
+  compareTitle: string;
+  note: string;
+  columns: [string, string, string];
+  unit: string;
 };
 
 /** "22 / Ráno na hřebeni": a post's first 72 hours against similar posts. */
@@ -116,7 +127,13 @@ export type PostMedia = { image: string } | { tile: { lines: [string, string]; t
  * details of one that is still waiting.
  */
 export type PostRecordPanel =
-  | { kind: "performance"; window: "live" | "72h" | "missing"; metrics: { label: string; value: string }[] }
+  | {
+      kind: "performance";
+      window: "live" | "72h" | "missing";
+      metrics: { label: string; value: string }[];
+      /** "15. 12. ve 12:00": when the running numbers were read (the prototype's fixed time by default). */
+      asOf?: string;
+    }
   | { kind: "release"; mode: "ready" | "pending" | "missing_access" | "draft"; approval: string };
 
 /** A post opened from the plan or from the results ("30 / Východ nad ledovcem" … "40 / První cesta na stěnu"). */
@@ -133,6 +150,8 @@ export type PostRecord = {
   caption: string;
   campaign: string;
   author: string;
+  /** Profile name shown with the network ("Sever Outdoor" in the prototype). */
+  brand?: string;
   panel: PostRecordPanel;
 };
 

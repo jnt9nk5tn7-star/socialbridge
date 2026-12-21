@@ -13,6 +13,12 @@ function initials(name: string, email: string) {
   return (parts[0]?.[0] ?? email[0] ?? "?").toUpperCase();
 }
 
+/** Where to go after signing in: a path on this site from ?next=, otherwise the calendar. */
+function nextPath() {
+  const next = new URLSearchParams(window.location.search).get("next") ?? "";
+  return next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/plan";
+}
+
 /** 10 / Přihlášení and 18 / Přihlášení dokončeno. */
 export function LoginFlow() {
   const router = useRouter();
@@ -44,11 +50,15 @@ export function LoginFlow() {
     if (!client) return setError(NOT_CONFIGURED);
     setPending(true);
     const { data, error: signInError } = await client.auth.signInWithPassword({ email: email.trim(), password });
-    setPending(false);
-    if (signInError || !data.user) return setError(authErrorText(signInError));
+    if (signInError || !data.user) {
+      setPending(false);
+      return setError(authErrorText(signInError));
+    }
     setPassword("");
-    setUser({ name: String(data.user.user_metadata?.full_name ?? ""), email: data.user.email ?? email });
-    router.refresh();
+    // Straight into the app: the page that sent here (?next=) or the calendar.
+    // A full load, so the server sees the new session cookie instead of a
+    // route the client router fetched while still signed out.
+    window.location.assign(nextPath());
   }
 
   async function signOut() {

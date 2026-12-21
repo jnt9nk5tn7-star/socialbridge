@@ -4,7 +4,27 @@ import { DraftDecision } from "@/components/approval/DraftDecision";
 import { NetworkDecision, type NetworkStage } from "@/components/approval/NetworkDecision";
 import { PostReview, type ReviewStage } from "@/components/approval/PostReview";
 import { demoDraft, demoDraftApproval, demoPublishPlan, demoReviewPosts } from "@/lib/demo";
+import { LiveReview } from "@/components/approval/LiveReview";
+import { getEditorPost, getReviewState } from "@/lib/data";
+import { isDemoMode, requireWorkspace } from "@/lib/session";
 import { draftState } from "../../../prispevky/novy/[sit]/variant";
+
+async function personName(id: string | null) {
+  if (!id) return "";
+  const { createClient } = await import("@/lib/supabase/server");
+  const { data } = await (await createClient()).from("profiles").select("full_name").eq("id", id).maybeSingle();
+  return data?.full_name?.trim() ?? "";
+}
+
+/** A post in the approval queue on real data: every step of the prototype lands on the same decision page. */
+async function Live({ id }: { id: string }) {
+  const session = await requireWorkspace();
+  const post = await getEditorPost(decodeURIComponent(id));
+  if (!post || post.workspaceId !== session.workspace.id) notFound();
+  const [{ round, manual }, author, approver] = await Promise.all([getReviewState(post), personName(post.createdBy), personName(post.approverId)]);
+  const canDecide = ["owner", "admin", "approver"].includes(session.workspace.role);
+  return <LiveReview post={post} author={author} approver={approver} round={round} manual={manual} canDecide={canDecide} />;
+}
 
 /** Steps under a draft with variants: deciding network by network (53–55). */
 const DRAFT_STEPS: Record<string, NetworkStage> = {
@@ -34,6 +54,7 @@ export default function ReviewPage({ params, searchParams }: PageProps<"/schvalo
   return (
     <Suspense>
       {Promise.all([params, searchParams]).then(([{ id, krok }, query]) => {
+        if (!isDemoMode()) return <Live id={id} />;
         const step = krok?.join("/");
 
         if (id === demoDraft.id) {

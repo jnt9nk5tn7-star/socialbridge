@@ -1,5 +1,4 @@
 import clsx from "clsx";
-import Image from "next/image";
 import Link from "next/link";
 import { ActionButton } from "@/components/approval/parts";
 import { NEW_POST } from "@/components/editor/routes";
@@ -16,8 +15,8 @@ import {
 import { NetworkBadge } from "@/components/ui/NetworkBadge";
 import { NETWORK_LABEL } from "@/lib/domain";
 import type { ChartMetric, MetricTile, NetworkResults } from "@/lib/domain-results";
-import { BarChart, Card, ChartLegend, DeltaChip, FOCUS, PeriodSwitch } from "./parts";
-import { BRAND_RESULTS, RESULTS, RESULTS_COMPARE, RESULTS_METHOD, RESULTS_REPORT, withPeriod } from "./routes";
+import { BarChart, Card, ChartLegend, DeltaChip, FOCUS, PeriodSwitch, REELS_LABELS, Thumb } from "./parts";
+import { BRAND_RESULTS, RESULTS, RESULTS_COMPARE, RESULTS_METHOD, RESULTS_REPORT, networkQuery, withPeriod } from "./routes";
 
 /**
  * "19 / Výsledky" (Figma 4:20) with its states: "20 / Vývoj uložení" (4:21) charts the saves,
@@ -26,7 +25,9 @@ import { BRAND_RESULTS, RESULTS, RESULTS_COMPARE, RESULTS_METHOD, RESULTS_REPORT
 export function NetworkResultsView({ results, metric }: { results: NetworkResults; metric: ChartMetric }) {
   const { period } = results;
   const chart = results.charts[metric];
-  const metricQuery: Record<string, string> = metric === "ulozeni" ? { metrika: "ulozeni" } : {};
+  const net = networkQuery(results.network);
+  const metricQuery: Record<string, string> = { ...net, ...(metric === "ulozeni" ? { metrika: "ulozeni" } : {}) };
+  const labels = results.labels ?? REELS_LABELS;
 
   return (
     <div className="relative h-[847px]">
@@ -56,7 +57,7 @@ export function NetworkResultsView({ results, metric }: { results: NetworkResult
           hrefs={{ "7": withPeriod(RESULTS, "7", metricQuery), "28": withPeriod(RESULTS, "28", metricQuery) }}
         />
         <ActionButton
-          href={withPeriod(RESULTS_REPORT, period)}
+          href={withPeriod(RESULTS_REPORT, period, net)}
           tone="primary"
           bold
           raised
@@ -76,7 +77,7 @@ export function NetworkResultsView({ results, metric }: { results: NetworkResult
             active={tile.chart === metric}
             href={
               tile.chart
-                ? withPeriod(RESULTS, period, tile.chart === "ulozeni" ? { metrika: "ulozeni" } : {})
+                ? withPeriod(RESULTS, period, { ...net, ...(tile.chart === "ulozeni" ? { metrika: "ulozeni" } : {}) })
                 : RESULTS_METHOD
             }
           />
@@ -115,12 +116,12 @@ export function NetworkResultsView({ results, metric }: { results: NetworkResult
           {results.tip.text}
         </p>
         <ActionButton
-          href={NEW_POST}
+          href={results.tip.action?.href ?? NEW_POST}
           tone="primary"
           icon={<PlusIcon />}
           className="absolute top-[213px] left-[22px] h-[47px] w-[254px]"
         >
-          Připravit další variantu
+          {results.tip.action?.label ?? "Připravit další variantu"}
         </ActionButton>
         <ActionButton
           href={results.tip.href}
@@ -138,13 +139,13 @@ export function NetworkResultsView({ results, metric }: { results: NetworkResult
           id="reels"
           className="absolute top-[19px] left-[23px] text-[20px] leading-[27px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink"
         >
-          Vybrané Reels
+          {labels.title}
         </h2>
         <p className="absolute top-[25px] left-[256px] text-[14px] leading-[19px] font-medium tracking-[-0.004em] whitespace-nowrap text-muted">
-          Podle míry uložení za prvních 72 hodin
+          {labels.note}
         </p>
         <ActionButton
-          href={RESULTS_COMPARE}
+          href={withPeriod(RESULTS_COMPARE, period, net)}
           tone="hint"
           icon={<CompareIcon />}
           className="absolute top-[13px] left-[1174px] h-[37px] w-[145px] rounded-[9px]"
@@ -156,9 +157,9 @@ export function NetworkResultsView({ results, metric }: { results: NetworkResult
             <tr className="h-[28px] align-top text-[13px] leading-[18px] font-semibold tracking-[-0.004em] text-muted">
               <th className="w-[449px] pl-[24px] font-semibold">Příspěvek</th>
               <th className="w-[235px] pl-px font-semibold">Vydáno</th>
-              <th className="w-[185px] pl-px font-semibold">Dosah</th>
-              <th className="w-[185px] pl-px font-semibold">Uložení</th>
-              <th className="pl-px font-semibold">Míra uložení</th>
+              <th className="w-[185px] pl-px font-semibold">{labels.columns[0]}</th>
+              <th className="w-[185px] pl-px font-semibold">{labels.columns[1]}</th>
+              <th className="pl-px font-semibold">{labels.columns[2]}</th>
             </tr>
           </thead>
           <tbody>
@@ -167,7 +168,7 @@ export function NetworkResultsView({ results, metric }: { results: NetworkResult
                 <td className="relative pl-[24px]">
                   <span className="absolute top-0 right-0 left-[23px] h-px bg-line" />
                   <Link href={post.href} className={clsx("flex items-center gap-[15px] rounded-[9px]", FOCUS)}>
-                    <Image src={post.image} alt="" width={60} height={44} className="h-11 w-[60px] rounded-[9px] object-cover" />
+                    <Thumb src={post.image} width={60} height={44} className="h-11 w-[60px] rounded-[9px]" />
                     <span className="font-bold text-ink group-hover:text-primary">{post.title}</span>
                   </Link>
                 </td>
@@ -201,6 +202,14 @@ export function NetworkResultsView({ results, metric }: { results: NetworkResult
             ))}
           </tbody>
         </table>
+        {results.top.length === 0 && (
+          <div className="absolute top-[96px] left-[23px] flex h-[150px] w-[1298px] flex-col items-center justify-center gap-2 rounded-[14px] bg-well text-center">
+            <p className="text-[17px] leading-[23px] font-bold tracking-[-0.014em] text-ink">Zatím tu nejsou žádné příspěvky s daty</p>
+            <p className="text-[15px] leading-[21px] font-medium tracking-[-0.014em] text-muted">
+              Po vydání příspěvku se tu objeví jeho dosah a výsledky za prvních 72 hodin.
+            </p>
+          </div>
+        )}
       </Card>
     </div>
   );

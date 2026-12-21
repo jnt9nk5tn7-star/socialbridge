@@ -50,7 +50,7 @@ function WorkspaceRow({ workspace, query }: { workspace: Workspace; query?: stri
       </ul>
       <span className="absolute" style={{ left: COLUMNS.role - 1 }}>
         <Chip tone="bg" className="w-[74px]">
-          <span className="sr-only">Moje role: </span>Vlastník
+          <span className="sr-only">Moje role: </span>{workspace.myRole ?? "Vlastník"}
         </Chip>
       </span>
       <Link
