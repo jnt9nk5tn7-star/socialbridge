@@ -1,13 +1,31 @@
-import { NextResponse } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * The admin needs no request proxy. This file exists so that Next.js, whose
- * workspace root is the repository root (outputFileTracingRoot), does not pick
- * up the app's ../src/proxy.ts and fail to resolve its dependencies.
+ * Refreshes the Supabase session cookie before pages render (Server Components
+ * cannot write cookies). It also keeps Next.js, whose workspace root is the
+ * repository root, from picking up the app's ../src/proxy.ts.
  */
-export function proxy() {
-  return NextResponse.next();
+export async function proxy(request: NextRequest) {
+  let response = NextResponse.next({ request });
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return response;
+  const supabase = createServerClient(url, key, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (list) => {
+        for (const { name, value } of list) request.cookies.set(name, value);
+        response = NextResponse.next({ request });
+        for (const { name, value, options } of list) response.cookies.set(name, value, options);
+      },
+    },
+  });
+  await supabase.auth.getUser();
+  return response;
 }
 
-// Matches no real route, so the proxy never runs.
-export const config = { matcher: ["/__no-proxy"] };
+export const config = {
+  // pages only: API routes check the session themselves, cron and intake use tokens
+  matcher: ["/((?!api/|_next/|favicon.ico).*)"],
+};

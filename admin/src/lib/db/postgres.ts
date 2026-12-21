@@ -26,7 +26,7 @@ let instance: Db | null = null;
 export function getDb(): Db {
   if (!instance) {
     // prepare: false keeps it compatible with the Supabase transaction pooler
-    instance = wrap(postgres(env().DATABASE_URL, { prepare: false, max: 5 }));
+    instance = wrap(postgres(env().databaseUrl, { prepare: false, max: 5 }));
   }
   return instance;
 }

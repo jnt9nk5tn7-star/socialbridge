@@ -22,11 +22,20 @@ npm run dev                  # http://localhost:3100
 
 Databázové schéma je v `../supabase/migrations/20261219200000_control_plane.sql` (schéma `control`). Admin se k němu připojuje přímo přes `DATABASE_URL`, schéma není vystavené přes Data API a role `anon` a `authenticated` k němu nemají přístup.
 
-Prvního admina je potřeba přidat ručně v SQL:
+Prvního admina založí proměnná `ADMIN_BOOTSTRAP_EMAILS`: dokud je `control.admin_users` prázdná, účet s tímto e-mailem se po přihlášení stane vlastníkem (zapíše se do auditu). Další adminy přidá vlastník, zatím v SQL:
 
 ```sql
 insert into control.admin_users (user_id, role) values ('<auth.users.id>', 'owner');
 ```
+
+## Rozhraní
+
+| Cesta | Co ukazuje |
+| --- | --- |
+| `/prihlaseni` | Přihlášení stejným účtem jako v aplikaci (e-mail a heslo), pak dvoufázové ověření TOTP; při prvním přihlášení se aplikace na ověřování spáruje přes QR kód |
+| `/` | Přehled instancí se stavem zdraví, upozorněními a tickety; pracovní prostory založené v aplikaci, které admin ještě nespravuje, jde tlačítkem **Převzít** zapsat jako sdílenou aktivní instanci; upozornění na chybějící `CRON_SECRET` a `CONTROL_SHARED_APP_TOKEN` |
+
+Bez `CRON_SECRET` odpovídají `/api/cron/*` 503, bez `CONTROL_SHARED_APP_TOKEN` přijímá intake jen tokeny dedikovaných instancí. Zbytek adminu funguje.
 
 ## Plánované úlohy
 
