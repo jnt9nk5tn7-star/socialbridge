@@ -32,14 +32,21 @@ const PERIODS = [
   { label: "7 dní", range: "5.–11. 12. oproti 28. 11. – 4. 12." },
 ];
 
-/** "24 / Jak číst výsledky" (Figma 4:25). */
-export function MethodView() {
+/** The same periods in a real workspace, where the dates move with today. */
+const LIVE_PERIODS = [
+  { label: "28 dní", range: "Posledních 28 dní oproti předchozím 28 dnům" },
+  { label: "7 dní", range: "Posledních 7 dní oproti předchozím 7 dnům" },
+];
+
+/** "24 / Jak číst výsledky" (Figma 4:25). `brand` is the real workspace; without it, the prototype's sample. */
+export function MethodView({ brand }: { brand?: string } = {}) {
+  const periods = brand ? LIVE_PERIODS : PERIODS;
   return (
     <>
       <ResultsHeader
         fallback={RESULTS}
         title="Jak číst výsledky"
-        subtitle="Instagram    /    Sever Outdoor    /    Modelová data"
+        subtitle={brand ? `${brand}    /    Výpočet metrik` : "Instagram    /    Sever Outdoor    /    Modelová data"}
         actions={
           <ActionButton href={RESULTS} tone="primary" bold raised icon={<ChartIcon />} className="mt-px h-11 w-[202px]">
             Zpět k výsledkům
@@ -106,9 +113,9 @@ export function MethodView() {
             Zdroj a období
           </h2>
           <p className="absolute top-[63px] left-[23px] text-[15px] leading-[21px] font-medium tracking-[-0.014em] whitespace-pre text-muted">
-            {"Ukázková data    /    15. 12. 2026 ve 12:00"}
+            {brand ? "Snímek po 72 hodinách od vydání" : "Ukázková data    /    15. 12. 2026 ve 12:00"}
           </p>
-          {PERIODS.map((period, i) => (
+          {periods.map((period, i) => (
             <div key={period.label}>
               <h3
                 className="absolute left-[23px] text-[15px] leading-[21px] font-bold tracking-[-0.014em] whitespace-nowrap text-ink"

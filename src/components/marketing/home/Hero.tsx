@@ -98,7 +98,7 @@ export function Hero() {
             href="/plan"
             className="web-intro absolute top-[452px] left-1/2 flex [--intro-o:0.88] [--intro-y:12px] h-[39px] w-[202px] -translate-x-1/2 items-center justify-center rounded-[18px] text-[15px] font-bold text-web-link-strong hover:underline focus-visible:outline-2 focus-visible:outline-primary"
           >
-            Spustit prototyp
+            Otevřít aplikaci
           </Link>
           <Link
             href="/ukazka"
@@ -143,7 +143,7 @@ export function Hero() {
             href="/plan"
             className="web-intro mt-[2px] flex h-9 w-[164px] [--intro-o:0.88] [--intro-y:12px] items-center justify-center rounded-[18px] text-[13px] font-bold text-web-link-strong"
           >
-            Spustit prototyp
+            Otevřít aplikaci
           </Link>
           <Link
             href="/ukazka"

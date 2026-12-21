@@ -110,7 +110,7 @@ export function Tour({ index }: { index: number }) {
               focus,
             )}
           >
-            Otevřít celý prototyp
+            Otevřít aplikaci
             <Arrow direction="up-right" className="size-[14px]" />
           </Link>
         </div>
@@ -161,7 +161,7 @@ export function Tour({ index }: { index: number }) {
               href="/plan"
               className={clsx("inline-flex h-10 items-center gap-[10px] rounded-md text-[14px] font-semibold tracking-[-0.011em] text-primary", focus)}
             >
-              Celý prototyp
+              Do aplikace
               <Arrow direction="up-right" className="size-[13px]" />
             </Link>
           </div>
