@@ -150,6 +150,8 @@ export function ButtonLink({
   return (
     <Link
       href={href}
+      // Auth pages flip the session; a prefetch made before that would be stale.
+      prefetch={false}
       className={clsx(
         "group flex h-[54px] w-full items-center justify-center gap-3 rounded-[14px] text-[16px] leading-[22px] font-bold tracking-[-0.01em] transition-[background-color,transform,translate,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-web-lift motion-reduce:hover:translate-y-0 xl:h-[58px] xl:text-[17px] xl:leading-[23px]",
         variant === "primary"
