@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { NetworkBadge } from "@/components/ui/NetworkBadge";
+import { ActionButton } from "@/components/settings/ActionButton";
 import { Btn, type ButtonTone, Card } from "@/components/settings/parts";
 import { NETWORK_LABEL } from "@/lib/domain";
 import type { SocialAccount } from "@/lib/domain-settings";
@@ -14,7 +15,22 @@ const BOX: Record<FlowTone, string> = {
   neutral: "bg-well text-muted",
 };
 
-type Action = { label: string; href: string; tone?: ButtonTone };
+/** A link, or a Server Function (live app: pause, resume). */
+type Action = { label: string; href: string; tone?: ButtonTone; action?: () => Promise<{ error: string } | void>; native?: boolean };
+
+function ActionBtn({ a, width, className }: { a: Action; width: number; className: string }) {
+  if (a.action)
+    return (
+      <ActionButton action={a.action} tone={a.tone ?? "primary"} height={49} width={width} className={className}>
+        {a.label}
+      </ActionButton>
+    );
+  return (
+    <Btn href={a.href} native={a.native} tone={a.tone ?? "primary"} height={49} width={width} className={className}>
+      {a.label}
+    </Btn>
+  );
+}
 
 export type StatusFlowProps = {
   account: SocialAccount;
@@ -73,12 +89,8 @@ export function StatusFlow({ account, crumb, title, chip, heading, text, box, se
             <p className="mt-4 text-[15px] leading-[21px] font-medium tracking-[-0.01em] whitespace-pre text-text">{box.text}</p>
           </div>
           <div className="absolute top-[557px] left-[29px] h-px w-[769px] bg-line" />
-          <Btn href={secondary.href} tone={secondary.tone ?? "outline-bold"} height={49} width={257} className="absolute top-[594px] left-[29px]">
-            {secondary.label}
-          </Btn>
-          <Btn href={primary.href} tone={primary.tone ?? "primary"} height={49} width={328} className="absolute top-[594px] left-[470px]">
-            {primary.label}
-          </Btn>
+          <ActionBtn a={{ ...secondary, tone: secondary.tone ?? "outline-bold" }} width={257} className="absolute top-[594px] left-[29px]" />
+          <ActionBtn a={primary} width={328} className="absolute top-[594px] left-[470px]" />
         </Card>
 
         <Card className="relative h-[691px] flex-1">

@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
+import { setPublishingPaused } from "@/app/(app)/nastaveni/actions";
 import { NETWORK_LOCATIVE } from "@/components/editor/routes";
+import { mainAccount, settingsSource } from "@/components/settings/source";
 import { NETWORK_LABEL, type Network } from "@/lib/domain";
-import { demoBrand, findAccount } from "@/lib/demo-settings";
 import { ACCOUNTS, accountHref, asNetwork } from "./parts";
 import { StatusFlow } from "./StatusFlow";
 
@@ -18,11 +19,12 @@ export type PauseStage = "confirm" | "paused" | "resume";
 /** "S15 / Pozastavit publikaci", "S16 / Publikace pozastavena" and "S20 / Obnovit publikaci". */
 export async function PausePage({ params, stage }: { params: Promise<{ sit: string }>; stage: PauseStage }) {
   const network = asNetwork((await params).sit);
-  const account = network && findAccount(network);
-  if (!network || !account) notFound();
+  if (!network) notFound();
+  const [account, source] = await Promise.all([mainAccount(network), settingsSource()]);
+  const live = !source.demo;
   const where = `${NETWORK_LABEL[network]}   /   ${account.brand}`;
   const steps = [
-    { title: "Profil značky", text: `Změna platí pouze pro ${MAIN_ACCOUNT[network]} značky ${demoBrand.name}.` },
+    { title: "Profil značky", text: `Změna platí pouze pro ${MAIN_ACCOUNT[network]} značky ${source.brand.name}.` },
     { title: "Schvalování", text: "Příprava a kontrola příspěvků zůstávají dostupné. Schválení nemění stav profilu." },
     { title: "Ruční kontrola", text: "Zmeškané příspěvky vyžadují nový termín. Po obnovení je zkontroluj v kalendáři." },
   ];
@@ -39,7 +41,12 @@ export async function PausePage({ params, stage }: { params: Promise<{ sit: stri
         text="Tým může dál chystat obsah a sledovat výsledky. Schválené příspěvky na tomto účtu se nevydají, dokud publikaci znovu nepovolíš."
         box={{ title: `Týká se pouze ${account.handle}`, text: where, tone: "danger" }}
         secondary={{ label: "Zrušit", href: accountHref(network) }}
-        primary={{ label: "Pozastavit publikaci", href: accountHref(network, "pozastaveno"), tone: "danger" }}
+        primary={{
+          label: "Pozastavit publikaci",
+          href: accountHref(network, "pozastaveno"),
+          tone: "danger",
+          action: live ? setPublishingPaused.bind(null, network, account.id, true) : undefined,
+        }}
       />
     );
   }
@@ -47,7 +54,7 @@ export async function PausePage({ params, stage }: { params: Promise<{ sit: stri
     return (
       <StatusFlow
         {...common}
-        listHref={`${ACCOUNTS}?pozastaveno=${network}`}
+        listHref={live ? ACCOUNTS : `${ACCOUNTS}?pozastaveno=${network}`}
         crumb="Vydání pozastaveno"
         title="Publikace je pozastavená"
         chip={{ label: "Pozastaveno", tone: "danger" }}
@@ -62,7 +69,7 @@ export async function PausePage({ params, stage }: { params: Promise<{ sit: stri
   return (
     <StatusFlow
       {...common}
-      listHref={`${ACCOUNTS}?pozastaveno=${network}`}
+      listHref={live ? ACCOUNTS : `${ACCOUNTS}?pozastaveno=${network}`}
       crumb="Obnovení publikace"
       title="Obnovit publikaci?"
       chip={{ label: "Pozastaveno", tone: "danger" }}
@@ -71,7 +78,11 @@ export async function PausePage({ params, stage }: { params: Promise<{ sit: stri
       box={{ title: "Povolíš budoucí vydávání", text: where, tone: "mint" }}
       secondary={{ label: "Zatím neobnovovat", href: accountHref(network, "pozastaveno") }}
       // A profile that needed renewal was renewed before it could be paused (S09/S10).
-      primary={{ label: "Obnovit publikaci", href: `${accountHref(network)}${findAccount(network)?.status === "renew" ? "?obnoveno=1" : ""}` }}
+      primary={{
+        label: "Obnovit publikaci",
+        href: `${accountHref(network)}${account.status === "renew" ? "?obnoveno=1" : ""}`,
+        action: live ? setPublishingPaused.bind(null, network, account.id, false) : undefined,
+      }}
     />
   );
 }

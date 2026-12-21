@@ -1,6 +1,23 @@
+import { Suspense } from "react";
+import { savePublishing } from "@/app/(app)/nastaveni/actions";
 import { CheckIcon } from "@/components/icons";
 import { Btn, PageHeader, SettingsTabs } from "@/components/settings/parts";
 import { PublishingRules } from "@/components/settings/PublishingRules";
+import { settingsSource } from "@/components/settings/source";
+import { getPublishingSettings } from "@/lib/data";
+
+async function Content() {
+  const source = await settingsSource();
+  if (source.demo) return <PublishingRules />;
+  const settings = await getPublishingSettings(source.workspaceId);
+  return (
+    <PublishingRules
+      initial={settings}
+      save={source.manager ? savePublishing : undefined}
+      example="Podívej se, jak se doporučení liší pro jednotlivé sítě při plánování nového příspěvku."
+    />
+  );
+}
 
 /** "N10 / Schvalování a publikace" (Figma 24:2871). */
 export default function PublishingPage() {
@@ -18,7 +35,9 @@ export default function PublishingPage() {
         }
       />
       <SettingsTabs active="publikovani" />
-      <PublishingRules />
+      <Suspense>
+        <Content />
+      </Suspense>
     </>
   );
 }

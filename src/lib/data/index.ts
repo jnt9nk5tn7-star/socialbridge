@@ -14,3 +14,4 @@ export * from "./workspaces";
 export * from "./editor";
 export * from "./results-screens";
 export * from "./library";
+export * from "./settings";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { ChartIcon, ClockIcon, TickCircleIcon } from "@/components/icons";
 import { Toggle } from "./Choice";
 import { ChatIcon, CompareIcon, InfoIcon } from "./icons";
@@ -19,9 +19,35 @@ const EVENTS: Event[] = [
 type Channel = "app" | "mail";
 
 /** "N11 / Moje upozornění": per-event switches for the app and e-mail, plus the review reminder. */
-export function NotificationSettings() {
-  const [state, setState] = useState(() => Object.fromEntries(EVENTS.map((e) => [e.key, { app: e.app, mail: e.mail }])));
-  const set = (key: string, channel: Channel, on: boolean) => setState((s) => ({ ...s, [key]: { ...s[key], [channel]: on } }));
+export type NotificationState = Record<string, { app: boolean; mail: boolean }>;
+
+export function NotificationSettings({
+  initial,
+  save,
+  reminder = "1 hodinu předem",
+}: {
+  initial?: NotificationState | null;
+  /** Live app: stores each change right away (a Server Function). */
+  save?: (state: NotificationState) => Promise<{ error: string } | void>;
+  /** The review reminder of the workspace ("1 hodinu předem"). */
+  reminder?: string;
+}) {
+  const [state, setState] = useState<NotificationState>(() => ({
+    ...Object.fromEntries(EVENTS.map((e) => [e.key, { app: e.app, mail: e.mail }])),
+    ...(initial ?? {}),
+  }));
+  const [error, setError] = useState<string | null>(null);
+  const [, start] = useTransition();
+  const set = (key: string, channel: Channel, on: boolean) => {
+    const next = { ...state, [key]: { ...state[key], [channel]: on } };
+    setState(next);
+    if (save)
+      start(async () => {
+        setError(null);
+        const result = await save(next);
+        if (result?.error) setError(result.error);
+      });
+  };
 
   return (
     <div className="mt-[30px]">
@@ -57,7 +83,7 @@ export function NotificationSettings() {
       <div className="relative mt-[19px] h-[97px] rounded-[15px] bg-hint">
         <ClockIcon size={23} className="absolute top-[35px] left-[23px] text-primary" />
         <p className="absolute top-[19px] left-[61px] text-[16px] leading-[22px] font-bold tracking-[-0.01em] text-ink">Připomínka před termínem schválení</p>
-        <p className="absolute top-[50px] left-[61px] text-[15px] leading-[21px] font-medium tracking-[-0.01em] text-text">1 hodinu předem</p>
+        <p className="absolute top-[50px] left-[61px] text-[15px] leading-[21px] font-medium tracking-[-0.01em] text-text">{error ?? reminder}</p>
         <Btn href="/nastaveni/publikovani" tone="outline" width={197} icon={<ClockIcon size={17} />} className="absolute top-[26px] right-[26px]">
           Změnit předstih
         </Btn>
