@@ -94,7 +94,11 @@ export function LiveBrief({
   function save(next: "editor" | "stay" | { leaveTo: string }) {
     setError(undefined);
     setSaved(false);
-    if (typeof next === "object" && !title.trim()) return router.push(next.leaveTo);
+    if (typeof next === "object" && !title.trim()) {
+      // An empty brief can leave as is; anything typed or uploaded needs a title to be saved first.
+      if (!brief.trim() && media.length === 0) return router.push(next.leaveTo);
+      return setError("Doplňte název příspěvku, ať se rozpracovaný koncept uloží.");
+    }
     startTransition(async () => {
       const result = await saveBriefAction(
         {
