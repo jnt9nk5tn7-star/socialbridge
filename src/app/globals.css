@@ -263,26 +263,6 @@ body {
   }
 }
 
-/* Results ("Výsledky"): bars of the previous period in the charts */
-:root {
-  --bar-previous: #e5dbd1;
-  --bar-median: #eca27e; /* "Medián 6 Reels" */
-}
-
-[data-theme="dark"] {
-  --bar-previous: #4d3a30;
-  --bar-median: #d49573; /* T05 "Medián 6 Reels" */
-}
-
-/* "Míra uložení / 7 Reels" in the plan's Instagram summary: the other Reels */
-:root {
-  --bar-reel: #e2c3b1;
-}
-
-[data-theme="dark"] {
-  --bar-reel: #5c4336;
-}
-
 /*
  * Presentation website, sign-in and inquiry (Figma page "Prezentační web").
  * Light values come from the design context; dark values were sampled
@@ -553,4 +533,24 @@ html.web-theme-switching .web-root .web-themed-night {
   .web-page-in {
     animation: none;
   }
+}
+
+/* Results ("Výsledky"): bars of the previous period in the charts */
+:root {
+  --bar-previous: #e5dbd1;
+  --bar-median: #eca27e; /* "Medián 6 Reels" */
+}
+
+[data-theme="dark"] {
+  --bar-previous: #4d3a30;
+  --bar-median: #d49573; /* T05 "Medián 6 Reels" */
+}
+
+/* "Míra uložení / 7 Reels" in the plan's Instagram summary: the other Reels */
+:root {
+  --bar-reel: #e2c3b1;
+}
+
+[data-theme="dark"] {
+  --bar-reel: #5c4336;
 }
