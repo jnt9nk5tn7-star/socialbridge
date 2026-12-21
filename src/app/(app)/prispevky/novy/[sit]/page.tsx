@@ -4,6 +4,7 @@ import { LiveVariant } from "@/components/editor/live/LiveVariant";
 import { loadLivePost, queryId } from "@/components/editor/live/load";
 import { LIVE } from "@/components/editor/live/shared";
 import { VariantEditor } from "@/components/editor/VariantEditor";
+import { aiTextsEnabled } from "@/lib/ai/captions";
 import { isDemoMode } from "@/lib/session";
 import { draftState, draftVariant, variantParams } from "./variant";
 
@@ -31,5 +32,5 @@ async function Content({ params, searchParams }: PageProps<"/prispevky/novy/[sit
   const wanted = queryId(query, "v");
   const variant = post.variants.find((v) => v.id === wanted) ?? post.variants.find((v) => v.network === sit);
   if (!variant) redirect(LIVE.brief(post.id));
-  return <LiveVariant key={variant.id} post={post} variantId={variant.id} author={author} approver={approver} />;
+  return <LiveVariant key={`${variant.id}:${variant.caption}`} post={post} variantId={variant.id} author={author} approver={approver} aiTexts={aiTextsEnabled()} />;
 }

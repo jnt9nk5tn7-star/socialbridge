@@ -5,7 +5,7 @@ import { LIVE } from "./shared";
 type Query = Record<string, string | string[] | undefined>;
 
 /**
- * Screens only the prototype has (time advice, prepared text versions, the demo publication
+ * Screens only the prototype has (the single-network time picker, the time review, the demo publication
  * day): a real post continues on the page that does the same job.
  */
 export async function LiveGo({ query, to, network }: { query: Query; to: "terms" | "variant" | "timeline"; network?: string }): Promise<null> {

@@ -6,7 +6,9 @@ import type { Step } from "../PostStepper";
 export const LIVE = {
   brief: (id?: string) => (id ? `/prispevky/novy?id=${id}` : "/prispevky/novy"),
   variant: (id: string, network: Network, variantId: string) => `/prispevky/novy/${network}?id=${id}&v=${variantId}`,
+  text: (id: string, network: Network, variantId: string) => `/prispevky/novy/${network}/text?id=${id}&v=${variantId}`,
   terms: (id: string) => `/prispevky/novy/terminy?id=${id}`,
+  why: (id: string, network: Network, variantId: string, date: string) => `/prispevky/novy/terminy/${network}/proc?id=${id}&v=${variantId}&d=${date}`,
   request: (id: string) => `/prispevky/novy/schvaleni?id=${id}`,
   scheduled: (id: string) => `/prispevky/novy/naplanovano?id=${id}`,
   timeline: (id: string) => `/prispevky/novy/osa?id=${id}`,

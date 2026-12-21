@@ -1,11 +1,17 @@
 "use server";
 
+import Anthropic from "@anthropic-ai/sdk";
 import { redirect } from "next/navigation";
+import { aiTextsEnabled, suggestCaptions } from "@/lib/ai/captions";
 import {
+  canEditContent,
+  chooseTextOption,
   createMediaUpload,
+  getBrandStyle,
   getEditorPost,
   registerMediaAsset,
   saveBrief,
+  saveTextOptions,
   saveTimes,
   saveVariant,
   schedulePost,
@@ -13,6 +19,7 @@ import {
   submitForApproval,
   type BriefInput,
 } from "@/lib/data";
+import type { TextOption } from "@/lib/domain";
 import type { PostFormatValue } from "@/lib/supabase/database.types";
 import { requireWorkspace } from "@/lib/session";
 
@@ -64,7 +71,7 @@ export async function saveBriefAction(input: Omit<BriefInput, "workspaceId">, ne
 /** "Uložit koncept" / "Vybrat termíny" (08, 09). */
 export async function saveVariantAction(
   input: { postId: string; variantId: string; caption: string; format: PostFormatValue; time: string },
-  next: "stay" | "terms" | { variantId: string; network: string },
+  next: "stay" | "terms" | "text" | { variantId: string; network: string },
 ): Promise<Result> {
   try {
     await saveVariant(input);
@@ -73,6 +80,11 @@ export async function saveVariantAction(
   }
   if (next === "stay") return;
   if (next === "terms") redirect(`/prispevky/novy/terminy?id=${input.postId}`);
+  if (next === "text") {
+    const post = await getEditorPost(input.postId);
+    const network = post?.variants.find((v) => v.id === input.variantId)?.network ?? "instagram";
+    redirect(`/prispevky/novy/${network}/text?id=${input.postId}&v=${input.variantId}`);
+  }
   redirect(`/prispevky/novy/${next.network}?id=${input.postId}&v=${next.variantId}`);
 }
 
@@ -118,4 +130,69 @@ export async function requestApprovalAction(input: {
     return failure(e, "Příspěvek se nepodařilo odeslat. Zkus to prosím znovu.");
   }
   redirect(`/prispevky/novy/naplanovano?id=${input.postId}`);
+}
+
+/**
+ * "Navrhnout texty" (18): Claude writes three captions for a variant from the brief, the photo and
+ * the brand's style. They are stored on the variant so the page shows them again later.
+ */
+export async function suggestTextsAction(input: { postId: string; variantId: string }): Promise<{ error: string } | { options: TextOption[] }> {
+  if (!aiTextsEnabled()) return { error: "Návrhy textů zatím nejsou zapnuté." };
+  const { workspace } = await requireWorkspace();
+  if (!canEditContent(workspace.role)) return { error: "Texty příspěvků upravují autoři a správci." };
+  try {
+    const post = await getEditorPost(input.postId);
+    const variant = post?.variants.find((v) => v.id === input.variantId);
+    if (!post || !variant || post.workspaceId !== workspace.id) return { error: "Příspěvek nenalezen." };
+    const style = await getBrandStyle(workspace.id);
+    const photo = post.media.find((m) => m.kind === "image" && m.url);
+    const options = await suggestCaptions({
+      brand: workspace.name,
+      style,
+      network: variant.network,
+      format: variant.format,
+      title: post.title,
+      brief: post.brief,
+      current: variant.caption,
+      others: post.variants.filter((v) => v.id !== variant.id).map((v) => ({ network: v.network, caption: v.caption })),
+      image: photo ? { url: photo.url, mimeType: photo.mimeType } : undefined,
+    });
+    await saveTextOptions(variant.id, options);
+    return { options };
+  } catch (e) {
+    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) {
+      return failure(e, "Návrhy textů teď nejdou: klíč ke Claude API v nastavení serveru není platný.");
+    }
+    if (e instanceof Anthropic.RateLimitError) return failure(e, "Návrhů je teď moc najednou. Zkus to prosím za minutu.");
+    return failure(e, "Návrhy se nepodařilo připravit. Zkus to prosím za chvíli znovu.");
+  }
+}
+
+/** "Použít …" (18): the chosen caption becomes the variant's text; back to the variant. */
+export async function chooseTextAction(input: { postId: string; variantId: string; optionId: string | null; text: string }): Promise<Result> {
+  let network: string;
+  try {
+    const post = await getEditorPost(input.postId);
+    const variant = post?.variants.find((v) => v.id === input.variantId);
+    if (!post || !variant) return { error: "Příspěvek nenalezen." };
+    const option = input.optionId ? variant.textOptions.find((o) => o.id === input.optionId) : null;
+    await chooseTextOption(variant.id, { id: option?.id ?? null, text: option?.text ?? input.text });
+    network = variant.network;
+  } catch (e) {
+    return failure(e, "Text se nepodařilo uložit. Zkus to prosím znovu.");
+  }
+  redirect(`/prispevky/novy/${network}?id=${input.postId}&v=${input.variantId}`);
+}
+
+/** "Použít 19:00" (O03, O04): the advised time for one network, then back to the times. */
+export async function applyAdvisedTimeAction(input: { postId: string; variantId: string; date: string; time: string }): Promise<Result> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !/^\d{2}:\d{2}$/.test(input.time)) return { error: "Neplatný termín." };
+  try {
+    const post = await getEditorPost(input.postId);
+    if (!post) return { error: "Příspěvek nenalezen." };
+    await saveTimes({ post, date: input.date, times: { [input.variantId]: input.time } });
+  } catch (e) {
+    return failure(e, "Čas se nepodařilo uložit. Zkus to prosím znovu.");
+  }
+  redirect(`/prispevky/novy/terminy?id=${input.postId}`);
 }
