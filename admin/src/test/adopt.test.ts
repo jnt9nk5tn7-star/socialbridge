@@ -37,7 +37,7 @@ describe("adopting app workspaces", () => {
       owner_email: "klara@example.com",
     });
     expect(await listUnmanagedWorkspaces(db)).toEqual([]);
-    expect(await listInstances(db, {})).toHaveLength(1);
+    expect(await listInstances(db, {})).toMatchObject([{ id: instance.id, has_data: false }]);
     const [log] = await db.query<{ action: string }>("select action from control.audit_log");
     expect(log.action).toBe("instance.adopt");
   });

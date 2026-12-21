@@ -38,7 +38,7 @@ export default async function Home() {
     ...r,
     health:
       r.status === "active"
-        ? healthColor(r.worst_severity ? [{ severity: r.worst_severity as AlertSeverity }] : [], true)
+        ? healthColor(r.worst_severity ? [{ severity: r.worst_severity as AlertSeverity }] : [], r.has_data)
         : "unknown",
   }));
   const openAlerts = rows.reduce((n, r) => n + r.open_alerts, 0);

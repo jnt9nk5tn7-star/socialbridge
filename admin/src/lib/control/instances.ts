@@ -39,13 +39,17 @@ export async function getInstance(db: Db, id: string): Promise<Instance | null> 
 export async function listInstances(
   db: Db,
   filter: { status?: InstanceStatus; mode?: DeploymentMode; q?: string },
-): Promise<(Instance & { open_alerts: number; worst_severity: string | null; open_tickets: number })[]> {
+): Promise<
+  (Instance & { open_alerts: number; worst_severity: string | null; open_tickets: number; has_data: boolean })[]
+> {
   return db.query(
     `select ${instanceColumns("i.")},
             (select count(*)::int from control.alerts a where a.instance_id = i.id and a.status <> 'resolved') as open_alerts,
             (select a.severity::text from control.alerts a where a.instance_id = i.id and a.status <> 'resolved'
               order by array_position(array['critical','warning','info']::text[], a.severity::text) limit 1) as worst_severity,
-            (select count(*)::int from control.tickets t where t.instance_id = i.id and t.status not in ('resolved','closed')) as open_tickets
+            (select count(*)::int from control.tickets t where t.instance_id = i.id and t.status not in ('resolved','closed')) as open_tickets,
+            (exists (select 1 from control.health_checks h where h.instance_id = i.id)
+              or exists (select 1 from control.instance_metrics m where m.instance_id = i.id)) as has_data
        from control.instances i
       where ($1::control.instance_status is null or i.status = $1::control.instance_status)
         and ($2::control.deployment_mode is null or i.deployment_mode = $2::control.deployment_mode)

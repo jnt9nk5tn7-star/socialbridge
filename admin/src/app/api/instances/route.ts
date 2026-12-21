@@ -22,7 +22,7 @@ export const GET = route(async (req) => {
     instances: rows.map((r) => ({
       ...r,
       health: r.status === "active"
-        ? healthColor(r.worst_severity ? [{ severity: r.worst_severity as AlertSeverity }] : [], true)
+        ? healthColor(r.worst_severity ? [{ severity: r.worst_severity as AlertSeverity }] : [], r.has_data)
         : "unknown",
     })),
   });
