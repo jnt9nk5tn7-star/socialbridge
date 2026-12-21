@@ -250,12 +250,15 @@ export function PeopleStep({ initial, live }: { initial: SetupState; live?: Live
         <p className="w-[660px] text-[16px] leading-[23px] font-medium text-text">
           Schvalovatel komentuje a schvaluje. Autor připravuje příspěvky. Ani jeden nemůže měnit tým nebo sociální profily.
         </p>
-        <Link
-          href={setupHref("/schvalovatel", state)}
-          className={clsx("mt-[6px] inline-block rounded-[6px] text-[16px] leading-[22px] font-bold text-primary hover:underline", FOCUS)}
-        >
-          Prohlédnout přístup schvalovatele
-        </Link>
+        {/* The prototype's sample approver (P08); a real setup has nobody invited yet. */}
+        {!live && (
+          <Link
+            href={setupHref("/schvalovatel", state)}
+            className={clsx("mt-[6px] inline-block rounded-[6px] text-[16px] leading-[22px] font-bold text-primary hover:underline", FOCUS)}
+          >
+            Prohlédnout přístup schvalovatele
+          </Link>
+        )}
         {!live && (
           <Link
             href={done([])}

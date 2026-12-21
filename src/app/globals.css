@@ -554,3 +554,21 @@ html.web-theme-switching .web-root .web-themed-night {
     animation: none;
   }
 }
+
+/*
+ * Fit to the window (src/lib/fit.ts): the 1440 px frames scale to the window's width.
+ * --z is the zoom in effect, for heights that follow the viewport inside a zoomed frame.
+ */
+html {
+  scrollbar-gutter: stable;
+}
+.fit-app {
+  --z: var(--fit-app, 1);
+  zoom: var(--z);
+}
+@media (min-width: 80rem) {
+  .fit-web {
+    --z: var(--fit-web, 1);
+    zoom: var(--z);
+  }
+}

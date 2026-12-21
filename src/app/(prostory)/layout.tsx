@@ -12,11 +12,11 @@ async function Nav() {
 /** The workspace overview (P01–P08) sits outside the app bar of a single workspace. */
 export default function WorkspacesLayout({ children }: LayoutProps<"/">) {
   return (
-    <>
+    <div className="fit-app flex flex-1 flex-col">
       <Suspense fallback={<WorkspaceNav user={{ name: "", initials: "" }} current="" />}>
         <Nav />
       </Suspense>
       <main className="mx-auto w-full max-w-[1440px] flex-1 pb-9">{children}</main>
-    </>
+    </div>
   );
 }

@@ -108,7 +108,7 @@ export function PublishingRules({
             {example}
           </p>
           <Btn href="/prispevky/novy/terminy" tone="outline" width={287} className="mt-[25px] ml-px" icon={<RightIcon />}>
-            Ukázka doporučených časů
+            {save || initial ? "Doporučené časy" : "Ukázka doporučených časů"}
           </Btn>
         </div>
       </div>
