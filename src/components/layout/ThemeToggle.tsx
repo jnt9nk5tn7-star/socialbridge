@@ -13,40 +13,24 @@ export function useTheme(): Theme {
   return useSyncExternalStore(subscribe, readTheme, () => "light");
 }
 
-/**
- * Light mode shows the small "Noc" pill next to the workspace,
- * dark mode shows the "Světlý režim" button next to Nastavení (both from the prototype).
- */
+/** Last item of the menu: switches between the light and the dark mode. */
 export function ThemeToggle({ className }: { className?: string }) {
   const theme = useTheme();
-
-  if (theme === "light") {
-    return (
-      <button
-        type="button"
-        onClick={() => applyTheme("dark")}
-        aria-label="Přepnout na tmavý režim"
-        className={clsx(
-          "flex h-8 w-[49px] shrink-0 items-center justify-center gap-1 rounded-[17px] border border-[#e5dbd4] bg-[#fff9f4] text-[12px] font-bold text-[#4a362e] transition-colors duration-200 hover:bg-[#fcede4] focus-visible:outline-2 focus-visible:outline-primary",
-          className,
-        )}
-      >
-        <span aria-hidden="true" className="size-[9px] rounded-full bg-[#4a362e]" />
-        Noc
-      </button>
-    );
-  }
-
+  const next = theme === "light" ? "dark" : "light";
   return (
     <button
       type="button"
-      onClick={() => applyTheme("light")}
+      onClick={() => applyTheme(next)}
       className={clsx(
-        "flex h-[38px] w-[123px] shrink-0 items-center justify-center rounded-[11px] border border-[#584b42] bg-[#302a26] text-[14px] leading-5 font-semibold text-[#ffba94] transition-colors duration-200 hover:bg-[#3a322d] focus-visible:outline-2 focus-visible:outline-primary",
+        "flex h-[38px] shrink-0 items-center justify-center gap-2 rounded-[11px] border px-3 text-[14px] leading-5 font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-primary",
+        theme === "light"
+          ? "border-[#e5dbd4] bg-[#fff9f4] text-[#4a362e] hover:bg-[#fcede4]"
+          : "border-[#584b42] bg-[#302a26] text-[#ffba94] hover:bg-[#3a322d]",
         className,
       )}
     >
-      Světlý režim
+      <span aria-hidden="true" className={clsx("size-[9px] rounded-full", theme === "light" ? "bg-[#4a362e]" : "bg-[#ffba94]")} />
+      {theme === "light" ? "Tmavý režim" : "Světlý režim"}
     </button>
   );
 }

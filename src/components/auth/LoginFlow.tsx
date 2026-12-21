@@ -13,6 +13,12 @@ function initials(name: string, email: string) {
   return (parts[0]?.[0] ?? email[0] ?? "?").toUpperCase();
 }
 
+/** Where to go after signing in: a path on this site from ?next=, otherwise the calendar. */
+function nextPath() {
+  const next = new URLSearchParams(window.location.search).get("next") ?? "";
+  return next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/plan";
+}
+
 /** 10 / Přihlášení and 18 / Přihlášení dokončeno. */
 export function LoginFlow() {
   const router = useRouter();
@@ -44,11 +50,15 @@ export function LoginFlow() {
     if (!client) return setError(NOT_CONFIGURED);
     setPending(true);
     const { data, error: signInError } = await client.auth.signInWithPassword({ email: email.trim(), password });
-    setPending(false);
-    if (signInError || !data.user) return setError(authErrorText(signInError));
+    if (signInError || !data.user) {
+      setPending(false);
+      return setError(authErrorText(signInError));
+    }
     setPassword("");
-    setUser({ name: String(data.user.user_metadata?.full_name ?? ""), email: data.user.email ?? email });
-    router.refresh();
+    // Straight into the app: the page that sent here (?next=) or the calendar.
+    // A full load, so the server sees the new session cookie instead of a
+    // route the client router fetched while still signed out.
+    window.location.assign(nextPath());
   }
 
   async function signOut() {
@@ -59,7 +69,7 @@ export function LoginFlow() {
   if (user) {
     return (
       <div className="xl:pb-[100px]">
-        <AuthHeading title="Jste přihlášeni">Vítejte zpět v pracovním prostoru Social Bridge.</AuthHeading>
+        <AuthHeading title="Přihlášení proběhlo">Vítej zpět v pracovním prostoru Social Bridge.</AuthHeading>
         <div className="mt-[43px] flex h-[92px] items-center gap-4 rounded-2xl border border-line bg-paper px-5 xl:mt-[73px] xl:h-[100px]">
           <span
             aria-hidden="true"
@@ -75,7 +85,7 @@ export function LoginFlow() {
         <ButtonLink href="/plan" className="mt-9 xl:mt-[45px]">
           Otevřít kalendář značky
         </ButtonLink>
-        <InfoRow className="mt-[14px] xl:mt-[13px]">Na tomto zařízení zůstanete přihlášeni.</InfoRow>
+        <InfoRow className="mt-[14px] xl:mt-[13px]">Na tomto zařízení přihlášení zůstane.</InfoRow>
         <PromptLink onClick={signOut} className="mt-6 xl:mt-[30px]">
           Odhlásit se a vrátit na web
         </PromptLink>
@@ -85,7 +95,7 @@ export function LoginFlow() {
 
   return (
     <form onSubmit={onSubmit} className="xl:pb-[68px]">
-      <AuthHeading title="Vítejte zpět">Přihlaste se ke svému pracovnímu prostoru.</AuthHeading>
+      <AuthHeading title="Vítej zpět">Přihlas se ke svému pracovnímu prostoru.</AuthHeading>
       <Field
         label="E-mail"
         type="email"
@@ -114,9 +124,9 @@ export function LoginFlow() {
       <SubmitButton pending={pending} pendingLabel="Přihlašuji…" className="mt-[30px] xl:mt-[39px]">
         Přihlásit se
       </SubmitButton>
-      <InfoRow className="mt-[14px]">Po přihlášení pokračujete do kalendáře značky.</InfoRow>
-      <PromptLink prompt="Ještě nemáte účet?" href="/registrace" className="mt-7 xl:mt-8">
-        Zaregistrujte se
+      <InfoRow className="mt-[14px]">Po přihlášení pokračuješ do kalendáře značky.</InfoRow>
+      <PromptLink prompt="Ještě nemáš účet?" href="/registrace" className="mt-7 xl:mt-8">
+        Zaregistruj se
       </PromptLink>
     </form>
   );

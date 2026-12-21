@@ -1,18 +1,29 @@
-import Image from "next/image";
 import { ActionButton } from "@/components/approval/parts";
 import { NEW_POST } from "@/components/editor/routes";
 import { ArrowUpRightIcon, InfoIcon, PlusIcon, TrendIcon } from "@/components/icons";
-import type { RankedPost } from "@/lib/domain-results";
-import { Card, ResultsHeader, ShareBar, ValueRow } from "./parts";
+import type { RankedPost, RankLabels } from "@/lib/domain-results";
+import { Card, REELS_LABELS, ResultsHeader, ShareBar, Thumb, ValueRow } from "./parts";
 import { RESULTS, RESULTS_METHOD } from "./routes";
 
 /** "21 / Porovnání obsahu" (Figma 4:22): three Reels side by side and what to try next. */
-export function CompareView({ posts, subtitle, next }: { posts: RankedPost[]; subtitle: string; next: string }) {
+export function CompareView({
+  posts,
+  subtitle,
+  next,
+  labels = REELS_LABELS,
+  back = RESULTS,
+}: {
+  posts: RankedPost[];
+  subtitle: string;
+  next: string;
+  labels?: RankLabels;
+  back?: string;
+}) {
   return (
     <>
       <ResultsHeader
-        fallback={RESULTS}
-        title="Porovnání Reels"
+        fallback={back}
+        title={labels.compareTitle}
         subtitle={subtitle}
         actions={
           <ActionButton href={RESULTS_METHOD} tone="outline" icon={<InfoIcon size={18} />} className="h-11 w-[194px]">
@@ -24,19 +35,18 @@ export function CompareView({ posts, subtitle, next }: { posts: RankedPost[]; su
       {/* Cards: y 200, 434 × 568, 21 px apart */}
       <div className="mt-[31px] flex gap-[21px]">
         {posts.map((post, i) => (
-          <Card key={post.id} as="article" shadow className="relative h-[568px] w-[434px] shrink-0">
-            <Image
+          <Card key={post.id} as="article" shadow className="relative h-[568px] min-w-0 flex-1">
+            <Thumb
               src={post.image}
-              alt=""
               width={404}
               height={196}
               priority
-              className="absolute top-[13px] left-[13px] h-[196px] w-[404px] rounded-[12px] object-cover"
+              className="absolute top-[13px] left-[13px] h-[196px] w-[calc(100%-26px)] rounded-[12px]"
             />
             {i === 0 && (
               <span className="absolute top-[27px] left-[26px] flex h-7 items-center gap-[6px] rounded-[9px] bg-[var(--apricot)] px-[10px] text-[12px] leading-[17px] font-bold tracking-[-0.004em] whitespace-nowrap text-espresso">
                 <TrendIcon />
-                Nejvyšší míra uložení
+                {`Nejvyšší ${labels.columns[2].toLowerCase()}`}
               </span>
             )}
             <h2 className="absolute top-[228px] left-[18px] text-[21px] leading-[29px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink">
@@ -45,26 +55,34 @@ export function CompareView({ posts, subtitle, next }: { posts: RankedPost[]; su
             <p className="absolute top-[264px] left-[18px] text-[14px] leading-[19px] font-medium tracking-[-0.004em] whitespace-nowrap text-muted">
               {post.published}
             </p>
-            <div className="absolute top-[307px] left-[18px] flex w-[394px] flex-col gap-[2px]">
-              <ValueRow label="Dosah" value={post.reach} />
-              <ValueRow label="Uložení" value={post.saves} />
-              <ValueRow label="Míra uložení" value={post.rate} accent />
+            <div className="absolute top-[307px] right-[22px] left-[18px] flex flex-col gap-[2px]">
+              <ValueRow label={labels.columns[0]} value={post.reach} />
+              <ValueRow label={labels.columns[1]} value={post.saves} />
+              <ValueRow label={labels.columns[2]} value={post.rate} accent />
             </div>
-            <ShareBar share={post.share} width={394} className="absolute top-[464px] left-[18px]" />
+            <ShareBar share={post.share} width="auto" className="absolute top-[464px] right-[22px] left-[18px]" />
             <ActionButton
               href={post.href}
               tone="hint"
               icon={<ArrowUpRightIcon size={18} />}
-              className="absolute top-[501px] left-[18px] h-11 w-[394px]"
+              className="absolute top-[501px] right-[22px] left-[18px] h-11"
             >
               Detail příspěvku
             </ActionButton>
           </Card>
         ))}
+        {posts.length === 0 && (
+          <Card as="div" className="flex h-[240px] w-full flex-col items-center justify-center gap-2 text-center">
+            <p className="text-[19px] leading-[26px] font-bold tracking-[-0.014em] text-ink">Zatím není co porovnat</p>
+            <p className="text-[15px] leading-[21px] font-medium tracking-[-0.014em] text-muted">
+              Porovnání se naplní, jakmile budou mít vydané příspěvky první data.
+            </p>
+          </Card>
+        )}
       </div>
 
       {/* "Test dalšího tématu": y 786 */}
-      <Card radius={18} className="relative mt-[18px] h-[129px] w-[1344px]" aria-labelledby="priste">
+      <Card radius={18} className="relative mt-[18px] h-[129px] w-full" aria-labelledby="priste">
         <h2
           id="priste"
           className="absolute top-[18px] left-[23px] text-[20px] leading-[27px] font-bold tracking-[-0.025em] whitespace-nowrap text-primary"
@@ -78,7 +96,7 @@ export function CompareView({ posts, subtitle, next }: { posts: RankedPost[]; su
           href={NEW_POST}
           tone="primary"
           icon={<PlusIcon />}
-          className="absolute top-[39px] left-[1054px] h-[47px] w-[262px]"
+          className="absolute top-[39px] right-[28px] h-[47px] w-[262px]"
         >
           Připravit další variantu
         </ActionButton>

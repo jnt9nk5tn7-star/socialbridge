@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { MountainIcon, PlusIcon } from "@/components/icons";
-import { demoBrand } from "@/lib/demo-settings";
+import type { BrandWorkspace } from "@/lib/domain-settings";
 import { Choice } from "./Choice";
 import { LayersIcon } from "./icons";
 import { Btn, Card } from "./parts";
 
-type Address = "ty" | "vy";
-type Tone = "friendly" | "factual" | "playful";
+export type Address = "ty" | "vy";
+export type Tone = "friendly" | "factual" | "playful";
 
 const ADDRESS: { value: Address; label: string }[] = [
   { value: "ty", label: "Tykání" },
@@ -40,9 +40,37 @@ const SAMPLES: Record<Tone, Record<Address, string>> = {
 const label = <T extends string>(options: { value: T; label: string }[], value: T) => options.find((o) => o.value === value)!.label;
 
 /** "N12 / Profil značky": communication style with a live sample and the brand's networks. */
-export function BrandProfile() {
-  const [address, setAddress] = useState<Address>("ty");
-  const [tone, setTone] = useState<Tone>("friendly");
+export function BrandProfile({
+  brand,
+  networks = "Instagram, Facebook, LinkedIn a TikTok",
+  initial = { address: "ty", tone: "friendly" },
+  save,
+}: {
+  brand: BrandWorkspace;
+  networks?: string;
+  initial?: { address: Address; tone: Tone };
+  /** Live app: stores each change right away (a Server Function). */
+  save?: (style: { address: Address; tone: Tone }) => Promise<{ error: string } | void>;
+}) {
+  const [address, setAddressState] = useState<Address>(initial.address);
+  const [tone, setToneState] = useState<Tone>(initial.tone);
+  const [error, setError] = useState<string | null>(null);
+  const [, start] = useTransition();
+  const store = (next: { address: Address; tone: Tone }) =>
+    save &&
+    start(async () => {
+      setError(null);
+      const result = await save(next);
+      if (result?.error) setError(result.error);
+    });
+  const setAddress = (value: Address) => {
+    setAddressState(value);
+    store({ address: value, tone });
+  };
+  const setTone = (value: Tone) => {
+    setToneState(value);
+    store({ address, tone: value });
+  };
 
   return (
     <div className="mt-[30px] flex gap-5">
@@ -52,9 +80,9 @@ export function BrandProfile() {
             <MountainIcon size={43} strokeWidth={1.54} />
           </span>
           <div className="ml-6 pt-2">
-            <p className="text-[23px] leading-[32px] font-bold tracking-[-0.023em] text-ink">{demoBrand.name}</p>
+            <p className="text-[23px] leading-[32px] font-bold tracking-[-0.023em] text-ink">{brand.name}</p>
             <p className="mt-[7px] pl-px text-[16px] leading-[22px] font-medium tracking-[-0.01em] whitespace-pre text-muted">
-              {`${demoBrand.language}    /    ${demoBrand.timezone}`}
+              {`${brand.language}    /    ${brand.timezone}`}
             </p>
           </div>
         </div>
@@ -65,8 +93,11 @@ export function BrandProfile() {
         <p className="mt-[37px] text-[16px] leading-[22px] font-semibold tracking-[-0.01em] text-ink">Tón příspěvků</p>
         <Choice compact label="Tón příspěvků" className="mt-4" options={TONES} value={tone} onChange={setTone} />
         <div className="mt-[45px] h-px bg-line" />
-        <p className="mt-11 w-[644px] pl-px text-[16px] leading-[24px] font-medium tracking-[-0.01em] text-muted">
-          Nastavení pomáhá týmu držet jednotný styl. Rozpracované texty se automaticky nepřepisují.
+        <p
+          role={error ? "alert" : undefined}
+          className={`mt-11 w-[644px] pl-px text-[16px] leading-[24px] font-medium tracking-[-0.01em] ${error ? "text-[var(--state-changes-fg)]" : "text-muted"}`}
+        >
+          {error ?? "Nastavení pomáhá týmu držet jednotný styl. Rozpracované texty se automaticky nepřepisují."}
         </p>
       </Card>
 
@@ -84,7 +115,7 @@ export function BrandProfile() {
         </Card>
         <Card className="h-[228px] px-6 pt-[23px]">
           <h2 className="text-[20px] leading-[27px] font-bold tracking-[-0.023em] text-ink">Sociální sítě značky</h2>
-          <p className="mt-5 text-[16px] leading-[22px] font-medium tracking-[-0.01em] text-muted">Instagram, Facebook, LinkedIn a TikTok</p>
+          <p className="mt-5 text-[16px] leading-[22px] font-medium tracking-[-0.01em] text-muted">{networks}</p>
           <div className="mt-[49px] flex gap-[15px]">
             <Btn href="/nastaveni/site" tone="outline" height={48} width={238} icon={<LayersIcon size={17} />}>
               Spravovat profily

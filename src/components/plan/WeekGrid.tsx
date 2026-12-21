@@ -11,9 +11,9 @@ import { STATE_DOT } from "./PostCard";
  * a 65 px header with the date and weekday, posts as tall cards, "Volno" on empty days.
  * Columns follow the month grid: 191 px for Monday, 192 px with the line for the rest.
  */
-const COLUMNS = "grid-cols-7 xl:grid-cols-[191px_repeat(6,192px)]";
+const COLUMNS = "grid-cols-7";
 
-export function WeekGrid({ monday, today, posts }: { monday: Date; today: Date; posts: PlannedPost[] }) {
+export function WeekGrid({ monday, today, posts, canCreate = true }: { monday: Date; today: Date; posts: PlannedPost[]; canCreate?: boolean }) {
   const todayKey = toKey(today);
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   const sorted = [...posts].sort((a, b) => a.time.localeCompare(b.time));
@@ -55,14 +55,18 @@ export function WeekGrid({ monday, today, posts }: { monday: Date; today: Date; 
               </div>
             </div>
 
-            <div className="flex flex-col gap-[10px] pt-[13px] pb-5 pl-[9px]">
+            <div className="flex flex-col gap-[10px] px-[9px] pt-[13px] pb-5">
               {dayPosts.length > 0 ? (
                 dayPosts.map((post) => <WeekPostCard key={post.id} post={post} />)
+              ) : !canCreate || key < todayKey ? (
+                <p className="flex h-[54px] w-full items-center justify-center rounded-[11px] bg-[var(--week-card)] text-[13px] leading-[18px] font-medium tracking-[-0.005em] text-muted">
+                  Volno
+                </p>
               ) : (
                 <Link
                   href={`/prispevky/novy?datum=${key}`}
                   aria-label={`Volno, přidat příspěvek na ${date.getDate()}. ${date.getMonth() + 1}.`}
-                  className="ml-px flex h-[54px] w-[170px] items-center justify-center rounded-[11px] bg-[var(--week-card)] text-[13px] leading-[18px] font-medium tracking-[-0.005em] text-muted transition-colors duration-200 hover:bg-hint hover:text-on-hint focus-visible:outline-2 focus-visible:outline-primary"
+                  className="flex h-[54px] w-full items-center justify-center rounded-[11px] bg-[var(--week-card)] text-[13px] leading-[18px] font-medium tracking-[-0.005em] text-muted transition-colors duration-200 hover:bg-hint hover:text-on-hint focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   Volno
                 </Link>
@@ -75,33 +79,27 @@ export function WeekGrid({ monday, today, posts }: { monday: Date; today: Date; 
   );
 }
 
-/** A post in the week: 172 × 334 card, 158 × 211 photo, network and time, title, state. */
+/** A post in the week: a card as wide as the day, 3∶4 photo, network and time, title, state. */
 function WeekPostCard({ post }: { post: PlannedPost }) {
   return (
     <Link
       href={`/prispevky/${post.id}`}
       aria-label={`${post.title}, ${NETWORK_LABEL[post.network]}, ${post.time}, ${POST_STATE_LABEL[post.state]}`}
-      className="relative block h-[334px] w-[172px] shrink-0 rounded-[13px] bg-[var(--week-card)] transition-[filter] duration-200 hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-primary"
+      className="flex w-full min-w-0 flex-col rounded-[13px] bg-[var(--week-card)] p-[7px] pb-3 transition-[filter] duration-200 hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-primary"
     >
-      <Image
-        src={post.image}
-        alt=""
-        width={158}
-        height={211}
-        className="absolute top-[7px] left-[7px] h-[211px] w-[158px] rounded-[9px] object-cover"
-      />
-      <span className="absolute top-[232px] left-3 flex h-[22px] items-center gap-[7px]">
+      {post.image ? (
+        <Image src={post.image} alt="" width={240} height={320} className="aspect-[3/4] max-h-[240px] w-full rounded-[9px] object-cover" />
+      ) : (
+        <span aria-hidden="true" className="block aspect-[3/4] max-h-[240px] w-full rounded-[9px] bg-well" />
+      )}
+      <span className="mt-3 flex h-[22px] items-center gap-[7px] px-[5px]">
         <NetworkBadge network={post.network} size={19} />
         <span className="text-[14px] leading-[19px] font-semibold tracking-[-0.01em] text-text">{post.time}</span>
       </span>
-      <span className="absolute top-[265px] right-2 left-3 truncate text-[15px] leading-[21px] font-bold tracking-[-0.01em] text-ink">
-        {post.title}
-      </span>
-      <span className="absolute top-[294px] left-3 flex h-[22px] items-center gap-[6px]">
+      <span className="mt-2 truncate px-[5px] text-[15px] leading-[21px] font-bold tracking-[-0.01em] text-ink">{post.title}</span>
+      <span className="mt-1.5 flex h-[22px] items-center gap-[6px] px-[5px]">
         <span className="size-[7px] rounded-[3.5px]" style={{ background: STATE_DOT[post.state] }} />
-        <span className="text-[13px] leading-[18px] font-semibold tracking-[-0.005em] text-muted">
-          {POST_STATE_LABEL[post.state]}
-        </span>
+        <span className="text-[13px] leading-[18px] font-semibold tracking-[-0.005em] text-muted">{POST_STATE_LABEL[post.state]}</span>
       </span>
     </Link>
   );

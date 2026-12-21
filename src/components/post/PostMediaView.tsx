@@ -112,7 +112,12 @@ export function PostMediaView({
 
   return (
     <div className={clsx("@container relative overflow-hidden", className)} style={style}>
-      <Image src={media.src} alt="" fill sizes={sizes} priority={priority} className="object-cover" />
+      {/* Stored media come as signed URLs (valid for an hour): shown as they are, not through the optimizer. */}
+      {media.src ? (
+        <Image src={media.src} alt="" fill sizes={sizes} priority={priority} unoptimized={/^https?:/.test(media.src)} className="object-cover" />
+      ) : (
+        <div className="absolute inset-0 bg-well" />
+      )}
       {media.kind === "night" && (
         <div aria-hidden="true" className="absolute inset-0">
           <div className="absolute inset-0 bg-[var(--night)] opacity-52" />

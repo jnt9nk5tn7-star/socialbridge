@@ -17,15 +17,24 @@ const KIND: Record<Network, string> = {
  * "Dostupné sítě" of S02: a 386 × 199 card per network. A network just connected in this
  * flow shows the new profile and leads to its "Správa účtu" (S17).
  */
-export function NetworkPicker({ connected }: { connected?: { network: Network; profile: ProfileCandidate } }) {
+export function NetworkPicker({
+  connected,
+  startHref,
+}: {
+  connected?: { network: Network; profile: Pick<ProfileCandidate, "id" | "name"> };
+  /** Live app: the network's sign-in (an API route, so a plain link). Demo: the profile list. */
+  startHref?: (network: Network) => string;
+}) {
   return (
     <div className="mt-[39px] grid grid-cols-[386px_386px] gap-x-[15px] gap-y-[17px]">
       {NETWORKS.map((network) => {
         const done = network === connected?.network;
+        const href = done ? `${accountHref(network, "ucet")}?profil=${connected.profile.id}` : (startHref?.(network) ?? `${CONNECT}/${network}`);
+        const Anchor = !done && startHref ? "a" : Link;
         return (
-          <Link
+          <Anchor
             key={network}
-            href={done ? `${accountHref(network, "ucet")}?profil=${connected.profile.id}` : `${CONNECT}/${network}`}
+            href={href}
             className={clsx(
               "group relative h-[199px] rounded-[15px] border border-line transition-colors duration-200",
               done ? "bg-bg" : "bg-paper hover:border-[var(--choice-border)]",
@@ -47,7 +56,7 @@ export function NetworkPicker({ connected }: { connected?: { network: Network; p
                 +
               </span>
             )}
-          </Link>
+          </Anchor>
         );
       })}
     </div>

@@ -16,8 +16,11 @@ import {
   PageHeader,
   SettingsTabs,
 } from "@/components/settings/parts";
-import { ROLE_LABEL } from "@/lib/domain-settings";
-import { demoBrand, demoTeam } from "@/lib/demo-settings";
+import Link from "next/link";
+import { FOCUS } from "@/components/settings/parts";
+import { BrandSubtitle } from "@/components/settings/BrandSubtitle";
+import { getInvitations, getTeam, settingsSource } from "@/components/settings/source";
+import { ROLE_LABEL, type TeamMember } from "@/lib/domain-settings";
 
 /**
  * "N02 / Uživatelé" (Figma 24:2863). After "Pozastavit přístup" (N08) the member comes back
@@ -30,7 +33,7 @@ export default function UsersPage({
     <>
       <PageHeader
         title="Uživatelé a role"
-        subtitle={`${demoBrand.name}   /   Přístup kolegů k obsahu a účtům značky`}
+        subtitle={<BrandSubtitle text="Přístup kolegů k obsahu a účtům značky" />}
         back="/nastaveni"
         actionsTop={9}
         actions={
@@ -44,15 +47,9 @@ export default function UsersPage({
             >
               Porovnat role
             </Btn>
-            <Btn
-              href="/nastaveni/uzivatele/pozvat"
-              tone="primary"
-              height={43}
-              width={198}
-              icon={<PlusIcon size={17} />}
-            >
-              Pozvat uživatele
-            </Btn>
+            <Suspense>
+              <InviteButton />
+            </Suspense>
           </>
         }
       />
@@ -71,7 +68,7 @@ export default function UsersPage({
               </th>
             </tr>
           </thead>
-          <Suspense fallback={<Rows />}>
+          <Suspense>
             {searchParams.then((q) => (
               <Rows
                 paused={
@@ -81,12 +78,9 @@ export default function UsersPage({
             ))}
           </Suspense>
         </table>
-        <div className="mt-[9px] flex h-[69px] items-center gap-3 rounded-[13px] bg-well px-[17px] text-muted">
-          <SendIcon />
-          <span className="text-[15px] leading-[21px] font-semibold tracking-[-0.01em]">
-            Žádné nevyřízené pozvánky
-          </span>
-        </div>
+        <Suspense>
+          <Invitations />
+        </Suspense>
       </Card>
 
       <div className="mt-5 flex h-[93px] items-center rounded-[16px] bg-hint pr-[28px] pl-[23px]">
@@ -109,10 +103,47 @@ export default function UsersPage({
   );
 }
 
-function Rows({ paused }: { paused?: string }) {
+async function Invitations() {
+  const invitations = await getInvitations();
+  if (!invitations.length) {
+    return (
+      <div className="mt-[9px] flex h-[69px] items-center gap-3 rounded-[13px] bg-well px-[17px] text-muted">
+        <SendIcon />
+        <span className="text-[15px] leading-[21px] font-semibold tracking-[-0.01em]">
+          Žádné nevyřízené pozvánky
+        </span>
+      </div>
+    );
+  }
+  return (
+    <ul className="mt-[9px] flex flex-col gap-2">
+      {invitations.map((inv) => (
+        <li key={inv.id}>
+          <Link
+            href={`/nastaveni/uzivatele/pozvanka?id=${inv.id}`}
+            className={`flex h-[69px] items-center gap-3 rounded-[13px] bg-well px-[17px] text-muted transition-colors duration-200 hover:bg-hint ${FOCUS}`}
+          >
+            <SendIcon />
+            <span className="text-[15px] leading-[21px] font-semibold tracking-[-0.01em] text-ink">{inv.name}</span>
+            <span className="text-[14px] leading-[19px] font-medium tracking-[-0.01em]">{inv.email}</span>
+            <span className="ml-auto flex items-center gap-4">
+              <Chip tone="sand">Čeká na přijetí</Chip>
+              <span className="text-[14px] leading-[19px] font-bold tracking-[-0.01em] whitespace-pre text-primary">{"Spravovat  →"}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function Rows({ paused }: { paused?: string }) {
+  const [team, source] = await Promise.all([getTeam(), settingsSource()]);
+  const isPaused = (m: TeamMember) => (source.demo ? paused === m.id : m.status === "paused");
+  const canEdit = (m: TeamMember) => source.manager && !("owner" in m && m.owner);
   return (
     <tbody>
-      {demoTeam.map((m) => (
+      {team.map((m) => (
         <tr key={m.id} className="h-[92px] border-t border-line">
           <td>
             <div className="flex items-center gap-[15px] pl-px">
@@ -128,13 +159,13 @@ function Rows({ paused }: { paused?: string }) {
             </div>
           </td>
           <td className="text-[16px] leading-[22px] font-semibold tracking-[-0.01em] text-ink">
-            {ROLE_LABEL[m.role]}
+            {"owner" in m && m.owner ? "Vlastník" : ROLE_LABEL[m.role]}
           </td>
           <td className="text-[16px] leading-[22px] font-medium tracking-[-0.01em] text-text">
             {networkList(m.networks)}
           </td>
           <td>
-            {paused === m.id ? (
+            {isPaused(m) ? (
               <Chip tone="danger">Pozastaveno</Chip>
             ) : (
               <Chip tone="mint">Aktivní</Chip>
@@ -152,10 +183,10 @@ function Rows({ paused }: { paused?: string }) {
               >
                 Moje upozornění
               </Btn>
-            ) : (
+            ) : canEdit(m) && (
               <Btn
                 href={
-                  paused === m.id
+                  isPaused(m)
                     ? `/nastaveni/uzivatele/${m.id}/obnovit`
                     : `/nastaveni/uzivatele/${m.id}`
                 }
@@ -171,5 +202,15 @@ function Rows({ paused }: { paused?: string }) {
         </tr>
       ))}
     </tbody>
+  );
+}
+
+/** "Pozvat uživatele": only the owner and admins invite. */
+async function InviteButton() {
+  if (!(await settingsSource()).manager) return null;
+  return (
+    <Btn href="/nastaveni/uzivatele/pozvat" tone="primary" height={43} width={198} icon={<PlusIcon size={17} />}>
+      Pozvat uživatele
+    </Btn>
   );
 }

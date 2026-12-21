@@ -9,7 +9,7 @@ import { Card, FOCUS, ResultsHeader } from "./parts";
 import { RESULTS, RESULTS_COMPARE, RESULTS_METHOD } from "./routes";
 
 /** "22 / Ráno na hřebeni" (Figma 4:23): the post as published and its first 72 hours. */
-export function PostResultView({ result }: { result: PostResult }) {
+export function PostResultView({ result, compare = RESULTS_COMPARE }: { result: PostResult; compare?: string }) {
   return (
     <>
       <ResultsHeader
@@ -18,7 +18,7 @@ export function PostResultView({ result }: { result: PostResult }) {
         subtitle={result.subtitle}
         actions={
           <>
-            <ActionButton href={RESULTS_COMPARE} tone="outline" icon={<CompareIcon />} className="mt-px h-11 w-[155px]">
+            <ActionButton href={compare} tone="outline" icon={<CompareIcon />} className="mt-px h-11 w-[155px]">
               Porovnat
             </ActionButton>
             <ActionButton href={NEW_POST} tone="primary" bold raised icon={<PlusIcon />} className="mt-px -ml-px h-11 w-[266px]">
@@ -42,7 +42,7 @@ export function PostResultView({ result }: { result: PostResult }) {
         </div>
 
         {/* "Výkon za 72 hodin": x 564 */}
-        <Card shadow className="absolute top-0 left-[516px] h-[475px] w-[828px]" aria-labelledby="vykon">
+        <Card shadow className="absolute top-0 right-0 left-[516px] h-[475px]" aria-labelledby="vykon">
           <h2
             id="vykon"
             className="absolute top-[22px] left-[24px] text-[20px] leading-[27px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink"
@@ -50,14 +50,14 @@ export function PostResultView({ result }: { result: PostResult }) {
             Prvních 72 hodin
           </h2>
           {result.complete && (
-            <span className="absolute top-[22px] left-[640px] flex h-7 items-center gap-[6px] rounded-[9px] bg-mint px-[10px] text-[12px] leading-[17px] font-bold tracking-[-0.004em] whitespace-nowrap text-green">
+            <span className="absolute top-[22px] right-[24px] flex h-7 items-center gap-[6px] rounded-[9px] bg-mint px-[10px] text-[12px] leading-[17px] font-bold tracking-[-0.004em] whitespace-nowrap text-green">
               <SmallTickIcon size={14} />
               Data kompletní
             </span>
           )}
-          <dl className="absolute top-[80px] left-[24px] flex gap-[13px]">
+          <dl className="absolute top-[80px] right-[24px] left-[24px] flex gap-[13px]">
             {result.metrics.map((metric) => (
-              <div key={metric.label} className="relative h-[97px] w-[250px] rounded-[14px] bg-well whitespace-nowrap">
+              <div key={metric.label} className="relative h-[97px] min-w-0 flex-1 rounded-[14px] bg-well whitespace-nowrap">
                 <dt className="absolute top-[13px] left-[17px] text-[14px] leading-[19px] font-semibold tracking-[-0.004em] text-muted">
                   {metric.label}
                 </dt>
@@ -80,14 +80,14 @@ export function PostResultView({ result }: { result: PostResult }) {
                 >
                   {row.label}
                 </span>
-                <span className="absolute left-[194px] h-[15px] w-[487px] rounded-[5px] bg-well" style={{ top: top + 3 }}>
+                <span className="absolute right-[150px] left-[194px] h-[15px] rounded-[5px] bg-well" style={{ top: top + 3 }}>
                   <span
                     className={clsx("absolute inset-y-0 left-0 rounded-[5px]", row.median ? "bg-[var(--bar-median)]" : "bg-primary")}
-                    style={{ width: Math.round(487 * row.share) }}
+                    style={{ width: `${Math.round(row.share * 1000) / 10}%` }}
                   />
                 </span>
                 <span
-                  className="absolute left-[720px] text-[17px] leading-[23px] font-bold tracking-[-0.014em] whitespace-nowrap text-ink"
+                  className="absolute right-[24px] w-[106px] text-[17px] leading-[23px] font-bold tracking-[-0.014em] whitespace-nowrap text-ink"
                   style={{ top: top - 2 }}
                 >
                   {row.value}
@@ -95,7 +95,7 @@ export function PostResultView({ result }: { result: PostResult }) {
               </div>
             );
           })}
-          <span className="absolute top-[376px] left-[24px] h-px w-[776px] bg-line" />
+          <span className="absolute top-[376px] right-[24px] left-[24px] h-px bg-line" />
           <p className="absolute top-[403px] left-[24px] text-[15px] leading-[21px] font-semibold tracking-[-0.014em] whitespace-nowrap text-text">
             {result.benchmark.note}
           </p>
@@ -103,14 +103,14 @@ export function PostResultView({ result }: { result: PostResult }) {
             href={RESULTS_METHOD}
             tone="hint"
             icon={<InfoIcon size={18} />}
-            className="absolute top-[397px] left-[653px] h-9 w-[147px] rounded-[9px]"
+            className="absolute top-[397px] right-[24px] h-9 w-[147px] rounded-[9px]"
           >
             Metodika
           </ActionButton>
         </Card>
 
         {/* "Další test": y 693 */}
-        <Card radius={18} className="absolute top-[494px] left-[516px] h-[219px] w-[828px]" aria-labelledby="dalsi-test">
+        <Card radius={18} className="absolute top-[494px] right-0 left-[516px] h-[219px]" aria-labelledby="dalsi-test">
           <p className="absolute top-[20px] left-[24px] text-[12px] leading-[17px] font-bold tracking-[0.08em] whitespace-nowrap text-primary">
             DALŠÍ TEST
           </p>
@@ -120,7 +120,7 @@ export function PostResultView({ result }: { result: PostResult }) {
           >
             {result.next.title}
           </h2>
-          <p className="absolute top-[103px] left-[24px] w-[742px] text-[16px] leading-[24px] font-medium tracking-[-0.014em] text-text">
+          <p className="absolute top-[103px] right-[24px] left-[24px] text-[16px] leading-[24px] font-medium tracking-[-0.014em] text-text">
             {result.next.text}
           </p>
           <Link

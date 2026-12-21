@@ -1,3 +1,4 @@
+import { NETWORKS, type Network } from "@/lib/domain";
 import type { ChartMetric, ResultPeriod } from "@/lib/domain-results";
 
 /** "19 / Výsledky" of a network; ?obdobi=7 and ?metrika=ulozeni pick 28, 20 and 43. */
@@ -30,4 +31,13 @@ export function readChartMetric(value: unknown): ChartMetric {
 export function withPeriod(path: string, period: ResultPeriod, extra: Record<string, string> = {}) {
   const query = new URLSearchParams({ ...(period === "7" ? { obdobi: "7" } : {}), ...extra }).toString();
   return query ? `${path}?${query}` : path;
+}
+
+/** ?sit=facebook: the network a results page shows; Instagram (the pilot) needs no parameter. */
+export function networkQuery(network: Network): Record<string, string> {
+  return network === "instagram" ? {} : { sit: network };
+}
+
+export function readNetwork(value: unknown): Network | undefined {
+  return (NETWORKS as readonly string[]).includes(String(value)) ? (value as Network) : undefined;
 }

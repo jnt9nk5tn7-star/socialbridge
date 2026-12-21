@@ -36,7 +36,7 @@ export function Results() {
             <Serif className="-mt-[15px] text-[75px] leading-[95px] text-web-apricot">zopakovat?</Serif>
           </h2>
           <p className="absolute top-[354px] left-[3px] w-[480px] text-[19px] leading-[29px] font-medium tracking-[-0.016em] text-web-dark-body">
-            Po 72 hodinách porovnáte uložení a prokliky s podobnými příspěvky. Uvidíte, co stojí za to zkusit v příští
+            Po 72 hodinách porovnáš uložení a prokliky s podobnými příspěvky. Uvidíš, co stojí za to zkusit v příští
             kampani.
           </p>
           <div className="absolute top-[487px] left-[3px]">
@@ -61,7 +61,7 @@ export function Results() {
             Co zopakovat příště?
           </h2>
           <p className="mt-5 text-[16px] leading-6 font-medium tracking-[-0.016em] text-web-dark-body">
-            Po 72 hodinách porovnáte uložení a prokliky s podobnými příspěvky.
+            Po 72 hodinách porovnáš uložení a prokliky s podobnými příspěvky.
           </p>
           <div className="mt-8 w-full max-w-[342px] overflow-hidden rounded-[11px]">
             <ThemedImage name="m-vysledky" alt="" width={342} height={259} className="h-auto w-full" />
@@ -82,17 +82,17 @@ export function Results() {
 const ROLES = [
   {
     title: "Marketingové týmy",
-    body: "Při plánování vidíte volná místa i rozpracované příspěvky. Každý ví, co má připravit a do kdy.",
+    body: "Při plánování vidíš volná místa i rozpracované příspěvky. Každý ví, co má připravit a do kdy.",
     link: { href: "/ukazka", label: "Prohlédnout kalendář" },
   },
   {
     title: "Agentury",
-    body: "Přidělte kolegům a klientům přístup jen k vybraným profilům. Připomínky zůstanou u správné verze obsahu.",
+    body: "Přiděl kolegům a klientům přístup jen k vybraným profilům. Připomínky zůstanou u správné verze obsahu.",
     link: { href: "/ukazka/schvaleni", label: "Projít schvalování" },
   },
   {
     title: "Vedoucí marketingu",
-    body: "Porovnejte výsledek kampaně s podobnými příspěvky. Při další poradě víte, kterému formátu dát prostor.",
+    body: "Porovnej výsledek kampaně s podobnými příspěvky. Při další poradě víš, kterému formátu dát prostor.",
     link: { href: "/ukazka/vysledky", label: "Podívat se na výsledky" },
   },
 ];
@@ -107,7 +107,7 @@ export function ForWhom() {
           <Serif className="-mt-[19px] text-[75px] leading-[94px]">různé role.</Serif>
         </h2>
         <p className="absolute top-[339px] left-[3px] w-[386px] text-[19px] leading-[29px] font-medium tracking-[-0.016em] text-web-body">
-          Každému v týmu můžete dát přístup jen k účtům a úkolům, které má na starosti.
+          Každému v týmu můžeš dát přístup jen k účtům a úkolům, které má na starosti.
         </p>
         <WebButton
           href="/registrace"
@@ -194,10 +194,10 @@ export function Pricing() {
           <Eyebrow className="absolute top-[75px] left-[68px]">Roční předplatné</Eyebrow>
           <h2 id="predplatne-title" className="absolute top-[127px] left-[66px] whitespace-nowrap">
             <span className="block text-[61px] leading-[77px] font-bold tracking-[-0.045em] text-ink">Nabídka pro</span>
-            <Serif className="-mt-[17px] text-[78px] leading-[98px]">váš tým.</Serif>
+            <Serif className="-mt-[17px] text-[78px] leading-[98px]">tvůj tým.</Serif>
           </h2>
           <p className="absolute top-[308px] left-[70px] w-[470px] text-[19px] leading-[29px] font-medium tracking-[-0.016em] text-web-body">
-            Kolik lidí bude připravovat příspěvky a kolik profilů spravujete? Podle toho vám připravíme nabídku na rok.
+            Kolik lidí bude připravovat příspěvky a kolik profilů spravuješ? Podle toho ti připravíme nabídku na rok.
           </p>
           <div className="absolute top-12 left-[637px] h-[460px] w-[597px] rounded-[28px] bg-web-raised shadow-web-soft">
             <p className="absolute top-[35px] left-[34px] text-[34px] leading-[43px] font-bold tracking-[-0.045em] text-ink">
@@ -240,7 +240,7 @@ export function Pricing() {
           <Eyebrow>Roční předplatné</Eyebrow>
           <h2 className="mt-5 -ml-[2px] text-[37px] leading-[47px] font-bold tracking-[-0.045em] text-ink">Cena na vyžádání</h2>
           <p className="mt-5 text-[16px] leading-6 font-medium tracking-[-0.016em] text-web-body">
-            Nabídku na 12 měsíců připravíme podle počtu profilů a velikosti vašeho týmu.
+            Nabídku na 12 měsíců připravíme podle počtu profilů a velikosti tvého týmu.
           </p>
           <div className="mt-[37px] -mx-[3px] rounded-[22px] bg-web-raised px-[15px] pt-5 pb-6 shadow-web-soft">
             <ul className="flex flex-col gap-[15px] px-[2px]">
@@ -269,7 +269,7 @@ export function Pricing() {
 const FAQ = [
   {
     q: "Které sítě můžeme připojit?",
-    a: "Instagram, Facebook, LinkedIn a TikTok. V nastavení vyberete profil a určíte, kdo na něm smí pracovat.",
+    a: "Instagram, Facebook, LinkedIn a TikTok. V nastavení vybereš profil a určíš, kdo na něm smí pracovat.",
   },
   {
     q: "Co když má klient připomínku jen k jedné síti?",
@@ -277,7 +277,7 @@ const FAQ = [
   },
   {
     q: "Jak vzniká doporučení času?",
-    a: "Porovnáváme historii stejného profilu, formát a den v týdnu. U návrhu uvidíte počet srovnatelných příspěvků i výsledky podle hodin. Čas lze změnit.",
+    a: "Porovnáváme historii stejného profilu, formát a den v týdnu. U návrhu uvidíš počet srovnatelných příspěvků i výsledky podle hodin. Čas lze změnit.",
   },
   {
     q: "Musím se pro cenovou nabídku registrovat?",
@@ -285,7 +285,7 @@ const FAQ = [
   },
   {
     q: "Objednám registrací roční předplatné?",
-    a: "Registrací si vytvoříte účet. Roční předplatné řešíte samostatně na základě individuální nabídky.",
+    a: "Registrací si vytvoříš účet. Roční předplatné řešíš samostatně na základě individuální nabídky.",
   },
 ];
 
@@ -345,10 +345,10 @@ export function FinalCta() {
         />
         <div className="relative flex flex-col items-center pt-[72px]">
           <h2 id="cta-title" className="text-[72px] leading-[88px] font-bold tracking-[-0.05em] whitespace-nowrap text-ink">
-            Co vydáte příště?
+            Co vydáš příště?
           </h2>
           <p className="mt-6 text-[21px] leading-[27px] font-medium tracking-[-0.017em] text-web-body">
-            Projděte si celý postup nebo si nechte připravit nabídku.
+            Projdi si celý postup nebo si nech připravit nabídku.
           </p>
           <div className="mt-14 flex gap-[17px]">
             <WebButton href="/poptavka" arrow className="h-[60px] w-[246px] rounded-[17px] text-[18px] leading-[23px]">
@@ -369,7 +369,7 @@ export function FinalCta() {
           opacity={0.14}
         />
         <div className="relative mx-auto flex max-w-[480px] flex-col items-center px-6 pt-12">
-          <h2 className="text-[36px] leading-[45px] font-bold tracking-[-0.045em] text-ink">Co vydáte příště?</h2>
+          <h2 className="text-[36px] leading-[45px] font-bold tracking-[-0.045em] text-ink">Co vydáš příště?</h2>
           <WebButton href="/poptavka" arrow className="mt-[39px] h-[54px] w-full rounded-2xl text-[16px] leading-5">
             Získat nabídku
           </WebButton>

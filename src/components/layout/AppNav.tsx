@@ -14,7 +14,7 @@ import {
   SlidersIcon,
   TickCircleIcon,
 } from "@/components/icons";
-import { ThemeToggle, useTheme } from "./ThemeToggle";
+import { ThemeToggle } from "./ThemeToggle";
 
 type Section = { href: string; label: string; width: number; Icon: ComponentType<{ size?: number }> };
 
@@ -49,12 +49,11 @@ export function AppNav(props: AppNavProps) {
  * (dynamic routes such as a post detail are prerendered without it).
  */
 export function AppNavView({ workspace, user, pathname }: AppNavProps & { pathname: string | null }) {
-  const theme = useTheme();
   const settingsActive = isActive(pathname, "/nastaveni");
 
   return (
     <header className="sticky top-0 z-30 bg-nav transition-colors duration-[var(--theme-transition)]">
-      <div className="mx-auto flex h-[77px] max-w-[1440px] items-center px-[46px]">
+      <div className="flex h-[77px] items-center px-12">
         <Link href="/plan" aria-label="Social Bridge – Plán" className="rounded-[10px] focus-visible:outline-2 focus-visible:outline-primary">
           <Logo />
         </Link>
@@ -64,21 +63,18 @@ export function AppNavView({ workspace, user, pathname }: AppNavProps & { pathna
         {/* Workspace switcher ("Profil / Sever" + "Přepnout pracovní prostor"): opens "P01 / Pracovní prostory". */}
         <Link
           href="/prostory"
-          className="relative ml-[11px] flex h-11 w-[115px] shrink-0 items-center rounded-[10px] transition-colors duration-200 hover:bg-hint focus-visible:outline-2 focus-visible:outline-primary"
+          className="ml-[11px] flex h-11 max-w-[220px] min-w-0 shrink-0 items-center gap-[10px] rounded-[10px] pr-2 pl-[5px] transition-colors duration-200 hover:bg-hint focus-visible:outline-2 focus-visible:outline-primary"
           aria-label={`Pracovní prostor ${workspace.name}, přepnout`}
+          title={workspace.name}
         >
-          <span className="ml-[5px] flex w-[105px] items-center justify-center gap-[10px]">
-            <span className="flex size-8 items-center justify-center rounded-[10px] bg-brand-tile text-[#ffb975]">
-              <MountainIcon size={20} />
-            </span>
-            <span className="text-[18px] leading-[25px] font-bold tracking-[-0.014em] text-ink">{workspace.name}</span>
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-brand-tile text-[#ffb975]">
+            <MountainIcon size={20} />
           </span>
-          <ChevronDownIcon size={13} className="absolute top-[15.5px] left-[101px] text-ink" />
+          <span className="min-w-0 truncate text-[18px] leading-[25px] font-bold tracking-[-0.014em] text-ink">{workspace.name}</span>
+          <ChevronDownIcon size={13} className="shrink-0 text-ink" />
         </Link>
 
-        {theme === "light" && <ThemeToggle className="ml-[2px]" />}
-
-        <nav aria-label="Hlavní navigace" className={clsx("flex h-11 items-center gap-[5px]", theme === "light" ? "ml-[7px]" : "ml-[18px]")}>
+        <nav aria-label="Hlavní navigace" className="ml-[18px] flex h-11 items-center gap-[5px]">
           {SECTIONS.map(({ href, label, width, Icon }) => {
             const active = isActive(pathname, href);
             return (
@@ -104,7 +100,7 @@ export function AppNavView({ workspace, user, pathname }: AppNavProps & { pathna
           aria-current={settingsActive ? "page" : undefined}
           className={clsx(
             "flex h-[42px] w-[143px] shrink-0 items-center justify-center gap-[9px] rounded-[11px] text-[15px] leading-[21px] font-semibold tracking-[-0.01em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-primary",
-            theme === "light" ? "ml-[65px]" : "ml-[11px]",
+            "ml-[11px]",
             settingsActive ? "bg-hint text-on-hint" : "text-nav-text hover:bg-hint/60",
           )}
         >
@@ -112,7 +108,7 @@ export function AppNavView({ workspace, user, pathname }: AppNavProps & { pathna
           Nastavení
         </Link>
 
-        {theme === "dark" && <ThemeToggle className="ml-[10px]" />}
+        <ThemeToggle className="ml-[10px]" />
 
         <div className="ml-auto flex h-11 items-center justify-end gap-3">
           <span className="text-[14px] leading-[19px] font-semibold tracking-[-0.004em] whitespace-nowrap text-ink">{user.name}</span>

@@ -33,7 +33,16 @@ function Row({ icon, title, detail, chip, gap }: { icon: ReactNode; title: strin
  * "P05 / Sever Polsko", "P06 / Sever Slovensko", "P07 / Ateliér Lipa": the workspace's
  * profiles and people. A workspace just set up (P05) can still change both lists.
  */
-export function WorkspaceDetail({ workspace, setupQuery }: { workspace: Workspace; setupQuery?: string }) {
+export function WorkspaceDetail({
+  workspace,
+  setupQuery,
+  openHref,
+}: {
+  workspace: Workspace;
+  setupQuery?: string;
+  /** A real workspace: switches the app to it ("Otevřít prostor") instead of the prototype's sample. */
+  openHref?: string;
+}) {
   const editable = setupQuery !== undefined;
   const list = editable ? `${WORKSPACES}?novy=1&${setupQuery}` : WORKSPACES;
   return (
@@ -57,8 +66,8 @@ export function WorkspaceDetail({ workspace, setupQuery }: { workspace: Workspac
               Upravit prostor
             </WsButton>
           ) : (
-            <WsButton href="/plan" tone="primary" width={192} icon={<LayersIcon size={18} />}>
-              Živá ukázka
+            <WsButton href={openHref ?? "/plan"} tone="primary" width={192} icon={<LayersIcon size={18} />}>
+              {openHref ? "Otevřít prostor" : "Živá ukázka"}
             </WsButton>
           )}
         </div>
@@ -131,8 +140,12 @@ export function WorkspaceDetail({ workspace, setupQuery }: { workspace: Workspac
         <WsButton href={list} tone="outline" width={206} icon={<LayersIcon size={18} />}>
           Všechny prostory
         </WsButton>
-        <WsButton href="/nastaveni/uzivatele" tone="primary" width={303}>
-          Vyzkoušet správu v prohlížeči
+        <WsButton
+          href={openHref ? `${openHref}?dalsi=${encodeURIComponent("/nastaveni/uzivatele")}` : "/nastaveni/uzivatele"}
+          tone="primary"
+          width={303}
+        >
+          {openHref ? "Spravovat lidi a role" : "Vyzkoušet správu v prohlížeči"}
         </WsButton>
       </div>
     </div>

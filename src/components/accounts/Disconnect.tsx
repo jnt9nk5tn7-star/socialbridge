@@ -1,12 +1,24 @@
 import clsx from "clsx";
 import { NetworkBadge } from "@/components/ui/NetworkBadge";
+import { ActionButton } from "@/components/settings/ActionButton";
 import { Btn, Card } from "@/components/settings/parts";
 import { NETWORK_LABEL } from "@/lib/domain";
 import type { SocialAccount } from "@/lib/domain-settings";
 import { ACCOUNTS, CONNECT, TrailHeader, accountHref } from "./parts";
 
 /** "S18 / Potvrzení odpojení" and "S19 / Účet odpojen": one centred 1060 px card. */
-export function Disconnect({ account, done }: { account: SocialAccount; done: boolean }) {
+export function Disconnect({
+  account,
+  done,
+  disconnect,
+  live = false,
+}: {
+  account: SocialAccount;
+  done: boolean;
+  live?: boolean;
+  /** Live app: disconnects the profile (a Server Function that opens S19). */
+  disconnect?: () => Promise<{ error: string } | void>;
+}) {
   const manage = `${accountHref(account.network, "ucet")}?profil=${account.profile}`;
   return (
     <>
@@ -46,7 +58,7 @@ export function Disconnect({ account, done }: { account: SocialAccount; done: bo
           <p className="text-[18px] leading-[25px] font-bold tracking-[-0.023em] text-ink">
             {done ? "Ostatní profily zůstaly připojené." : "Hlavní profil a další účty budou fungovat dál."}
           </p>
-          <p className="mt-5 text-[15px] leading-[21px] font-medium tracking-[-0.01em] text-text">Změna se týká jen zvoleného propojení v tomto prototypu.</p>
+          <p className="mt-5 text-[15px] leading-[21px] font-medium tracking-[-0.01em] text-text">{live ? "Změna se týká jen zvoleného propojení." : "Změna se týká jen zvoleného propojení v tomto prototypu."}</p>
         </div>
         <div className="absolute top-[545px] left-[27px] h-px w-[1004px] bg-line" />
         {done ? (
@@ -63,15 +75,21 @@ export function Disconnect({ account, done }: { account: SocialAccount; done: bo
             <Btn href={manage} tone="outline-bold" height={48} width={222} className="absolute top-[586px] left-[27px]">
               Zrušit
             </Btn>
-            <Btn
-              href={`${accountHref(account.network, "ucet/odpojeno")}?profil=${account.profile}`}
-              tone="danger"
-              height={48}
-              width={297}
-              className="absolute top-[586px] left-[734px]"
-            >
-              <span className="font-bold">Odpojit tento účet</span>
-            </Btn>
+            {disconnect ? (
+              <ActionButton action={disconnect} tone="danger" height={48} width={297} className="absolute top-[586px] left-[734px]">
+                <span className="font-bold">Odpojit tento účet</span>
+              </ActionButton>
+            ) : (
+              <Btn
+                href={`${accountHref(account.network, "ucet/odpojeno")}?profil=${account.profile}`}
+                tone="danger"
+                height={48}
+                width={297}
+                className="absolute top-[586px] left-[734px]"
+              >
+                <span className="font-bold">Odpojit tento účet</span>
+              </Btn>
+            )}
           </>
         )}
       </Card>

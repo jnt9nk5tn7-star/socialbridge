@@ -1,11 +1,11 @@
 import clsx from "clsx";
-import Image from "next/image";
 import Link from "next/link";
 import { ActionButton } from "@/components/approval/parts";
 import { ArrowUpRightIcon, ChartIcon } from "@/components/icons";
 import { NetworkBadge } from "@/components/ui/NetworkBadge";
-import { NETWORK_LABEL, type Network } from "@/lib/domain";
-import { demoPlanSummaries } from "@/lib/demo-results";
+import { Thumb } from "@/components/results/parts";
+import { NETWORK_LABEL } from "@/lib/domain";
+import type { PlanResultsSummary } from "@/lib/domain-results";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
@@ -14,8 +14,8 @@ const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
  * (Figma 6:1705, screen 03) and "Výsledky značky" on the others (12:1149, screens 50–52).
  * Owned by the results screens; the plan only places it.
  */
-export function NetworkResultsSummary({ network }: { network: Network }) {
-  const summary = demoPlanSummaries[network];
+export function NetworkResultsSummary({ summary }: { summary: PlanResultsSummary }) {
+  const { network } = summary;
 
   if (summary.kind === "top") {
     const max = Math.max(...summary.bars);
@@ -28,12 +28,11 @@ export function NetworkResultsSummary({ network }: { network: Network }) {
           FOCUS,
         )}
       >
-        <Image
+        <Thumb
           src={summary.image}
-          alt=""
           width={112}
           height={84}
-          className="absolute top-4 left-[17px] h-[84px] w-[112px] rounded-[12px] object-cover"
+          className="absolute top-4 left-[17px] h-[84px] w-[112px] rounded-[12px]"
         />
         <span className="absolute top-[21px] left-[151px] text-[11px] leading-4 font-bold tracking-[0.07em] whitespace-nowrap text-primary">
           {summary.eyebrow}
@@ -51,7 +50,7 @@ export function NetworkResultsSummary({ network }: { network: Network }) {
           </span>
         ))}
         {/* "Míra uložení / 7 Reels": bars end at y 64 of a 70 px box */}
-        <span className="absolute top-[24px] left-[943px] h-[70px] w-[157px]" aria-hidden>
+        <span className="absolute top-[24px] right-[240px] h-[70px] w-[157px]" aria-hidden>
           {summary.bars.map((height, i) => (
             <span
               key={i}
@@ -60,7 +59,7 @@ export function NetworkResultsSummary({ network }: { network: Network }) {
             />
           ))}
         </span>
-        <span className="absolute top-[36px] left-[1141px] flex h-11 w-[177px] items-center justify-center gap-[10px] rounded-[12px] bg-primary text-[15px] leading-[21px] font-bold tracking-[-0.014em] whitespace-nowrap text-on-primary">
+        <span className="absolute top-[36px] right-[24px] flex h-11 w-[177px] items-center justify-center gap-[10px] rounded-[12px] bg-primary text-[15px] leading-[21px] font-bold tracking-[-0.014em] whitespace-nowrap text-on-primary">
           Detail výsledku
           <ArrowUpRightIcon size={18} />
         </span>
@@ -83,7 +82,7 @@ export function NetworkResultsSummary({ network }: { network: Network }) {
           <p className="mt-2 text-[24px] leading-[33px] font-bold tracking-[-0.025em] text-ink">{metric.value}</p>
         </div>
       ))}
-      <ActionButton href={summary.href} tone="primary" icon={<ChartIcon />} className="absolute top-[35px] left-[1102px] h-[47px] w-[212px]">
+      <ActionButton href={summary.href} tone="primary" icon={<ChartIcon />} className="absolute top-[35px] right-[26px] h-[47px] w-[212px]">
         Výsledky značky
       </ActionButton>
     </section>

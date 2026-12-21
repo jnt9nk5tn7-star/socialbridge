@@ -4,7 +4,7 @@ import { InquiryFlow } from "@/components/marketing/inquiry/InquiryFlow";
 
 export const metadata: Metadata = {
   title: "Nezávazná poptávka – Social Bridge",
-  description: "Nabídka ročního předplatného Social Bridge pro váš tým. Stačí odhad velikosti týmu a počtu profilů.",
+  description: "Nabídka ročního předplatného Social Bridge pro tvůj tým. Stačí odhad velikosti týmu a počtu profilů.",
 };
 
 export default function InquiryPage() {

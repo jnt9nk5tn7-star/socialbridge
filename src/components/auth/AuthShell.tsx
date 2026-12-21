@@ -86,7 +86,7 @@ function PhotoPanel() {
 function TourPrompt({ className }: { className?: string }) {
   return (
     <p className={clsx("flex h-[39px] flex-wrap items-center gap-x-2 text-[15px] leading-[21px] tracking-[-0.01em]", className)}>
-      <span className="hidden font-medium text-muted min-[400px]:inline">Chcete se nejdřív rozhlédnout?</span>
+      <span className="hidden font-medium text-muted min-[400px]:inline">Chceš se nejdřív rozhlédnout?</span>
       <Link href="/ukazka" className={clsx("inline-flex items-center gap-2 rounded-md font-bold text-primary hover:underline", focus)}>
         Prohlédnout ukázku
         <Arrow className="size-[17px]" />
@@ -98,12 +98,12 @@ function TourPrompt({ className }: { className?: string }) {
 /**
  * Frame of every sign-in screen: logo, day/night pill and "Zpět na web"
  * on top, the form bottom-aligned above the tour prompt, the photo panel
- * on the right (from 1440 px, where the 1440 frame fits).
+ * on the right (from 1280 px, where the 1440 frame is scaled to the window, see src/lib/fit.ts).
  */
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[1440px] bg-bg">
-      <div className="flex min-w-0 flex-1 flex-col min-[1440px]:w-[759px] min-[1440px]:flex-none">
+    <div className="mx-auto flex min-h-[calc(100dvh/var(--z,1))] w-full max-w-[1440px] bg-bg">
+      <div className="flex min-w-0 flex-1 flex-col xl:w-[759px] xl:flex-none">
         {/* desktop header */}
         <div className="relative hidden h-[92px] shrink-0 xl:block">
           <WebLogo width={189.66} className="absolute top-11 left-[60px] h-12" />
@@ -129,8 +129,8 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </div>
-      <div className="hidden py-[25px] pr-[25px] min-[1440px]:block">
-        <div className="sticky top-[25px] h-[calc(100dvh-50px)] min-h-[910px]">
+      <div className="hidden py-[25px] pr-[25px] xl:block">
+        <div className="sticky top-[25px] h-[calc((100dvh-50px)/var(--z,1))] min-h-[910px]">
           <PhotoPanel />
         </div>
       </div>

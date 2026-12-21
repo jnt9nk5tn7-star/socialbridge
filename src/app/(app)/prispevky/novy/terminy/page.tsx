@@ -1,15 +1,33 @@
 import { Suspense } from "react";
+import { LiveTerms } from "@/components/editor/live/LiveTerms";
+import { loadLivePost } from "@/components/editor/live/load";
 import { PublishTimes } from "@/components/editor/PublishTimes";
+import { countryOf } from "@/lib/countries";
 import { demoDraft, demoPublishPlan } from "@/lib/demo";
+import { isDemoMode, todayIn } from "@/lib/session";
 import { draftState } from "../[sit]/variant";
 
-/** "O01 / Výběr času vydání": "Kdy příspěvek vydat?" for the demo draft. */
+/** "O01 / Výběr času vydání": "Kdy příspěvek vydat?". */
 export default function PublishTimesPage({ searchParams }: PageProps<"/prispevky/novy/terminy">) {
   return (
     <Suspense>
-      {searchParams.then((query) => (
-        <PublishTimes draft={demoDraft} plan={demoPublishPlan} state={draftState(query)} />
-      ))}
+      <Content searchParams={searchParams} />
     </Suspense>
+  );
+}
+
+async function Content({ searchParams }: { searchParams: PageProps<"/prispevky/novy/terminy">["searchParams"] }) {
+  const query = await searchParams;
+  if (isDemoMode()) return <PublishTimes draft={demoDraft} plan={demoPublishPlan} state={draftState(query)} />;
+  const { session, post, author, approver } = await loadLivePost(query, { edit: true });
+  const place = countryOf(session.workspace.countryCode);
+  return (
+    <LiveTerms
+      post={post!}
+      author={author}
+      approver={approver}
+      today={todayIn(session.workspace.timeZone)}
+      timeZoneLabel={`${place.city}, místní čas`}
+    />
   );
 }

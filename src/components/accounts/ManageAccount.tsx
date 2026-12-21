@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { NetworkBadge } from "@/components/ui/NetworkBadge";
 import { Btn, Card } from "@/components/settings/parts";
 import { NETWORK_LABEL } from "@/lib/domain";
@@ -14,8 +14,17 @@ const OPTIONS: { value: Scope; title: string; text: string }[] = [
 ];
 
 /** "S17 / Správa přidaného účtu": the access of an extra profile and the way to disconnect it. */
-export function ManageAccount({ account }: { account: SocialAccount }) {
+export function ManageAccount({
+  account,
+  save,
+}: {
+  account: SocialAccount;
+  /** Live app: stores the access (a Server Function that returns to the list). */
+  save?: (resultsOnly: boolean) => Promise<{ error: string } | void>;
+}) {
   const [scope, setScope] = useState<Scope>(account.access === "Pouze výsledky" ? "results" : "publish");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
   const saved = new URLSearchParams({
     pripojeno: account.network,
     profil: account.profile ?? "",
@@ -23,12 +32,12 @@ export function ManageAccount({ account }: { account: SocialAccount }) {
   });
   return (
     <div className="mt-[27px] flex gap-[22px]">
-      <Card className="relative h-[691px] w-[829px] shrink-0">
+      <Card className="relative h-[691px] min-w-0 flex-1">
         <NetworkBadge network={account.network} size={50} className="absolute top-[31px] left-[25px]" />
         <h2 className="absolute top-[31px] left-[93px] text-[19px] leading-[26px] font-bold tracking-[-0.023em] whitespace-nowrap text-ink">{account.handle}</h2>
         <p className="absolute top-[60px] left-[93px] text-[15px] leading-[21px] font-semibold tracking-[-0.01em] text-muted">{NETWORK_LABEL[account.network]}</p>
-        <AccountStatusChip status="connected" width={131} className="absolute top-10 left-[668px]" />
-        <div className="absolute top-[113px] left-[25px] h-px w-[777px] bg-line" />
+        <AccountStatusChip status={account.status} width={131} className="absolute top-10 left-[668px]" />
+        <div className="absolute top-[113px] left-[25px] right-[25px] h-px bg-line" />
         <h3 className="absolute top-[155px] left-[25px] text-[22px] leading-[30px] font-bold tracking-[-0.023em] text-ink">Nastavení přístupu</h3>
         <p className="absolute top-[204px] left-[25px] text-[16px] leading-[22px] font-medium tracking-[-0.01em] text-muted">
           Rozsah přístupu můžeš pro tento profil kdykoli změnit.
@@ -38,11 +47,34 @@ export function ManageAccount({ account }: { account: SocialAccount }) {
             <ScopeOption key={option.value} option={option} width={776} height={128} checked={scope === option.value} onSelect={() => setScope(option.value)} />
           ))}
         </div>
-        <div className="absolute top-[572px] left-[25px] h-px w-[776px] bg-line" />
-        <p className="absolute top-[616px] left-[25px] text-[15px] leading-[21px] font-medium tracking-[-0.01em] text-muted">Použije se po uložení.</p>
-        <Btn href={`${ACCOUNTS}?${saved}`} tone="primary" height={48} width={261} className="absolute top-[602px] left-[540px]">
-          Uložit oprávnění
-        </Btn>
+        <div className="absolute top-[572px] left-[25px] right-[25px] h-px bg-line" />
+        <p
+          role={error ? "alert" : undefined}
+          className={`absolute top-[616px] left-[25px] text-[15px] leading-[21px] font-medium tracking-[-0.01em] ${error ? "text-[var(--state-changes-fg)]" : "text-muted"}`}
+        >
+          {error ?? "Použije se po uložení."}
+        </p>
+        {save ? (
+          <Btn
+            tone="primary"
+            height={48}
+            width={261}
+            className="absolute top-[602px] left-[540px]"
+            onClick={() =>
+              start(async () => {
+                setError(null);
+                const result = await save(scope === "results");
+                if (result?.error) setError(result.error);
+              })
+            }
+          >
+            {pending ? "Ukládám…" : "Uložit oprávnění"}
+          </Btn>
+        ) : (
+          <Btn href={`${ACCOUNTS}?${saved}`} tone="primary" height={48} width={261} className="absolute top-[602px] left-[540px]">
+            Uložit oprávnění
+          </Btn>
+        )}
       </Card>
 
       <Card className="relative h-[691px] flex-1">

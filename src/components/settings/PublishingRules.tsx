@@ -1,10 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import clsx from "clsx";
+import { useState, useTransition } from "react";
 import { ClockIcon } from "@/components/icons";
 import { Choice, Toggle } from "./Choice";
 import { RightIcon } from "./icons";
 import { Btn, Card } from "./parts";
+
+/** The live app's first rule (workspaces.requires_approval); the prototype does not show it. */
+const REQUIRED = {
+  key: "required",
+  title: "Schválení před vydáním",
+  text: "Příspěvek se naplánuje až po souhlasu schvalovatele. Vlastník a správci ho mohou naplánovat i bez schválení.",
+  on: true,
+};
 
 const RULES = [
   { key: "batch", title: "Schvalování po sítích", text: "Každá varianta může dostat samostatné rozhodnutí.", on: true },
@@ -27,23 +36,62 @@ const REMINDERS = [
 ];
 
 /** "N10 / Schvalování a publikace": team rules with switches, review deadlines and the time hint. */
-export function PublishingRules() {
-  const [rules, setRules] = useState<Record<string, boolean>>(() => Object.fromEntries(RULES.map((r) => [r.key, r.on])));
-  const [deadline, setDeadline] = useState("12");
-  const [remind, setRemind] = useState("1");
+export type PublishingState = { rules: Record<string, boolean>; deadline: string; remind: string };
+
+export function PublishingRules({
+  initial,
+  save,
+  example = "Podívej se, jak se doporučení liší pro konkrétní varianty příspěvku Noc pod hvězdami.",
+}: {
+  initial?: PublishingState;
+  /** Live app: stores each change right away (a Server Function). */
+  save?: (state: PublishingState) => Promise<{ error: string } | void>;
+  example?: string;
+}) {
+  const live = Boolean(save || initial);
+  // Recommended times are not computed yet: the live app does not offer the rule or the link.
+  const shown = live ? [REQUIRED, ...RULES.filter((r) => r.key !== "hint")] : RULES;
+  const readOnly = live && !save;
+  const [rules, setRulesState] = useState<Record<string, boolean>>(() => initial?.rules ?? Object.fromEntries(RULES.map((r) => [r.key, r.on])));
+  const [deadline, setDeadlineState] = useState(initial?.deadline ?? "12");
+  const [remind, setRemindState] = useState(initial?.remind ?? "1");
+  const [error, setError] = useState<string | null>(null);
+  const [, start] = useTransition();
+  const store = (next: PublishingState) =>
+    save &&
+    start(async () => {
+      setError(null);
+      const result = await save(next);
+      if (result?.error) setError(result.error);
+    });
+  const setRules = (update: (r: Record<string, boolean>) => Record<string, boolean>) => {
+    const next = update(rules);
+    setRulesState(next);
+    store({ rules: next, deadline, remind });
+  };
+  const setDeadline = (value: string) => {
+    setDeadlineState(value);
+    store({ rules, deadline: value, remind });
+  };
+  const setRemind = (value: string) => {
+    setRemindState(value);
+    store({ rules, deadline, remind: value });
+  };
 
   return (
-    <div className="mt-[30px] flex gap-5">
-      <Card className="h-[644px] w-[757px] shrink-0 px-[23px] pt-[21px]">
+    <fieldset disabled={readOnly} className="mt-[30px] flex min-w-0 gap-5">
+      <legend className="sr-only">Pravidla schvalování a publikace</legend>
+      <Card className={clsx("w-[757px] shrink-0 px-[23px] pt-[21px]", live ? "pb-2" : "h-[644px]")}>
         <h2 className="pl-px text-[20px] leading-[27px] font-bold tracking-[-0.023em] text-ink">Pravidla pro tým</h2>
+        {readOnly && <p className="mt-2 text-[14px] leading-[20px] font-semibold text-muted">Pravidla mění vlastník nebo správce prostoru.</p>}
         <ul className="mt-[24px]">
-          {RULES.map((rule) => (
+          {shown.map((rule) => (
             <li key={rule.key} className="relative h-[108px] border-t border-line pt-5 pl-px">
               <p className="text-[17px] leading-[23px] font-bold tracking-[-0.01em] text-ink">{rule.title}</p>
               <p className="mt-[10px] w-[603px] text-[15px] leading-[22px] font-medium tracking-[-0.01em] text-text">{rule.text}</p>
               <Toggle
                 label={rule.title}
-                checked={rules[rule.key]}
+                checked={rules[rule.key] ?? rule.on}
                 onChange={(on) => setRules((r) => ({ ...r, [rule.key]: on }))}
                 className="absolute top-[36px] right-[5px]"
               />
@@ -59,23 +107,26 @@ export function PublishingRules() {
           <Choice small label="Schválit nejpozději před vydáním" className="mt-5" options={DEADLINES} value={deadline} onChange={setDeadline} />
           <p className="mt-[38px] text-[16px] leading-[22px] font-bold tracking-[-0.01em] text-ink">Připomenout před koncem kontroly</p>
           <Choice small label="Připomenout před koncem kontroly" className="mt-5" options={REMINDERS} value={remind} onChange={setRemind} />
-          <p className="mt-[27px] w-[511px] text-[15px] leading-[22px] font-medium tracking-[-0.01em] text-muted">
-            Pokud připomínka vychází do minulosti, upozornění dorazí při předání ke schválení.
+          <p
+            role={error ? "alert" : undefined}
+            className={`mt-[27px] w-[511px] text-[15px] leading-[22px] font-medium tracking-[-0.01em] ${error ? "text-[var(--state-changes-fg)]" : "text-muted"}`}
+          >
+            {error ?? "Pokud připomínka vychází do minulosti, upozornění dorazí při předání ke schválení."}
           </p>
         </Card>
-        <div className="h-[198px] rounded-[17px] bg-hint px-6 pt-[22px]">
+        <div className={clsx("h-[198px] rounded-[17px] bg-hint px-6 pt-[22px]", live && "hidden")}>
           <div className="flex items-center gap-[11px]">
             <ClockIcon size={23} className="text-primary" />
             <h2 className="text-[18px] leading-[25px] font-bold tracking-[-0.023em] text-primary">Kdy publikovat?</h2>
           </div>
           <p className="mt-4 w-[514px] pl-px text-[15px] leading-[22px] font-medium tracking-[-0.01em] text-text">
-            Podívej se, jak se doporučení liší pro konkrétní varianty příspěvku Noc pod hvězdami.
+            {example}
           </p>
           <Btn href="/prispevky/novy/terminy" tone="outline" width={287} className="mt-[25px] ml-px" icon={<RightIcon />}>
-            Ukázka doporučených časů
+            {save || initial ? "Doporučené časy" : "Ukázka doporučených časů"}
           </Btn>
         </div>
       </div>
-    </div>
+    </fieldset>
   );
 }

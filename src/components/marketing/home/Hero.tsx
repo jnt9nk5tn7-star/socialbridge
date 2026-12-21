@@ -83,8 +83,8 @@ export function Hero() {
             <Serif className="web-intro -mt-[22px] text-[112px] [--intro-o:0.16] [--intro-y:43px] leading-[132px] tracking-[-0.025em]">V jednom kalendáři.</Serif>
           </h1>
           <p className="web-intro absolute top-[282px] [--intro-o:0.86] [--intro-y:23px] left-1/2 w-[842px] -translate-x-1/2 text-center text-[21px] leading-[31px] font-medium tracking-[-0.017em] text-web-body">
-            Naplánujte obsah pro sociální sítě, schvalte ho s týmem
-            <br />a zjistěte, kdy má největší smysl publikovat.
+            Naplánuj obsah pro sociální sítě, schval ho s týmem
+            <br />a zjisti, kdy má největší smysl publikovat.
           </p>
           <div className="web-intro absolute top-[377px] left-1/2 flex [--intro-o:0.88] [--intro-y:12px] -translate-x-1/2 gap-4">
             <WebButton href="/ukazka" arrow className="h-[60px] w-[249px] rounded-[17px] text-[18px] leading-[23px]">
@@ -98,7 +98,7 @@ export function Hero() {
             href="/plan"
             className="web-intro absolute top-[452px] left-1/2 flex [--intro-o:0.88] [--intro-y:12px] h-[39px] w-[202px] -translate-x-1/2 items-center justify-center rounded-[18px] text-[15px] font-bold text-web-link-strong hover:underline focus-visible:outline-2 focus-visible:outline-primary"
           >
-            Spustit prototyp
+            Otevřít aplikaci
           </Link>
           <Link
             href="/ukazka"
@@ -131,7 +131,7 @@ export function Hero() {
             <Serif className="web-intro text-[51px] [--intro-o:0.16] [--intro-y:43px] leading-[64px] tracking-[-0.025em]">V jednom kalendáři.</Serif>
           </h1>
           <p className="web-intro mt-6 w-[325px] [--intro-o:0.86] [--intro-y:23px] text-[17px] leading-[25px] font-medium tracking-[-0.017em] text-web-body">
-            Naplánujte obsah, schvalte ho s týmem a zjistěte, kdy publikovat na každé síti.
+            Naplánuj obsah, schval ho s týmem a zjisti, kdy publikovat na každé síti.
           </p>
           <WebButton href="/ukazka" arrow className="web-intro mt-11 h-[54px] w-full [--intro-o:0.88] [--intro-y:12px] rounded-2xl text-[16px] leading-5">
             Prohlédnout ukázku
@@ -143,7 +143,7 @@ export function Hero() {
             href="/plan"
             className="web-intro mt-[2px] flex h-9 w-[164px] [--intro-o:0.88] [--intro-y:12px] items-center justify-center rounded-[18px] text-[13px] font-bold text-web-link-strong"
           >
-            Spustit prototyp
+            Otevřít aplikaci
           </Link>
           <Link
             href="/ukazka"

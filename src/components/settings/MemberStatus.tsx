@@ -4,13 +4,24 @@ import type { TeamMember } from "@/lib/domain-settings";
 import { AccessFields, InviteeHeader, scopeOf } from "./invite";
 import { BackIcon, InfoIcon } from "./icons";
 import { Btn, Card, Chip, PageHeader, SettingsTabs } from "./parts";
-import { demoBrand } from "@/lib/demo-settings";
+import { ActionButton } from "./ActionButton";
 
 /**
  * "N08 / Pozastavit přístup" and "N09 / Pozastavený účet": the member's access on the left,
  * what the change means and the confirmation on the right.
  */
-export function MemberStatusPage({ member, action }: { member: TeamMember; action: "pause" | "resume" }) {
+export function MemberStatusPage({
+  member,
+  action,
+  brand,
+  run,
+}: {
+  member: TeamMember;
+  action: "pause" | "resume";
+  brand: string;
+  /** Live app: pauses or resumes the access (a Server Function that returns to the team). */
+  run?: () => Promise<{ error: string } | void>;
+}) {
   const pause = action === "pause";
   const points = pause
     ? [
@@ -19,7 +30,7 @@ export function MemberStatusPage({ member, action }: { member: TeamMember; actio
         "Zkontroluj čekající úkoly a přiřaď je kolegovi.",
       ]
     : [
-        `Přístup do značky ${demoBrand.name} se obnoví.`,
+        `Přístup do značky ${brand} se obnoví.`,
         "Platí stejná role a profily jako před pozastavením.",
         "Oprávnění můžeš po obnovení kdykoliv změnit.",
       ];
@@ -33,7 +44,7 @@ export function MemberStatusPage({ member, action }: { member: TeamMember; actio
     <>
       <PageHeader
         title={pause ? "Pozastavit přístup?" : "Obnovit přístup?"}
-        subtitle={`${demoBrand.name}   /   Správa přístupu člena týmu`}
+        subtitle={`${brand}   /   Správa přístupu člena týmu`}
         back="/nastaveni/uzivatele"
       />
       <SettingsTabs active="uzivatele" />
@@ -44,7 +55,7 @@ export function MemberStatusPage({ member, action }: { member: TeamMember; actio
           </div>
           <div aria-hidden="true" className="mt-6 ml-[3px] h-px w-[657px] bg-line" />
           <div className="mt-[50px]">
-            <AccessFields invitation={{ role: member.role, scope: scopeOf(member.networks) }} />
+            <AccessFields invitation={{ role: member.role, scope: scopeOf(member.networks) }} brand={brand} />
           </div>
           <div aria-hidden="true" className="mt-[59px] h-px bg-line" />
           <p className="mt-8 text-[15px] leading-[21px] font-medium tracking-[-0.01em] text-muted">Současný stav</p>
@@ -65,7 +76,11 @@ export function MemberStatusPage({ member, action }: { member: TeamMember; actio
             ))}
           </ul>
           <div className="absolute top-[456px] left-[23px] flex w-[563px] flex-col gap-5">
-            {pause ? (
+            {run ? (
+              <ActionButton action={run} tone={pause ? "danger" : "primary"} height={52}>
+                {pause ? "Pozastavit přístup" : "Obnovit přístup"}
+              </ActionButton>
+            ) : pause ? (
               <Btn href={`/nastaveni/uzivatele?pozastaven=${member.id}`} tone="danger" height={52}>
                 Pozastavit přístup
               </Btn>

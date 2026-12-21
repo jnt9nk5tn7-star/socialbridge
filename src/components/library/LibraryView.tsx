@@ -5,6 +5,8 @@ import { PostMediaView } from "@/components/post/PostMediaView";
 import { PrimaryButton } from "@/components/ui/Button";
 import { StateBadge } from "@/components/ui/StateBadge";
 import type { LibraryItem } from "@/lib/domain";
+import type { LibraryAsset } from "@/lib/data/library";
+import { UploadButton } from "./UploadButton";
 
 type View = "all" | "drafts";
 
@@ -20,7 +22,23 @@ const HEADER: Record<View, { title: string; subtitle: (brand: string) => string 
 };
 
 /** "06 / Knihovna" (Figma 4:7) and "25 / Uložené koncepty" (4:26). */
-export function LibraryView({ view, items, brand }: { view: View; items: LibraryItem[]; brand: string }) {
+export function LibraryView({
+  view,
+  items,
+  brand,
+  assets,
+  canUpload = false,
+  canCreate = true,
+}: {
+  view: View;
+  items: LibraryItem[];
+  brand: string;
+  /** Uploaded files ("Podklady"); the prototype's sample has none. */
+  assets?: LibraryAsset[];
+  canUpload?: boolean;
+  /** Approvers and analysts do not create posts. */
+  canCreate?: boolean;
+}) {
   const shown = view === "drafts" ? items.filter((item) => item.state === "draft") : items;
   const header = HEADER[view];
 
@@ -34,9 +52,14 @@ export function LibraryView({ view, items, brand }: { view: View; items: Library
             {header.subtitle(brand)}
           </p>
         </div>
-        <PrimaryButton href="/prispevky/novy" icon={<PlusIcon size={18} />} className="mt-[2px] w-[186px]">
-          Nový příspěvek
-        </PrimaryButton>
+        <div className="mt-[2px] flex gap-[14px]">
+          {canUpload && <UploadButton />}
+          {canCreate && (
+            <PrimaryButton href="/prispevky/novy" icon={<PlusIcon size={18} />} className="w-[186px]">
+              Nový příspěvek
+            </PrimaryButton>
+          )}
+        </div>
       </div>
 
       <nav aria-label="Filtr obsahu" className="mt-[30px] flex h-[38px] gap-[6px]">
@@ -55,6 +78,34 @@ export function LibraryView({ view, items, brand }: { view: View; items: Library
           </li>
         ))}
       </ul>
+
+      {shown.length === 0 && (
+        <div className="mt-[18px] flex h-[220px] flex-col items-center justify-center gap-2 rounded-[20px] border border-line bg-paper text-center">
+          <p className="text-[19px] leading-[26px] font-bold tracking-[-0.014em] text-ink">
+            {view === "drafts" ? "Žádné rozpracované koncepty" : "Knihovna je zatím prázdná"}
+          </p>
+          <p className="text-[15px] leading-[21px] font-medium tracking-[-0.014em] text-muted">
+            {view === "drafts"
+              ? "Koncept vznikne, když příspěvek v editoru uložíš bez odeslání ke schválení."
+              : "Tady se objeví koncepty, naplánované a vydané příspěvky i nahrané podklady."}
+          </p>
+        </div>
+      )}
+
+      {view === "all" && assets && assets.length > 0 && (
+        <section aria-labelledby="podklady" className="mt-[42px]">
+          <h2 id="podklady" className="text-[22px] leading-[30px] font-bold tracking-[-0.025em] text-ink">
+            Podklady
+          </h2>
+          <ul className="mt-[14px] grid grid-cols-2 gap-x-5 gap-y-[22px] lg:grid-cols-4">
+            {assets.map((asset) => (
+              <li key={asset.id}>
+                <AssetCard asset={asset} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {view === "drafts" && (
         <aside className="relative mt-[52px] h-[113px] rounded-[18px] border border-line bg-paper">
@@ -127,5 +178,33 @@ function LibraryCard({ item }: { item: LibraryItem }) {
         className="absolute bottom-[23px] left-[277px] text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
       />
     </Link>
+  );
+}
+
+/** An uploaded file: the same card as a post, with the file name and when it was uploaded. */
+function AssetCard({ asset }: { asset: LibraryAsset }) {
+  return (
+    <a
+      href={asset.url}
+      target="_blank"
+      rel="noreferrer"
+      className="group relative block h-[300px] rounded-[20px] border border-line bg-paper p-[11px] shadow-[0_3px_4.5px_#0f1a3d08] transition-shadow duration-200 hover:shadow-[0_6px_14px_#0f1a3d14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      {asset.kind === "image" && asset.url ? (
+        <PostMediaView media={{ kind: "photo", src: asset.url }} sizes="297px" className="h-[164px] w-full rounded-[12px]" />
+      ) : asset.kind === "video" && asset.url ? (
+        <video src={asset.url} muted preload="metadata" className="h-[164px] w-full rounded-[12px] bg-well object-cover" />
+      ) : (
+        <PostMediaView media={{ kind: "tile", lines: ["PDF", ""], icon: "layers" }} sizes="297px" className="h-[164px] w-full rounded-[12px]" />
+      )}
+      <p className="mt-4 ml-[7px] truncate text-[18px] leading-[25px] font-bold tracking-[-0.014em] text-ink">{asset.fileName}</p>
+      <p className="mt-1 ml-[7px] text-[14px] leading-[19px] font-medium tracking-[-0.004em] whitespace-pre text-muted">
+        {`${asset.meta[0]}  /  ${asset.meta[1]}`}
+      </p>
+      <ArrowUpRightIcon
+        size={19}
+        className="absolute bottom-[23px] left-[277px] text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+      />
+    </a>
   );
 }
