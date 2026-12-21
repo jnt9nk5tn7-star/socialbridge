@@ -184,13 +184,13 @@ export async function chooseTextAction(input: { postId: string; variantId: strin
   redirect(`/prispevky/novy/${network}?id=${input.postId}&v=${input.variantId}`);
 }
 
-/** "Použít 19:00" (O03, O04): the advised time for one network, then back to the times. */
-export async function applyAdvisedTimeAction(input: { postId: string; variantId: string; date: string; time: string }): Promise<Result> {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !/^\d{2}:\d{2}$/.test(input.time)) return { error: "Neplatný termín." };
+/** "Použít 19:00" (O03, O04): the advised time for one network with the other times picked so far, then back to the times. */
+export async function applyAdvisedTimeAction(input: { postId: string; date: string; times: Record<string, string> }): Promise<Result> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || Object.values(input.times).some((t) => !/^\d{2}:\d{2}$/.test(t))) return { error: "Neplatný termín." };
   try {
     const post = await getEditorPost(input.postId);
     if (!post) return { error: "Příspěvek nenalezen." };
-    await saveTimes({ post, date: input.date, times: { [input.variantId]: input.time } });
+    await saveTimes({ post, date: input.date, times: input.times });
   } catch (e) {
     return failure(e, "Čas se nepodařilo uložit. Zkus to prosím znovu.");
   }

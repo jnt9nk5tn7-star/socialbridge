@@ -13,7 +13,7 @@ import { NETWORK_LABEL, POST_FORMAT_LABEL, type PostFormat } from "@/lib/domain"
 import { StatusChip } from "../parts";
 import { variantsCount } from "../routes";
 import { AdviceChart, AdviceChartLabels } from "./AdviceChart";
-import { LIVE, liveSteps } from "./shared";
+import { LIVE, liveSteps, type TermsDraft } from "./shared";
 import { buttonClass, Card, Eyebrow, FlowPage, FOCUS, FormError, INPUT, LiveHeader, LiveStepper, ROW } from "./ui";
 
 /**
@@ -29,6 +29,7 @@ export function LiveTerms({
   timeZoneLabel,
   advice,
   suggest,
+  draft,
 }: {
   post: EditorPost;
   author: string;
@@ -39,9 +40,13 @@ export function LiveTerms({
   advice: PostAdvice;
   /** "Navrhovat čas vydání" in the publishing settings. */
   suggest: boolean;
+  /** Unsaved day and times coming back from "Proč právě…". */
+  draft?: TermsDraft | null;
 }) {
-  const [date, setDate] = useState(post.date && post.date >= today ? post.date : today);
-  const [times, setTimes] = useState<Record<string, string>>(Object.fromEntries(post.variants.map((v) => [v.id, v.time || "09:00"])));
+  const [date, setDate] = useState(draft && draft.date >= today ? draft.date : post.date && post.date >= today ? post.date : today);
+  const [times, setTimes] = useState<Record<string, string>>(
+    Object.fromEntries(post.variants.map((v) => [v.id, draft?.times[v.id] || v.time || "09:00"])),
+  );
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
   const first = post.variants[0];
@@ -162,7 +167,7 @@ export function LiveTerms({
                         <AdviceChartLabels hours={a.hours} best={a.time} size="compact" />
                       </div>
                       <div className="mt-4 flex flex-wrap justify-between gap-2">
-                        <Link href={LIVE.why(post.id, v.network, v.id, date)} className={buttonClass("secondary", "min-w-[170px]")}>
+                        <Link href={LIVE.why(post.id, v.network, v.id, { date, times })} className={buttonClass("secondary", "min-w-[170px]")}>
                           Proč tento čas?
                         </Link>
                         <button

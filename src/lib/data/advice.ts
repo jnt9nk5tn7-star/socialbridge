@@ -48,18 +48,25 @@ export async function listAdviceSamples(
   ) ?? []) as unknown as PublicationRow[];
   if (!pubs.length) return out;
 
+  // One snapshot per publication and day: page through them, the API returns at most 1000 rows at a time.
   const metrics: MetricRow[] = [];
   const ids = pubs.map((p) => p.id);
-  for (let i = 0; i < ids.length; i += 200) {
-    const rows = ok(
-      await c
-        .from("post_metrics")
-        .select("publication_id, captured_at, impressions, reach, views, saves, clicks, engagement")
-        .in("publication_id", ids.slice(i, i + 200))
-        .order("captured_at", { ascending: true }),
-      "advice metrics",
-    ) as unknown as MetricRow[] | null;
-    metrics.push(...(rows ?? []));
+  const PAGE = 1000;
+  for (let i = 0; i < ids.length; i += 100) {
+    for (let from = 0; ; from += PAGE) {
+      const rows = (ok(
+        await c
+          .from("post_metrics")
+          .select("publication_id, captured_at, impressions, reach, views, saves, clicks, engagement")
+          .in("publication_id", ids.slice(i, i + 100))
+          .order("publication_id", { ascending: true })
+          .order("captured_at", { ascending: true })
+          .range(from, from + PAGE - 1),
+        "advice metrics",
+      ) ?? []) as unknown as MetricRow[];
+      metrics.push(...rows);
+      if (rows.length < PAGE) break;
+    }
   }
   const byPublication = new Map<string, MetricRow[]>();
   for (const m of metrics) byPublication.set(m.publication_id, [...(byPublication.get(m.publication_id) ?? []), m]);

@@ -7,13 +7,38 @@ export const LIVE = {
   brief: (id?: string) => (id ? `/prispevky/novy?id=${id}` : "/prispevky/novy"),
   variant: (id: string, network: Network, variantId: string) => `/prispevky/novy/${network}?id=${id}&v=${variantId}`,
   text: (id: string, network: Network, variantId: string) => `/prispevky/novy/${network}/text?id=${id}&v=${variantId}`,
-  terms: (id: string) => `/prispevky/novy/terminy?id=${id}`,
-  why: (id: string, network: Network, variantId: string, date: string) => `/prispevky/novy/terminy/${network}/proc?id=${id}&v=${variantId}&d=${date}`,
+  terms: (id: string, draft?: TermsDraft) => `/prispevky/novy/terminy?id=${id}${draft ? `&d=${draft.date}&t=${encodeTimes(draft.times)}` : ""}`,
+  why: (id: string, network: Network, variantId: string, draft: TermsDraft) =>
+    `/prispevky/novy/terminy/${network}/proc?id=${id}&v=${variantId}&d=${draft.date}&t=${encodeTimes(draft.times)}`,
   request: (id: string) => `/prispevky/novy/schvaleni?id=${id}`,
   scheduled: (id: string) => `/prispevky/novy/naplanovano?id=${id}`,
   timeline: (id: string) => `/prispevky/novy/osa?id=${id}`,
   history: (id: string) => `/prispevky/novy/historie?id=${id}`,
 };
+
+/** The day and times picked in "Kdy příspěvek vydat?" but not saved yet, carried to "Proč právě…" and back. */
+export type TermsDraft = { date: string; times: Record<string, string> };
+
+/** "<variant id>_HH:MM.<variant id>_HH:MM" for a link. */
+export function encodeTimes(times: Record<string, string>) {
+  return Object.entries(times)
+    .filter(([, t]) => /^\d{2}:\d{2}$/.test(t))
+    .map(([id, t]) => `${id}_${t}`)
+    .join(".");
+}
+
+/** The day and times of a link, when they are valid; unknown variants are left out. */
+export function parseTermsDraft(date: unknown, times: unknown, variantIds: string[]): TermsDraft | null {
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const out: Record<string, string> = {};
+  if (typeof times === "string") {
+    for (const part of times.split(".")) {
+      const [id, t] = part.split("_");
+      if (variantIds.includes(id) && /^\d{2}:\d{2}$/.test(t ?? "")) out[id] = t;
+    }
+  }
+  return { date, times: out };
+}
 
 /** Formats each network takes, the first being the default for a photo. */
 export const NETWORK_FORMATS: Record<Network, PostFormat[]> = {

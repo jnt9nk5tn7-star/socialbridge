@@ -12,7 +12,7 @@ import { StatusChip } from "../parts";
 import { variantsCount } from "../routes";
 import { adviceFacts } from "../schedule";
 import { AdviceChart, AdviceChartLabels } from "./AdviceChart";
-import { LIVE, liveSteps } from "./shared";
+import { LIVE, liveSteps, type TermsDraft } from "./shared";
 import { buttonClass, Card, FlowPage, FormError, LiveHeader, LiveStepper } from "./ui";
 
 /**
@@ -22,21 +22,24 @@ import { buttonClass, Card, FlowPage, FormError, LiveHeader, LiveStepper } from 
 export function LiveTimeAdvice({
   post,
   variantId,
-  date,
+  draft,
   advice,
   author,
   approver,
 }: {
   post: EditorPost;
   variantId: string;
-  date: string;
+  /** The day and times picked in "Kdy příspěvek vydat?", saved only when the advice is applied. */
+  draft: TermsDraft;
   advice: LiveAdvice;
   author: string;
   approver: string;
 }) {
   const variant = post.variants.find((v) => v.id === variantId)!;
   const format = POST_FORMAT_LABEL[variant.format as PostFormat] ?? variant.format;
-  const facts = adviceFacts(advice, variant.time || "09:00");
+  const { date } = draft;
+  const facts = adviceFacts(advice, draft.times[variantId] || variant.time || "09:00");
+  const back = LIVE.terms(post.id, draft);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
   const sections = [
@@ -48,7 +51,7 @@ export function LiveTimeAdvice({
   function apply() {
     setError(undefined);
     startTransition(async () => {
-      const result = await applyAdvisedTimeAction({ postId: post.id, variantId, date, time: advice.time });
+      const result = await applyAdvisedTimeAction({ postId: post.id, date, times: { ...draft.times, [variantId]: advice.time } });
       if (result?.error) setError(result.error);
     });
   }
@@ -56,13 +59,13 @@ export function LiveTimeAdvice({
   return (
     <FlowPage>
       <LiveHeader
-        backHref={LIVE.terms(post.id)}
+        backHref={back}
         backLabel="Zpět k časům"
         title={`Proč právě ${advice.time}?`}
         subtitle={`${NETWORK_LABEL[variant.network]}  /  ${format}  /  ${variant.account.name}  /  ${longDate(fromKey(date))}`}
         actions={
           <>
-            <Link href={LIVE.terms(post.id)} className={buttonClass("secondary")}>
+            <Link href={back} className={buttonClass("secondary")}>
               Zpět k časům
             </Link>
             <button type="button" onClick={apply} disabled={pending} className={buttonClass("primary")}>
