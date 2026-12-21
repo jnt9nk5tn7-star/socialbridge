@@ -151,3 +151,78 @@ export async function listJobs(db: Db, instanceId: string, limit = 20): Promise<
     [instanceId, limit],
   );
 }
+
+export interface UnmanagedWorkspace {
+  id: string;
+  name: string;
+  slug: string;
+  owner_email: string | null;
+  members: number;
+  created_at: string;
+}
+
+/** Workspaces in the shared project that no instance points to (created by users in the app). */
+export async function listUnmanagedWorkspaces(db: Db): Promise<UnmanagedWorkspace[]> {
+  return db.query<UnmanagedWorkspace>(
+    `select w.id::text as id, w.name, w.slug, u.email::text as owner_email,
+            (select count(*)::int from public.workspace_members m where m.workspace_id = w.id) as members,
+            w.created_at
+       from public.workspaces w
+       left join auth.users u on u.id = w.created_by
+      where not exists (select 1 from control.instances i where i.workspace_id = w.id)
+      order by w.created_at desc`,
+  );
+}
+
+function instanceSlug(base: string, suffix = ""): string {
+  const cleaned = base.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "prostor";
+  return (cleaned.slice(0, 40 - suffix.length).replace(/-+$/g, "") + suffix).slice(0, 40);
+}
+
+/**
+ * Registers an existing shared workspace as an active instance, without a
+ * provisioning job: the workspace and its owner already exist.
+ */
+export async function adoptWorkspace(db: Db, actor: Actor, workspaceId: string, plan = "pilot"): Promise<Instance> {
+  return db.transaction(async (tx) => {
+    const ws = await one<{ id: string; name: string; slug: string; time_zone: string; country_code: string; owner_email: string | null }>(
+      tx,
+      `select w.id::text as id, w.name, w.slug, w.time_zone, w.country_code, u.email::text as owner_email
+         from public.workspaces w left join auth.users u on u.id = w.created_by
+        where w.id = $1::uuid
+        for update of w`,
+      [workspaceId],
+    );
+    if (!ws) throw new ConflictError("Pracovní prostor neexistuje.");
+    const taken = await one(tx, "select 1 from control.instances where workspace_id = $1::uuid", [workspaceId]);
+    if (taken) throw new ConflictError("Pracovní prostor už v adminu je.");
+    let slug = instanceSlug(ws.slug);
+    for (let n = 2; await one(tx, "select 1 from control.instances where slug = $1", [slug]); n++) {
+      slug = instanceSlug(ws.slug, `-${n}`);
+    }
+    const instance = (await one<Instance>(
+      tx,
+      `insert into control.instances
+         (slug, name, deployment_mode, status, plan, owner_email, time_zone, country_code, workspace_id, created_by)
+       values ($1, $2, 'shared', 'active', $3, $4, $5, $6, $7::uuid, $8::uuid)
+       returning ${INSTANCE_COLUMNS}`,
+      [
+        slug,
+        ws.name.slice(0, 120),
+        plan,
+        ws.owner_email ?? "",
+        ws.time_zone,
+        ws.country_code,
+        ws.id,
+        actor.kind === "admin" ? actor.id : null,
+      ],
+    ))!;
+    await audit(tx, actor, {
+      action: "instance.adopt",
+      targetType: "instance",
+      targetId: instance.id,
+      diff: { workspace_id: ws.id, slug, plan },
+    });
+    return instance;
+  });
+}

@@ -5,7 +5,7 @@ Dva projekty na Vercelu (tarif Hobby) ze stejného repozitáře a jeden projekt 
 | Vercel projekt | Root Directory | Co obsahuje |
 | --- | --- | --- |
 | `socialbridge` | `.` (kořen) | web `/`, přihlášení, aplikace `/plan`, API, worker |
-| `socialbridge-admin` | `admin` | správa instancí, monitoring, tickety (zatím jen API) |
+| `socialbridge-admin` | `admin` | správa instancí, monitoring, tickety (přehled instancí a API) |
 
 ## Plánované úlohy (worker)
 
@@ -73,7 +73,8 @@ Vercel nasazuje produkci z `main`. Každý PR dostane náhledové nasazení (Pre
    pošle jen pár e-mailů za hodinu a hodí se jen na zkoušku.
 6. **Settings → API Keys**: zkopírovat Publishable key a Secret key.
    **Connect → Transaction pooler**: zkopírovat URI (port 6543) pro admin.
-7. První admin (až bude k čemu, admin zatím nemá UI ani zápis MFA): zaregistrovat se v aplikaci a v SQL editoru spustit
+7. První admin: zaregistrovat se v aplikaci, do adminu nastavit `ADMIN_BOOTSTRAP_EMAILS` na svůj e-mail a přihlásit se
+   (dokud `control.admin_users` nikoho nemá, ten účet se stane vlastníkem). Jinak v SQL editoru
    `insert into control.admin_users (user_id, role) values ('<auth.users.id>', 'owner');`
 
 ## Vercel (jednou)
@@ -116,12 +117,13 @@ OAuth redirect URI pro Meta a TikTok: `https://<doména aplikace>/api/connection
 
 | Proměnná | Hodnota | Povinná |
 | --- | --- | --- |
-| `DATABASE_URL` | URI z Transaction pooleru (port 6543) | ano |
+| `DATABASE_URL` | URI z Transaction pooleru (port 6543); se Supabase integrací ve Vercelu stačí `POSTGRES_URL` | ano |
 | `NEXT_PUBLIC_SUPABASE_URL` | stejné jako u aplikace | ano |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publishable key (admin má starší název proměnné) | ano |
 | `SUPABASE_SERVICE_ROLE_KEY` | Secret key | ano |
-| `CRON_SECRET` | vlastní náhodný řetězec (min. 16 znaků) | ano |
-| `CONTROL_SHARED_APP_TOKEN` | náhodný řetězec (min. 16 znaků) | ano |
+| `CRON_SECRET` | vlastní náhodný řetězec (min. 16 znaků) | pro plánované úlohy |
+| `CONTROL_SHARED_APP_TOKEN` | náhodný řetězec (min. 16 znaků) | pro tickety z aplikace |
+| `ADMIN_BOOTSTRAP_EMAILS` | e-mail prvního vlastníka adminu | jen poprvé |
 | `SHARED_APP_URL` | `https://<doména aplikace>` | ano |
 | `ADMIN_REQUIRE_MFA` | `true` | ne (výchozí true) |
 | `SUPABASE_MANAGEMENT_TOKEN`, `SUPABASE_ORG_SLUG` | jen pro dedikované instance | ne |
@@ -172,7 +174,7 @@ Pro registraci s kódem je proto potřeba vlastní SMTP (např. Resend, zdarma 3
 
 - Stránky aplikace (`/plan`, `/knihovna`, `/vysledky`…) běží na ukázkových datech a nejsou chráněné
   přihlášením (ochrana přes `proxy.ts` je naplánovaná ve fázi 3). Neposílat odkaz zákazníkovi jako hotovou aplikaci.
-- Admin nemá uživatelské rozhraní, jen API.
+- Admin má zatím jen přihlášení a přehled instancí; detail instance, tickety a upozornění jsou jen v API.
 - Aplikace zatím nevolá admin `/api/intake/tickets` („Nahlásit problém“).
 
 ## Kontrola po nasazení
