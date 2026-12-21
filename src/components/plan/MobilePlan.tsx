@@ -162,7 +162,12 @@ export function MobilePlan({
           month={focus.getMonth()}
           todayKey={todayKey}
           selected={selected}
-          onSelect={setSelected}
+          onSelect={(key) => {
+            // A leading or trailing day of the next or previous month opens that month.
+            setSelected(key);
+            const date = fromKey(key);
+            if (date.getMonth() !== focus.getMonth() || date.getFullYear() !== focus.getFullYear()) setFocus(date);
+          }}
           posts={visible}
           canCreate={canCreate}
         />
