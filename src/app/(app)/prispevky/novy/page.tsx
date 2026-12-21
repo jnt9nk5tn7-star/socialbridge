@@ -31,6 +31,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/prispevky/n
       author={author}
       approver={approver}
       today={date}
+      minDate={today}
     />
   );
 }

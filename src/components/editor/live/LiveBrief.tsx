@@ -32,13 +32,17 @@ export function LiveBrief({
   author,
   approver,
   today,
+  minDate,
 }: {
   post: EditorPost | null;
   accounts: LiveAccount[];
   workspaceName: string;
   author: string;
   approver: string;
+  /** Initial day of a new post (today or the calendar cell it was opened from). */
   today: string;
+  /** The workspace's current day: earlier days cannot be picked. */
+  minDate: string;
 }) {
   const router = useRouter();
   const [title, setTitle] = useState(post?.title ?? "");
@@ -301,7 +305,7 @@ export function LiveBrief({
 
           <label className="mt-4 flex items-center justify-between gap-3 text-[13px] leading-[18px] font-semibold text-muted">
             Den vydání
-            <input type="date" value={date} min={today} onChange={(e) => setDate(e.target.value)} className={clsx("h-9 rounded-[9px] border border-line bg-well px-2 text-[14px] font-bold text-ink", FOCUS)} />
+            <input type="date" value={date} min={minDate} onChange={(e) => setDate(e.target.value)} className={clsx("h-9 rounded-[9px] border border-line bg-well px-2 text-[14px] font-bold text-ink", FOCUS)} />
           </label>
 
           <div className="mt-4 flex flex-col gap-2">

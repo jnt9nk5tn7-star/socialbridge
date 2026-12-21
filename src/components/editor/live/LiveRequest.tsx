@@ -90,6 +90,7 @@ export function LiveRequest({
   const [approverId, setApproverId] = useState(post.approverId ?? approvers[0]?.id ?? "");
   const [note, setNote] = useState("");
   const [decideBy, setDecideBy] = useState("");
+  const [askAnyway, setAskAnyway] = useState(false);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
   const first = post.variants[0];
@@ -112,13 +113,18 @@ export function LiveRequest({
   }
 
   const done = stage === "done";
-  const planFirst = canSkip && !requiresApproval;
+  const planFirst = canSkip && !requiresApproval && !askAnyway;
   const header = done
     ? { title: post.state === "scheduled" ? "Příspěvek je v plánu" : "Žádost je odeslaná", back: { href: "/plan", label: "Zpět do plánu" } }
     : { title: planFirst ? "Kontrola a naplánování" : "Odeslat ke schválení", back: { href: LIVE.terms(post.id), label: "Zpět na termíny" } };
 
   const requestButton = (tone: "primary" | "outline") => (
-    <button type="button" onClick={() => send(false)} disabled={pending || !approvers.length} className={buttonClass(tone, "w-full")}>
+    <button
+      type="button"
+      onClick={() => (planFirst ? setAskAnyway(true) : send(false))}
+      disabled={pending || !approvers.length}
+      className={buttonClass(tone, "w-full")}
+    >
       <SendIcon size={16} strokeWidth={1.6625} />
       {pending && tone === "primary" ? "Odesílám…" : planFirst ? "Přesto poslat ke schválení" : "Odeslat žádost"}
     </button>
@@ -247,6 +253,11 @@ export function LiveRequest({
                   <>
                     {requestButton("primary")}
                     {canSkip && planButton("outline")}
+                    {askAnyway && (
+                      <button type="button" onClick={() => setAskAnyway(false)} className={buttonClass("ghost", "w-full")}>
+                        Neposílat ke schválení
+                      </button>
+                    )}
                   </>
                 )}
                 <Link href={editor} className={buttonClass("ghost", "w-full")}>
