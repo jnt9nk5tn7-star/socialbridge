@@ -1,5 +1,7 @@
 export const WEEKDAYS = ["Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota", "Neděle"] as const;
 
+export const WEEKDAYS_SHORT = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"] as const;
+
 export const MONTHS = [
   "Leden",
   "Únor",
@@ -13,6 +15,22 @@ export const MONTHS = [
   "Říjen",
   "Listopad",
   "Prosinec",
+] as const;
+
+/** Month names in the genitive, as dates are written: "18. prosince". */
+const MONTHS_GENITIVE = [
+  "ledna",
+  "února",
+  "března",
+  "dubna",
+  "května",
+  "června",
+  "července",
+  "srpna",
+  "září",
+  "října",
+  "listopadu",
+  "prosince",
 ] as const;
 
 export type DayCell = {
@@ -66,4 +84,46 @@ export function monthWeeks(year: number, month: number): DayCell[][] {
     weeks.push(week);
   }
   return weeks;
+}
+
+export function addDays(date: Date, days: number) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+/** Monday of the week that contains `date`. */
+export function startOfWeek(date: Date) {
+  return addDays(date, -((date.getDay() + 6) % 7));
+}
+
+export function fromKey(key: string) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** "30. 11." */
+export function shortDate(date: Date) {
+  return `${date.getDate()}. ${date.getMonth() + 1}.`;
+}
+
+/** "Pátek 18. prosince", or with the year "Pátek 18. prosince 2026". */
+export function longDate(date: Date, withYear = false) {
+  const text = `${WEEKDAYS[(date.getDay() + 6) % 7]} ${date.getDate()}. ${MONTHS_GENITIVE[date.getMonth()]}`;
+  return withYear ? `${text} ${date.getFullYear()}` : text;
+}
+
+/** "Pá 18. 12." */
+export function weekdayShortDate(date: Date) {
+  return `${WEEKDAYS_SHORT[(date.getDay() + 6) % 7]} ${shortDate(date)}`;
+}
+
+/** Week range as in the prototype: "30. 11. – 6. 12. 2026", "28. 12. – 3. 1. 2027". */
+export function weekTitle(monday: Date, withYear = true) {
+  const sunday = addDays(monday, 6);
+  const range = `${shortDate(monday)} – ${shortDate(sunday)}`;
+  return withYear ? `${range} ${sunday.getFullYear()}` : range;
+}
+
+/** 0-based quarter of the year. */
+export function quarterOf(date: Date) {
+  return Math.floor(date.getMonth() / 3);
 }

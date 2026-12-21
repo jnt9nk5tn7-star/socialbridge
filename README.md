@@ -20,6 +20,13 @@ npm run dev                     # http://localhost:3000/plan
 
 `SOCIAL_CONNECTORS_MODE=sandbox` drží napojení sítí v testovacím režimu (testovací aplikace a mock konektory).
 
+```bash
+npm test                         # migrace, RLS, schvalování, worker a konektory (PGlite, bez Dockeru)
+npm run worker                   # plánované publikování, metriky a obnova tokenů ve smyčce
+```
+
+Backend, konektory a worker popisuje [docs/backend.md](docs/backend.md).
+
 ## Struktura
 
 | Cesta | Obsah |
@@ -28,8 +35,12 @@ npm run dev                     # http://localhost:3000/plan
 | `src/components/layout` | Hlavní navigace, přepínač režimu |
 | `src/components/ui` | Sdílené prvky: tlačítka, štítky sítí a stavů, segmentový přepínač |
 | `src/components/plan` | Lišta plánu a měsíční mřížka |
-| `src/lib/supabase` | Klienti pro prohlížeč a server, typy databáze |
-| `supabase/migrations` | Schéma databáze (pracovní prostory, členové, profily) |
+| `src/lib/supabase` | Klienti pro prohlížeč, server a service roli, typy databáze |
+| `src/lib/data` | Datové funkce pro obrazovky (plán, detail příspěvku, schvalování, profily, výsledky, média) |
+| `src/lib/connectors` | Konektory sítí se společným rozhraním (Meta, TikTok, mock) a OAuth připojení profilů |
+| `src/lib/worker` | Plánované publikování, import metrik a obnova tokenů |
+| `src/app/api` | Health, připojení profilů, cron úlohy |
+| `supabase/migrations` | Schéma databáze (pracovní prostory, obsah, schvalování, publikace, metriky, úložiště médií) |
 | `admin/` | Samostatná administrace instancí (vlastní aplikace) |
 
 ## Design
