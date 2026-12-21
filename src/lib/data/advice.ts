@@ -36,16 +36,24 @@ export async function listAdviceSamples(
   if (!accountIds.length) return out;
   const c = await db(client);
   const since = new Date(Date.now() - ADVICE_DAYS * 86_400_000).toISOString();
-  const pubs = (ok(
-    await c
-      .from("publications")
-      .select("id, social_account_id, published_at, post_variants(format)")
-      .eq("workspace_id", workspaceId)
-      .eq("status", "published")
-      .in("social_account_id", accountIds)
-      .gte("published_at", since),
-    "advice publications",
-  ) ?? []) as unknown as PublicationRow[];
+  // Page through the publications too: the API returns at most 1000 rows at a time.
+  const pubs: PublicationRow[] = [];
+  for (let from = 0; ; from += 1000) {
+    const rows = (ok(
+      await c
+        .from("publications")
+        .select("id, social_account_id, published_at, post_variants(format)")
+        .eq("workspace_id", workspaceId)
+        .eq("status", "published")
+        .in("social_account_id", accountIds)
+        .gte("published_at", since)
+        .order("id", { ascending: true })
+        .range(from, from + 999),
+      "advice publications",
+    ) ?? []) as unknown as PublicationRow[];
+    pubs.push(...rows);
+    if (rows.length < 1000) break;
+  }
   if (!pubs.length) return out;
 
   // One snapshot per publication and day: page through them, the API returns at most 1000 rows at a time.
