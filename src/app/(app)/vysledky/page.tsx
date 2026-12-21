@@ -23,8 +23,11 @@ async function Results({ period, metric, network }: { period: ResultPeriod; metr
   if (isDemoMode()) return <NetworkResultsView results={demoNetworkResults[period]} metric={metric} />;
   const { workspace } = await requireWorkspace();
   const { rows, networks, ctx } = await loadResults(workspace, period);
-  if (!networks.length) return <NoProfiles manager={canManage(workspace.role)} />;
-  const shown = pickNetwork(network, networks);
+  // Results of disconnected profiles stay: the empty state is only for a workspace with nothing to show.
+  if (!networks.length && !rows.length) return <NoProfiles manager={canManage(workspace.role)} />;
+  // With every profile disconnected, the networks that still have results stay selectable.
+  const available = networks.length ? networks : [...new Set(rows.map((r) => r.network))];
+  const shown = pickNetwork(network, available);
   const results = buildNetworkResults(rows, shown, period, ctx, networks.includes(shown));
   return <NetworkResultsView results={results} metric={metric} />;
 }
