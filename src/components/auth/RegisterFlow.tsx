@@ -48,7 +48,7 @@ export function RegisterFlow() {
   async function verify(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (code.length !== 6) return setError("Doplňte prosím všech šest číslic.");
+    if (code.length !== 6) return setError("Doplň prosím všech šest číslic.");
     const client = authClient();
     if (!client) return setError(NOT_CONFIGURED);
     setPending(true);
@@ -89,7 +89,7 @@ export function RegisterFlow() {
             Účet bez předplatného
           </p>
           <p className="mt-4 text-[15px] leading-6 font-medium tracking-[-0.01em] text-web-body xl:mt-5 xl:text-[16px]">
-            Roční předplatné si můžete domluvit podle potřeb svého týmu. Registrací jste si nic neobjednali.
+            Roční předplatné si můžeš domluvit podle potřeb svého týmu. Registrace sama nic neobjednává.
           </p>
         </div>
         <ButtonLink href="/poptavka" className="mt-7 xl:mt-[38px]">
@@ -110,8 +110,8 @@ export function RegisterFlow() {
     const fresh = step === "new-code";
     return (
       <form onSubmit={verify} className="xl:pb-[33px]">
-        <AuthHeading title={wrong ? "Kód není správný" : fresh ? "Nový kód je připraven" : "Ověřte svůj e-mail"}>
-          Na adresu {email.trim()} jsme poslali šestimístný kód. Opište ho sem.
+        <AuthHeading title={wrong ? "Kód není správný" : fresh ? "Nový kód je připraven" : "Ověř svůj e-mail"}>
+          Na adresu {email.trim()} jsme poslali šestimístný kód. Opiš ho sem.
         </AuthHeading>
         <div className="mt-8 xl:mt-[50px]">
           <CodeInput
@@ -129,15 +129,15 @@ export function RegisterFlow() {
           </Notice>
         ) : wrong ? (
           <Notice tone="error" className="mt-6 xl:mt-8">
-            Zkontrolujte poslední číslici nebo si vyžádejte nový kód.
+            Zkontroluj poslední číslici nebo si vyžádej nový kód.
           </Notice>
         ) : fresh ? (
           <Notice tone="success" className="mt-6 py-[17px] text-[14px] font-semibold xl:mt-8 xl:py-[18px] xl:pl-[15px]">
-            Předchozí kód už neplatí. Použijte nový kód.
+            Předchozí kód už neplatí. Použij nový kód.
           </Notice>
         ) : (
           <Notice tone="note" className="mt-6 xl:mt-8">
-            Kód platí hodinu. Pokud e-mail nevidíte, podívejte se i do spamu.
+            Kód platí hodinu. Pokud e-mail nevidíš, podívej se i do spamu.
           </Notice>
         )}
         <SubmitButton pending={pending} pendingLabel="Ověřuji…" className="mt-6 xl:mt-9">
@@ -163,7 +163,7 @@ export function RegisterFlow() {
 
   return (
     <form onSubmit={register} className="xl:pb-[52px]">
-      <AuthHeading title="Vytvořte si účet">
+      <AuthHeading title="Vytvoř si účet">
         Registrací nevzniká objednávka. Roční předplatné řešíme samostatně v individuální nabídce.
       </AuthHeading>
       <Field
@@ -203,9 +203,9 @@ export function RegisterFlow() {
       <SubmitButton pending={pending} pendingLabel="Zakládám účet…" className="mt-[30px] xl:mt-[34px]">
         Pokračovat k ověření
       </SubmitButton>
-      <InfoRow className="mt-[11px]">Na e-mail vám pošleme šestimístný ověřovací kód.</InfoRow>
-      <PromptLink prompt="Už máte účet?" href="/prihlaseni" className="mt-5 xl:mt-[19px]">
-        Přihlaste se
+      <InfoRow className="mt-[11px]">Na e-mail ti pošleme šestimístný ověřovací kód.</InfoRow>
+      <PromptLink prompt="Už máš účet?" href="/prihlaseni" className="mt-5 xl:mt-[19px]">
+        Přihlas se
       </PromptLink>
     </form>
   );

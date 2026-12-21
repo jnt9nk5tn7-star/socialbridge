@@ -19,10 +19,10 @@ export async function submitInquiry(input: InquiryInput): Promise<InquiryResult>
   const organization = input.organization?.trim() ?? "";
 
   if (!TEAM_OPTIONS.some((o) => o.value === input.teamSize) || !PROFILE_OPTIONS.some((o) => o.value === input.profiles)) {
-    return { ok: false, message: "Vyberte velikost týmu a počet profilů." };
+    return { ok: false, message: "Vyber velikost týmu a počet profilů." };
   }
   if (!name || !organization || !EMAIL.test(email) || name.length > 200 || organization.length > 200 || email.length > 320) {
-    return { ok: false, message: "Doplňte jméno, organizaci a platný pracovní e-mail." };
+    return { ok: false, message: "Doplň jméno, organizaci a platný pracovní e-mail." };
   }
 
   let supabase: SupabaseClient;
@@ -42,7 +42,7 @@ export async function submitInquiry(input: InquiryInput): Promise<InquiryResult>
   });
   if (error) {
     console.error("submitInquiry", error);
-    return { ok: false, message: "Poptávku se nepodařilo odeslat. Zkuste to prosím za chvíli znovu." };
+    return { ok: false, message: "Poptávku se nepodařilo odeslat. Zkus to prosím za chvíli znovu." };
   }
   return { ok: true };
 }

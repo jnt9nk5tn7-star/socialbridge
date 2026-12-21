@@ -215,7 +215,7 @@ export function Notice({
   );
 }
 
-/** "Ještě nemáte účet? Zaregistrujte se" style line, centred. */
+/** "Ještě nemáš účet? Zaregistruj se" style line, centred. */
 export function PromptLink({
   prompt,
   children,

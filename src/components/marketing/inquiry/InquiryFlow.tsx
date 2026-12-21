@@ -36,43 +36,43 @@ const hintBtn = clsx(btn, focus, "bg-hint text-primary hover:brightness-[0.98]")
 
 const LEFT: Record<Step, { title: [string, string]; body: string }> = {
   0: {
-    title: ["Nabídka pro", "váš tým."],
+    title: ["Nabídka pro", "tvůj tým."],
     body: "Cena ročního předplatného je na vyžádání. Pro začátek stačí odhad velikosti týmu a počtu spravovaných profilů.",
   },
   1: {
     title: ["Komu nabídku", "připravíme?"],
-    body: "Účet si zakládat nemusíte. Stačí kontakt, na který vám nabídku pošleme.",
+    body: "Účet si zakládat nemusíš. Stačí kontakt, na který ti nabídku pošleme.",
   },
   2: {
     title: ["Je vše", "v pořádku?"],
-    body: "Před odesláním zkontrolujte rozsah předplatného a kontaktní údaje. Poptávka je nezávazná.",
+    body: "Před odesláním zkontroluj rozsah předplatného a kontaktní údaje. Poptávka je nezávazná.",
   },
   3: {
     title: ["Děkujeme,", "ozveme se."],
-    body: "Poptávku jsme přijali. Nevznikla vám tím žádná objednávka ani předplatné.",
+    body: "Poptávku jsme přijali. Nevznikla ti tím žádná objednávka ani předplatné.",
   },
 };
 
 const MOBILE: Record<Step, { eyebrow: string; title: string; body: string }> = {
   0: {
     eyebrow: "Nezávazná poptávka",
-    title: "Nabídka pro váš tým.",
-    body: "Cena ročního předplatného je na vyžádání. Stačí odhad, registraci nepotřebujete.",
+    title: "Nabídka pro tvůj tým.",
+    body: "Cena ročního předplatného je na vyžádání. Stačí odhad, registraci nepotřebuješ.",
   },
   1: {
     eyebrow: "Nezávazná poptávka",
     title: "Komu nabídku připravíme?",
-    body: "Vlastní účet nepotřebujete. Stačí kontakt, na který nabídku pošleme.",
+    body: "Vlastní účet nepotřebuješ. Stačí kontakt, na který nabídku pošleme.",
   },
   2: {
     eyebrow: "Nezávazná poptávka",
     title: "Je vše v pořádku?",
-    body: "Zkontrolujte rozsah a kontaktní údaje. Cenu ročního předplatného získáte na vyžádání.",
+    body: "Zkontroluj rozsah a kontaktní údaje. Cenu ročního předplatného získáš na vyžádání.",
   },
   3: {
     eyebrow: "Poptávka odeslána",
     title: "Poptávka je odeslaná.",
-    body: "Nevznikla vám žádná objednávka ani předplatné. Nabídku pošleme e-mailem.",
+    body: "Nevznikla ti žádná objednávka ani předplatné. Nabídku pošleme e-mailem.",
   },
 };
 
@@ -92,12 +92,12 @@ export function InquiryFlow() {
   };
 
   const toContact = () => {
-    if (!data.teamSize || !data.profiles) return setError("Vyberte velikost týmu a počet profilů.");
+    if (!data.teamSize || !data.profiles) return setError("Vyber velikost týmu a počet profilů.");
     go(1);
   };
   const toReview = () => {
-    if (!data.name.trim() || !data.organization.trim()) return setError("Doplňte jméno a organizaci.");
-    if (!EMAIL.test(data.email.trim())) return setError("Zadejte platný pracovní e-mail.");
+    if (!data.name.trim() || !data.organization.trim()) return setError("Doplň jméno a organizaci.");
+    if (!EMAIL.test(data.email.trim())) return setError("Zadej platný pracovní e-mail.");
     go(2);
   };
   const send = () =>
@@ -282,7 +282,7 @@ function ScopeSummary({ data, className }: { data: InquiryInput; className?: str
   const profiles = profilesLabel(data.profiles);
   return (
     <div className={clsx("relative h-[169px] w-[452px] overflow-hidden rounded-[22px] bg-hint", className)}>
-      <p className="absolute top-[20px] left-[23px] text-[14px] leading-[19px] font-semibold tracking-[-0.01em] text-primary">Váš výběr</p>
+      <p className="absolute top-[20px] left-[23px] text-[14px] leading-[19px] font-semibold tracking-[-0.01em] text-primary">Tvůj výběr</p>
       <p className={clsx("absolute top-[55px] left-[23px] text-[24px] leading-[33px] font-bold tracking-[-0.023em]", team ? "text-ink" : "text-muted/70")}>
         {team ?? "Velikost týmu"}
       </p>
@@ -347,8 +347,8 @@ function ScopeStep({ mobile, data, set, error, onNext }: StepProps & { onNext: (
     <>
       <Choice
         mobile={mobile}
-        title="Jak velký je váš tým?"
-        hint={mobile ? "Zahrňte i kolegy, kteří obsah schvalují." : "Započítejte i kolegy, kteří obsah pouze schvalují."}
+        title="Jak velký je tvůj tým?"
+        hint={mobile ? "Zahrň i kolegy, kteří obsah schvalují." : "Započítej i kolegy, kteří obsah pouze schvalují."}
         options={TEAM_OPTIONS}
         value={data.teamSize}
         onChange={(v) => set("teamSize", v as TeamSize)}
@@ -357,7 +357,7 @@ function ScopeStep({ mobile, data, set, error, onNext }: StepProps & { onNext: (
       <Choice
         mobile={mobile}
         title="Kolik profilů spravujete?"
-        hint={mobile ? "Každý účet nebo stránku počítejte zvlášť." : "Každou stránku nebo účet na sociální síti počítejte zvlášť."}
+        hint={mobile ? "Každý účet nebo stránku počítej zvlášť." : "Každou stránku nebo účet na sociální síti počítej zvlášť."}
         options={PROFILE_OPTIONS}
         value={data.profiles}
         onChange={(v) => set("profiles", v as ProfileCount)}
@@ -692,7 +692,7 @@ function DoneStep({ mobile, data }: { mobile: boolean; data: InquiryInput }) {
         <div className="mt-[25px] rounded-[18px] border border-line bg-paper px-4 pt-[17px] pb-[19px]">
           <h2 className="text-[19px] leading-[26px] font-bold tracking-[-0.023em] text-ink">Kam nabídka přijde?</h2>
           <p className="mt-[11px] text-[15px] leading-[22px] font-medium tracking-[-0.01em] text-text">
-            Nabídku ročního předplatného pošleme na váš pracovní e-mail.
+            Nabídku ročního předplatného pošleme na tvůj pracovní e-mail.
           </p>
           <div className="mt-[14px] border-t border-line pt-[13px]">{recipient}</div>
         </div>
@@ -715,7 +715,7 @@ function DoneStep({ mobile, data }: { mobile: boolean; data: InquiryInput }) {
       </p>
       <h2 className="mt-[50px] text-[31px] leading-[42px] font-bold tracking-[-0.038em] text-ink">Poptávka je odeslaná.</h2>
       <p className="mt-[31px] w-[655px] text-[18px] leading-[28px] font-medium tracking-[-0.023em] text-text">
-        Nabídku ročního předplatného připravíme pro níže uvedenou organizaci a pošleme ji na váš pracovní e-mail.
+        Nabídku ročního předplatného připravíme pro níže uvedenou organizaci a pošleme ji na tvůj pracovní e-mail.
       </p>
       <div className="mt-[66px] rounded-2xl bg-bg px-[21px] pt-[19px] pb-[25px]">{recipient}</div>
       <PanelFooter>

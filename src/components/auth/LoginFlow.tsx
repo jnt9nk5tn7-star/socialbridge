@@ -65,7 +65,7 @@ export function LoginFlow() {
   if (user) {
     return (
       <div className="xl:pb-[100px]">
-        <AuthHeading title="Jste přihlášeni">Vítejte zpět v pracovním prostoru Social Bridge.</AuthHeading>
+        <AuthHeading title="Přihlášení proběhlo">Vítej zpět v pracovním prostoru Social Bridge.</AuthHeading>
         <div className="mt-[43px] flex h-[92px] items-center gap-4 rounded-2xl border border-line bg-paper px-5 xl:mt-[73px] xl:h-[100px]">
           <span
             aria-hidden="true"
@@ -81,7 +81,7 @@ export function LoginFlow() {
         <ButtonLink href="/plan" className="mt-9 xl:mt-[45px]">
           Otevřít kalendář značky
         </ButtonLink>
-        <InfoRow className="mt-[14px] xl:mt-[13px]">Na tomto zařízení zůstanete přihlášeni.</InfoRow>
+        <InfoRow className="mt-[14px] xl:mt-[13px]">Na tomto zařízení přihlášení zůstane.</InfoRow>
         <PromptLink onClick={signOut} className="mt-6 xl:mt-[30px]">
           Odhlásit se a vrátit na web
         </PromptLink>
@@ -91,7 +91,7 @@ export function LoginFlow() {
 
   return (
     <form onSubmit={onSubmit} className="xl:pb-[68px]">
-      <AuthHeading title="Vítejte zpět">Přihlaste se ke svému pracovnímu prostoru.</AuthHeading>
+      <AuthHeading title="Vítej zpět">Přihlas se ke svému pracovnímu prostoru.</AuthHeading>
       <Field
         label="E-mail"
         type="email"
@@ -120,9 +120,9 @@ export function LoginFlow() {
       <SubmitButton pending={pending} pendingLabel="Přihlašuji…" className="mt-[30px] xl:mt-[39px]">
         Přihlásit se
       </SubmitButton>
-      <InfoRow className="mt-[14px]">Po přihlášení pokračujete do kalendáře značky.</InfoRow>
-      <PromptLink prompt="Ještě nemáte účet?" href="/registrace" className="mt-7 xl:mt-8">
-        Zaregistrujte se
+      <InfoRow className="mt-[14px]">Po přihlášení pokračuješ do kalendáře značky.</InfoRow>
+      <PromptLink prompt="Ještě nemáš účet?" href="/registrace" className="mt-7 xl:mt-8">
+        Zaregistruj se
       </PromptLink>
     </form>
   );
