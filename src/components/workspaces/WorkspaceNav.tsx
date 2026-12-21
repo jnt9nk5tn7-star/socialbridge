@@ -11,7 +11,7 @@ import { WORKSPACES } from "./parts";
 export function WorkspaceNav({ user, current }: { user: { name: string; initials: string }; current: string }) {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-nav transition-colors duration-[var(--theme-transition)]">
-      <div className="mx-auto flex h-[77px] max-w-[1440px] items-center px-[46px]">
+      <div className="flex h-[77px] items-center px-12">
         <Link href="/plan" aria-label="Social Bridge – Plán" className={`rounded-[10px] ${FOCUS}`}>
           <Logo />
         </Link>

@@ -53,7 +53,7 @@ export function AppNavView({ workspace, user, pathname }: AppNavProps & { pathna
 
   return (
     <header className="sticky top-0 z-30 bg-nav transition-colors duration-[var(--theme-transition)]">
-      <div className="mx-auto flex h-[77px] max-w-[1440px] items-center px-[46px]">
+      <div className="flex h-[77px] items-center px-12">
         <Link href="/plan" aria-label="Social Bridge – Plán" className="rounded-[10px] focus-visible:outline-2 focus-visible:outline-primary">
           <Logo />
         </Link>

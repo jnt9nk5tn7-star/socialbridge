@@ -32,7 +32,7 @@ async function Content({ params, searchParams }: PageProps<"/nastaveni/site/prip
   }
   return (
     <div className="mt-[25px] flex gap-[23px]">
-      <Card className="relative h-[612px] w-[847px] shrink-0">
+      <Card className="relative h-[612px] min-w-0 flex-1">
         <span className="absolute top-7 left-[29px] flex size-[62px] items-center justify-center rounded-full bg-mint text-[19px] leading-[26px] font-bold tracking-[-0.023em] text-green">
           OK
         </span>
@@ -42,8 +42,8 @@ async function Content({ params, searchParams }: PageProps<"/nastaveni/site/prip
         <NetworkBadge network={network} size={50} className="absolute top-[205px] left-[25px]" />
         <p className="absolute top-[205px] left-[93px] text-[19px] leading-[26px] font-bold tracking-[-0.023em] whitespace-nowrap text-ink">{candidate.name}</p>
         <p className="absolute top-[234px] left-[93px] text-[15px] leading-[21px] font-semibold tracking-[-0.01em] text-muted">{NETWORK_LABEL[network]}</p>
-        <div className="absolute top-[287px] left-[25px] h-px w-[795px] bg-line" />
-        <div className="absolute top-[324px] left-[27px] h-[135px] w-[790px] rounded-[14px] bg-bg px-[19px] pt-[21px] tracking-[-0.01em]">
+        <div className="absolute top-[287px] right-[25px] left-[25px] h-px bg-line" />
+        <div className="absolute top-[324px] right-[27px] left-[27px] h-[135px] rounded-[14px] bg-bg px-[19px] pt-[21px] tracking-[-0.01em]">
           <p className="text-[17px] leading-[23px] font-bold text-ink">{resultsOnly ? "Pouze výsledky" : "Publikace a výsledky"}</p>
           <p className="mt-5 text-[16px] leading-[22px] font-medium text-text">
             {resultsOnly

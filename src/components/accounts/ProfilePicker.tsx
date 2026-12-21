@@ -21,13 +21,13 @@ export function ProfilePicker({
   hrefFor: (candidate: ProfileCandidate) => string;
 }) {
   return (
-    <Card className="relative h-[615px] w-[852px] shrink-0">
+    <Card className="relative h-[615px] min-w-0 flex-1">
       <NetworkBadge network={network} size={45} className="absolute top-[29px] left-[27px]" />
       <h2 className="absolute top-[33px] left-[87px] text-[25px] leading-[34px] font-bold tracking-[-0.023em] text-ink">{NETWORK_LABEL[network]}</h2>
       <p className="absolute top-[99px] left-[27px] text-[16px] leading-[22px] font-medium tracking-[-0.01em] text-muted">
         {candidates.length ? `Vyber jeden profil pro značku ${brand}.` : "Na tomhle účtu není žádný další firemní profil k připojení."}
       </p>
-      <ul className="absolute top-[160px] left-[26px] flex w-[798px] flex-col gap-4">
+      <ul className="absolute top-[160px] left-[26px] right-[26px] flex flex-col gap-4">
         {candidates.slice(0, current ? 2 : 3).map((candidate) => (
           <li key={candidate.id}>
             <Link
@@ -60,7 +60,7 @@ export function ProfilePicker({
           </li>
         )}
       </ul>
-      <div className="absolute top-[514px] left-[27px] h-px w-[796px] bg-line" />
+      <div className="absolute top-[514px] left-[27px] right-[27px] h-px bg-line" />
       <Btn href={CONNECT} tone="outline-bold" height={46} width={210} className="absolute top-[539px] left-[26px]">
         <span className="whitespace-pre">{"←   Vybrat jinou síť"}</span>
       </Btn>

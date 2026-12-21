@@ -35,13 +35,13 @@ export function CompareView({
       {/* Cards: y 200, 434 × 568, 21 px apart */}
       <div className="mt-[31px] flex gap-[21px]">
         {posts.map((post, i) => (
-          <Card key={post.id} as="article" shadow className="relative h-[568px] w-[434px] shrink-0">
+          <Card key={post.id} as="article" shadow className="relative h-[568px] min-w-0 flex-1">
             <Thumb
               src={post.image}
               width={404}
               height={196}
               priority
-              className="absolute top-[13px] left-[13px] h-[196px] w-[404px] rounded-[12px]"
+              className="absolute top-[13px] left-[13px] h-[196px] w-[calc(100%-26px)] rounded-[12px]"
             />
             {i === 0 && (
               <span className="absolute top-[27px] left-[26px] flex h-7 items-center gap-[6px] rounded-[9px] bg-[var(--apricot)] px-[10px] text-[12px] leading-[17px] font-bold tracking-[-0.004em] whitespace-nowrap text-espresso">
@@ -55,24 +55,24 @@ export function CompareView({
             <p className="absolute top-[264px] left-[18px] text-[14px] leading-[19px] font-medium tracking-[-0.004em] whitespace-nowrap text-muted">
               {post.published}
             </p>
-            <div className="absolute top-[307px] left-[18px] flex w-[394px] flex-col gap-[2px]">
+            <div className="absolute top-[307px] right-[22px] left-[18px] flex flex-col gap-[2px]">
               <ValueRow label={labels.columns[0]} value={post.reach} />
               <ValueRow label={labels.columns[1]} value={post.saves} />
               <ValueRow label={labels.columns[2]} value={post.rate} accent />
             </div>
-            <ShareBar share={post.share} width={394} className="absolute top-[464px] left-[18px]" />
+            <ShareBar share={post.share} width="auto" className="absolute top-[464px] right-[22px] left-[18px]" />
             <ActionButton
               href={post.href}
               tone="hint"
               icon={<ArrowUpRightIcon size={18} />}
-              className="absolute top-[501px] left-[18px] h-11 w-[394px]"
+              className="absolute top-[501px] right-[22px] left-[18px] h-11"
             >
               Detail příspěvku
             </ActionButton>
           </Card>
         ))}
         {posts.length === 0 && (
-          <Card as="div" className="flex h-[240px] w-[1344px] flex-col items-center justify-center gap-2 text-center">
+          <Card as="div" className="flex h-[240px] w-full flex-col items-center justify-center gap-2 text-center">
             <p className="text-[19px] leading-[26px] font-bold tracking-[-0.014em] text-ink">Zatím není co porovnat</p>
             <p className="text-[15px] leading-[21px] font-medium tracking-[-0.014em] text-muted">
               Porovnání se naplní, jakmile budou mít vydané příspěvky první data.
@@ -82,7 +82,7 @@ export function CompareView({
       </div>
 
       {/* "Test dalšího tématu": y 786 */}
-      <Card radius={18} className="relative mt-[18px] h-[129px] w-[1344px]" aria-labelledby="priste">
+      <Card radius={18} className="relative mt-[18px] h-[129px] w-full" aria-labelledby="priste">
         <h2
           id="priste"
           className="absolute top-[18px] left-[23px] text-[20px] leading-[27px] font-bold tracking-[-0.025em] whitespace-nowrap text-primary"
@@ -96,7 +96,7 @@ export function CompareView({
           href={NEW_POST}
           tone="primary"
           icon={<PlusIcon />}
-          className="absolute top-[39px] left-[1054px] h-[47px] w-[262px]"
+          className="absolute top-[39px] right-[28px] h-[47px] w-[262px]"
         >
           Připravit další variantu
         </ActionButton>

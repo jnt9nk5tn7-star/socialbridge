@@ -57,13 +57,13 @@ export function QuarterView({
           <p className="absolute top-[62px] left-[21px] text-[14px] leading-[19px] font-medium tracking-[-0.01em] text-muted">
             {MONTHS[months[0]]} – {MONTHS[months[2]].toLowerCase()}
           </p>
-          <div className="absolute top-[18px] left-[257px] flex gap-[19px]">
+          <div className="absolute top-[18px] right-[18px] left-[257px] flex gap-[19px]">
             {quarterThemes.map((theme) => (
               <button
                 key={theme.title}
                 type="button"
                 onClick={() => onOpenMonth(new Date(theme.year, theme.month, 1))}
-                className="flex h-[83px] w-[342px] items-center gap-[14px] rounded-[13px] bg-bg px-[11px] text-left transition-colors duration-200 hover:bg-hint focus-visible:outline-2 focus-visible:outline-primary"
+                className="flex h-[83px] min-w-0 flex-1 items-center gap-[14px] rounded-[13px] bg-bg px-[11px] text-left transition-colors duration-200 hover:bg-hint focus-visible:outline-2 focus-visible:outline-primary"
               >
                 <Image
                   src={theme.image}
@@ -72,7 +72,7 @@ export function QuarterView({
                   height={61}
                   className="h-[61px] w-[79px] shrink-0 rounded-[9px] object-cover"
                 />
-                <span className="flex w-[196px] flex-col gap-1 whitespace-nowrap">
+                <span className="flex min-w-0 flex-1 flex-col gap-1 truncate whitespace-nowrap">
                   <span className="text-[13px] leading-[18px] font-medium tracking-[-0.005em] text-muted">
                     {MONTHS[theme.month]}
                   </span>
@@ -113,7 +113,7 @@ function MiniMonth({
       <button
         type="button"
         onClick={onOpenMonth}
-        className="absolute top-[15px] left-5 flex h-[50px] w-[394px] items-center justify-between rounded-[12px] text-left focus-visible:outline-2 focus-visible:outline-primary"
+        className="absolute top-[15px] right-5 left-5 flex h-[50px] items-center justify-between rounded-[12px] text-left focus-visible:outline-2 focus-visible:outline-primary"
       >
         <h2 className="text-[23px] leading-[32px] font-bold tracking-[-0.023em] text-ink">{MONTHS[month]}</h2>
         <span
@@ -123,24 +123,24 @@ function MiniMonth({
           →
         </span>
       </button>
-      <div className="absolute top-[81px] left-5 h-px w-[394px] bg-line" />
+      <div className="absolute top-[81px] right-5 left-5 h-px bg-line" />
 
-      <div className="absolute top-[95px] left-[21px] flex w-[392px]">
+      <div className="absolute top-[95px] right-[21px] left-[21px] flex">
         {WEEKDAY_SHORT.map((name) => (
           <span
             key={name}
-            className="flex h-[23px] w-[56px] items-center justify-center pr-px text-[13px] leading-[18px] font-bold tracking-[-0.005em] text-muted"
+            className="flex h-[23px] flex-1 items-center justify-center pr-px text-[13px] leading-[18px] font-bold tracking-[-0.005em] text-muted"
           >
             {name}
           </span>
         ))}
       </div>
 
-      <div className="absolute top-[134px] left-[21px] flex w-[392px] flex-col gap-1">
+      <div className="absolute top-[134px] right-[21px] left-[21px] flex flex-col gap-1">
         {weeks.map((week) => (
           <div key={week[0].key} className="flex h-[55px]">
             {week.map((cell) => {
-              if (!cell.inMonth) return <span key={cell.key} className="h-[55px] w-[56px]" />;
+              if (!cell.inMonth) return <span key={cell.key} className="h-[55px] flex-1" />;
               const isToday = cell.key === todayKey;
               const dayPosts = posts
                 .filter((post) => post.date === cell.key)
@@ -151,11 +151,11 @@ function MiniMonth({
                   type="button"
                   onClick={() => onOpenWeek(cell.date)}
                   aria-label={`${cell.day}. ${month + 1}., ${dayPosts.length ? `${dayPosts.length} příspěvky` : "bez příspěvků"}`}
-                  className="group relative h-[55px] w-[56px] rounded-[11px] focus-visible:outline-2 focus-visible:outline-primary"
+                  className="group relative h-[55px] flex-1 rounded-[11px] focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   <span
                     className={clsx(
-                      "absolute top-px left-[10px] flex h-[32px] w-[36px] items-center justify-center rounded-[11px] text-[16px] leading-[22px] tracking-[-0.01em] transition-colors duration-200",
+                      "absolute top-px left-1/2 flex h-[32px] w-[36px] -translate-x-1/2 items-center justify-center rounded-[11px] text-[16px] leading-[22px] tracking-[-0.01em] transition-colors duration-200",
                       isToday
                         ? "bg-primary font-bold text-on-primary"
                         : clsx("font-semibold group-hover:bg-hint", cell.weekend ? "text-muted" : "text-ink"),
@@ -164,7 +164,7 @@ function MiniMonth({
                     {cell.day}
                   </span>
                   {dayPosts.length > 0 && (
-                    <span className="absolute top-[36px] left-px flex h-[10px] w-[54px] items-center justify-center gap-1">
+                    <span className="absolute inset-x-0 top-[36px] flex h-[10px] items-center justify-center gap-1">
                       {dayPosts.slice(0, 3).map((post) => (
                         <span key={post.id} className="size-[7px] rounded-[3.5px]" style={{ background: STATE_DOT[post.state] }} />
                       ))}
@@ -177,7 +177,7 @@ function MiniMonth({
         ))}
       </div>
 
-      <div className="absolute top-[488px] left-5 h-px w-[394px] bg-line" />
+      <div className="absolute top-[488px] right-5 left-5 h-px bg-line" />
       <button
         type="button"
         onClick={onOpenMonth}

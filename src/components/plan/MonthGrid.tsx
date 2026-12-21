@@ -12,7 +12,7 @@ import { AddPostSlot, MonthPostCard } from "./PostCard";
  * In the design every column is 192 px and the frame clips the first one by its 1 px border,
  * so at full width the first column is 191 px. Narrower screens share the width evenly.
  */
-const COLUMNS = "grid-cols-7 xl:grid-cols-[191px_repeat(6,192px)]";
+const COLUMNS = "grid-cols-7";
 
 const WEEKS_HEIGHT = 650;
 /** Posts start 33 px below the top of a day; cards are 42 px with a 4 px gap. */
@@ -104,7 +104,7 @@ export function MonthGrid({
                     className="absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
                   />
                 )}
-                <div className="absolute top-1 left-[7px] flex h-[25px] w-[175px] items-center gap-[6px]">
+                <div className="absolute top-1 right-[7px] left-[7px] flex h-[25px] items-center gap-[6px]">
                   <button
                     type="button"
                     onClick={() => onOpenWeek?.(cell.date)}
@@ -130,14 +130,14 @@ export function MonthGrid({
                     </span>
                   )}
                   {i === 0 && cell.inMonth && !isToday && dayPosts.length <= perDay && (
-                    <span className="absolute top-[5px] left-[145px] text-[11px] leading-[15px] font-semibold tracking-[-0.005em] text-[var(--cal-week-label)]">
+                    <span className="absolute top-[5px] right-[2px] text-[11px] leading-[15px] font-semibold tracking-[-0.005em] text-[var(--cal-week-label)]">
                       T{cell.isoWeek}
                     </span>
                   )}
                 </div>
 
                 {(dayPosts.length > 0 || (cell.inMonth && cell.key === freeDay)) && (
-                  <div className="absolute top-[33px] left-[6px] flex w-[178px] flex-col items-start gap-1">
+                  <div className="absolute top-[33px] right-[6px] left-[6px] flex flex-col items-stretch gap-1">
                     {dayPosts.slice(0, perDay).map((post) => (
                       <MonthPostCard key={post.id} post={post} />
                     ))}

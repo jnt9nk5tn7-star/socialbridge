@@ -60,7 +60,7 @@ export function ScopeOption({
         {checked && <span className="size-[13px] rounded-full bg-primary" />}
       </span>
       <span className="absolute top-[19px] left-[62px] text-[19px] leading-[26px] font-bold tracking-[-0.023em] whitespace-nowrap text-ink">{option.title}</span>
-      <span className="absolute top-[64px] left-[62px] w-[661px] text-[16px] leading-[24px] font-medium tracking-[-0.01em] text-text">{option.text}</span>
+      <span className="absolute top-[64px] left-[62px] right-[62px] text-[16px] leading-[24px] font-medium tracking-[-0.01em] text-text">{option.text}</span>
     </button>
   );
 }
@@ -95,7 +95,7 @@ export function AccessScope({
     });
   return (
     <div className="mt-6 flex gap-[21px]">
-      <Card className="relative h-[615px] w-[840px] shrink-0">
+      <Card className="relative h-[615px] min-w-0 flex-1">
         <h2 className="absolute top-[26px] left-[27px] text-[24px] leading-[33px] font-bold tracking-[-0.023em] text-ink">Jak chceš účet používat?</h2>
         <p className="absolute top-[73px] left-[27px] text-[16px] leading-[22px] font-medium tracking-[-0.01em] text-muted">Nastavení se vztahuje pouze na vybraný profil.</p>
         <div role="radiogroup" aria-label="Jak chceš účet používat?" className="absolute top-[131px] left-[26px] flex flex-col gap-5">
@@ -103,7 +103,7 @@ export function AccessScope({
             <ScopeOption key={option.value} option={option} checked={scope === option.value} onSelect={() => setScope(option.value)} />
           ))}
         </div>
-        <div className="absolute top-[504px] left-[26px] h-px w-[786px] bg-line" />
+        <div className="absolute top-[504px] left-[26px] right-[26px] h-px bg-line" />
         <p className="absolute top-[549px] left-[26px] text-[15px] leading-[21px] font-medium tracking-[-0.01em] text-muted">Práva konkrétních kolegů spravuješ samostatně.</p>
         <Btn href="/nastaveni/uzivatele" tone="outline-bold" height={46} width={209} className="absolute top-[535px] left-[603px]">
           <span className="whitespace-pre">{"Uživatelé a role  →"}</span>

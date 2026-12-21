@@ -56,7 +56,7 @@ export function AccessForm({
 
   return (
     <div className="mt-[29px] flex gap-[21px]">
-      <Card className="h-[640px] w-[843px] shrink-0 px-[26px] pt-6">
+      <Card className="h-[640px] min-w-0 flex-1 px-[26px] pt-6">
         <div className="-ml-px">
           {live && mode === "invite" ? (
             <div className="flex items-center gap-[18px]">
@@ -94,7 +94,7 @@ export function AccessForm({
             <InviteeHeader person={person} />
           )}
         </div>
-        <div aria-hidden="true" className="mt-6 -ml-px h-px w-[789px] bg-line" />
+        <div aria-hidden="true" className="mt-6 -ml-px h-px w-full bg-line" />
 
         <div className="mt-[18px] flex h-[39px] items-center justify-between">
           <h2 className="mt-1 text-[18px] leading-[25px] font-bold tracking-[-0.023em] text-ink">Role</h2>

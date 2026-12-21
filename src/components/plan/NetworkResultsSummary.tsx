@@ -50,7 +50,7 @@ export function NetworkResultsSummary({ summary }: { summary: PlanResultsSummary
           </span>
         ))}
         {/* "Míra uložení / 7 Reels": bars end at y 64 of a 70 px box */}
-        <span className="absolute top-[24px] left-[943px] h-[70px] w-[157px]" aria-hidden>
+        <span className="absolute top-[24px] right-[240px] h-[70px] w-[157px]" aria-hidden>
           {summary.bars.map((height, i) => (
             <span
               key={i}
@@ -59,7 +59,7 @@ export function NetworkResultsSummary({ summary }: { summary: PlanResultsSummary
             />
           ))}
         </span>
-        <span className="absolute top-[36px] left-[1141px] flex h-11 w-[177px] items-center justify-center gap-[10px] rounded-[12px] bg-primary text-[15px] leading-[21px] font-bold tracking-[-0.014em] whitespace-nowrap text-on-primary">
+        <span className="absolute top-[36px] right-[24px] flex h-11 w-[177px] items-center justify-center gap-[10px] rounded-[12px] bg-primary text-[15px] leading-[21px] font-bold tracking-[-0.014em] whitespace-nowrap text-on-primary">
           Detail výsledku
           <ArrowUpRightIcon size={18} />
         </span>
@@ -82,7 +82,7 @@ export function NetworkResultsSummary({ summary }: { summary: PlanResultsSummary
           <p className="mt-2 text-[24px] leading-[33px] font-bold tracking-[-0.025em] text-ink">{metric.value}</p>
         </div>
       ))}
-      <ActionButton href={summary.href} tone="primary" icon={<ChartIcon />} className="absolute top-[35px] left-[1102px] h-[47px] w-[212px]">
+      <ActionButton href={summary.href} tone="primary" icon={<ChartIcon />} className="absolute top-[35px] right-[26px] h-[47px] w-[212px]">
         Výsledky značky
       </ActionButton>
     </section>

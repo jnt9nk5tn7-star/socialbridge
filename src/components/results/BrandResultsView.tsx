@@ -42,13 +42,13 @@ export function BrandResultsView({ brand, name = "Sever Outdoor" }: { brand: Bra
       />
 
       {/* "Rozsah měření": y 200 */}
-      <Card radius={18} aria-label="Rozsah měření" className="relative mt-[31px] h-[143px] w-[1344px] whitespace-nowrap">
+      <Card radius={18} aria-label="Rozsah měření" className="relative mt-[31px] h-[143px] w-full whitespace-nowrap">
         <p className="absolute top-[19px] left-6 text-[29px] leading-[40px] font-bold tracking-[-0.025em] text-ink">{brand.networks}</p>
         <p className="absolute top-[72px] left-6 text-[17px] leading-[23px] font-medium tracking-[-0.014em] text-text">{brand.coverage}</p>
-        <p className="absolute top-[26px] left-[509px] text-[19px] leading-[26px] font-bold tracking-[-0.014em] text-primary">
+        <p className="absolute top-[26px] left-[37.9%] text-[19px] leading-[26px] font-bold tracking-[-0.014em] text-primary">
           Každou síť hodnotíme podle jejího cíle.
         </p>
-        <p className="absolute top-[71px] left-[509px] text-[16px] leading-[22px] font-medium tracking-[-0.014em] text-text">
+        <p className="absolute top-[71px] left-[37.9%] text-[16px] leading-[22px] font-medium tracking-[-0.014em] text-text">
           Změna se vztahuje k předchozímu stejně dlouhému období na stejné síti.
         </p>
       </Card>
@@ -57,14 +57,14 @@ export function BrandResultsView({ brand, name = "Sever Outdoor" }: { brand: Bra
       <Card
         shadow
         aria-label="Porovnání sítí"
-        className="relative mt-[19px] w-[1344px]"
+        className="relative mt-[19px] w-full"
         style={{ height: brand.rows.length ? 64 + brand.rows.length * 97 : 200 }}
       >
         <p className={clsx(HEAD, "left-[21px]")}>Profil</p>
-        <p className={clsx(HEAD, "left-[234px]")}>Hlavní metrika</p>
-        <p className={clsx(HEAD, "left-[508px]")}>Změna</p>
-        <p className={clsx(HEAD, "left-[720px]")}>Úspěch obsahu</p>
-        <p className={clsx(HEAD, "left-[994px]")}>Úplná data</p>
+        <p className={clsx(HEAD, "left-[17.4%]")}>Hlavní metrika</p>
+        <p className={clsx(HEAD, "left-[37.8%]")}>Změna</p>
+        <p className={clsx(HEAD, "left-[53.6%]")}>Úspěch obsahu</p>
+        <p className={clsx(HEAD, "left-[74.0%]")}>Úplná data</p>
         {brand.rows.length === 0 && (
           <div className="absolute top-[56px] right-[21px] left-[21px] flex h-[120px] items-center justify-between border-t border-line">
             <p className="text-[16px] leading-[22px] font-medium tracking-[-0.014em] text-text">
@@ -79,7 +79,7 @@ export function BrandResultsView({ brand, name = "Sever Outdoor" }: { brand: Bra
           const y = i * 97;
           return (
             <div key={row.network}>
-              <span className="absolute left-[21px] h-px w-[1300px] bg-line" style={{ top: 55 + y }} />
+              <span className="absolute right-[21px] left-[21px] h-px bg-line" style={{ top: 55 + y }} />
               <NetworkBadge network={row.network} size={30} className="absolute left-[21px]" style={{ top: 88 + y }} />
               <p
                 className="absolute left-16 text-[17px] leading-[23px] font-bold tracking-[-0.014em] whitespace-nowrap text-ink"
@@ -87,27 +87,27 @@ export function BrandResultsView({ brand, name = "Sever Outdoor" }: { brand: Bra
               >
                 {NETWORK_LABEL[row.network]}
               </p>
-              <p className={clsx(LABEL, "left-[234px]")} style={{ top: 72 + y }}>
+              <p className={clsx(LABEL, "left-[17.4%]")} style={{ top: 72 + y }}>
                 {row.main.label}
               </p>
               <p
-                className="absolute left-[234px] text-[20px] leading-[27px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink"
+                className="absolute left-[17.4%] text-[20px] leading-[27px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink"
                 style={{ top: 98 + y }}
               >
                 {row.main.value}
               </p>
-              <DeltaChip delta={row.delta} className="absolute left-[508px]" style={{ top: 86 + y }} />
-              <p className={clsx(LABEL, "left-[720px]")} style={{ top: 72 + y }}>
+              <DeltaChip delta={row.delta} className="absolute left-[37.8%]" style={{ top: 86 + y }} />
+              <p className={clsx(LABEL, "left-[53.6%]")} style={{ top: 72 + y }}>
                 {row.success.label}
               </p>
               <p
-                className="absolute left-[720px] text-[20px] leading-[27px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink"
+                className="absolute left-[53.6%] text-[20px] leading-[27px] font-bold tracking-[-0.025em] whitespace-nowrap text-ink"
                 style={{ top: 98 + y }}
               >
                 {row.success.value}
               </p>
               <p
-                className="absolute left-[994px] text-[16px] leading-[22px] font-semibold tracking-[-0.014em] whitespace-nowrap text-ink"
+                className="absolute left-[74.0%] text-[16px] leading-[22px] font-semibold tracking-[-0.014em] whitespace-nowrap text-ink"
                 style={{ top: 90 + y }}
               >
                 {row.complete}
@@ -116,7 +116,7 @@ export function BrandResultsView({ brand, name = "Sever Outdoor" }: { brand: Bra
                 <Link
                   href={row.href}
                   className={clsx(
-                    "absolute left-[1196px] flex h-[39px] w-[117px] items-center justify-center gap-2 rounded-[9px] bg-hint text-[15px] leading-[21px] font-semibold tracking-[-0.014em] text-primary transition-[filter] duration-200 hover:brightness-[0.97]",
+                    "absolute right-[31px] flex h-[39px] w-[117px] items-center justify-center gap-2 rounded-[9px] bg-hint text-[15px] leading-[21px] font-semibold tracking-[-0.014em] text-primary transition-[filter] duration-200 hover:brightness-[0.97]",
                     FOCUS,
                   )}
                   style={{ top: 83 + y }}
@@ -168,9 +168,9 @@ export function BrandSummaryView({ brand, name = "Sever Outdoor", short = "Sever
         }
       />
 
-      <Card as="article" shadow aria-labelledby="souhrn" className="relative mt-[32px] w-[1344px]" style={{ height: bottom + 95 }}>
+      <Card as="article" shadow aria-labelledby="souhrn" className="relative mt-[32px] w-full" style={{ height: bottom + 95 }}>
         {/* "Zjištění" */}
-        <div className="absolute top-[-1px] left-[-1px] h-[179px] w-[1344px] rounded-[18px] border border-line bg-paper whitespace-nowrap">
+        <div className="absolute top-[-1px] right-[-1px] left-[-1px] h-[179px] rounded-[18px] border border-line bg-paper whitespace-nowrap">
           <p className="absolute top-6 left-7 text-[12px] leading-[17px] font-bold tracking-[0.08em] whitespace-pre text-primary">
             {`${short.toUpperCase()}    /    TÝMOVÝ REPORT`}
           </p>
@@ -183,14 +183,14 @@ export function BrandSummaryView({ brand, name = "Sever Outdoor", short = "Sever
         </div>
 
         <p className={clsx(HEAD, "top-[202px] left-[27px]")}>Síť</p>
-        <p className={clsx(HEAD, "top-[202px] left-[254px]")}>Výkon</p>
-        <p className={clsx(HEAD, "top-[202px] left-[513px]")}>Změna</p>
-        <p className={clsx(HEAD, "top-[202px] left-[731px]")}>Další krok</p>
+        <p className={clsx(HEAD, "top-[202px] left-[18.9%]")}>Výkon</p>
+        <p className={clsx(HEAD, "top-[202px] left-[38.2%]")}>Změna</p>
+        <p className={clsx(HEAD, "top-[202px] left-[54.4%]")}>Další krok</p>
         {brand.rows.map((row, i) => {
           const y = i * 92;
           return (
             <div key={row.network}>
-              <span className="absolute left-[27px] h-px w-[1288px] bg-line" style={{ top: 244 + y }} />
+              <span className="absolute right-[29px] left-[27px] h-px bg-line" style={{ top: 244 + y }} />
               <NetworkBadge network={row.network} size={29} className="absolute left-[27px]" style={{ top: 274 + y }} />
               <p
                 className="absolute left-[69px] text-[16px] leading-[22px] font-bold tracking-[-0.014em] whitespace-nowrap text-ink"
@@ -198,18 +198,18 @@ export function BrandSummaryView({ brand, name = "Sever Outdoor", short = "Sever
               >
                 {NETWORK_LABEL[row.network]}
               </p>
-              <p className={clsx(LABEL, "left-[254px]")} style={{ top: 260 + y }}>
+              <p className={clsx(LABEL, "left-[18.9%]")} style={{ top: 260 + y }}>
                 {row.main.label}
               </p>
               <p
-                className="absolute left-[254px] text-[19px] leading-[26px] font-bold tracking-[-0.014em] whitespace-nowrap text-ink"
+                className="absolute left-[18.9%] text-[19px] leading-[26px] font-bold tracking-[-0.014em] whitespace-nowrap text-ink"
                 style={{ top: 286 + y }}
               >
                 {row.main.value}
               </p>
               <p
                 className={clsx(
-                  "absolute left-[513px] text-[17px] leading-[23px] font-bold tracking-[-0.014em] whitespace-nowrap",
+                  "absolute left-[38.2%] text-[17px] leading-[23px] font-bold tracking-[-0.014em] whitespace-nowrap",
                   row.delta.trend === "up" ? "text-green" : row.delta.trend === "down" ? "text-[var(--state-changes-fg)]" : "text-muted",
                 )}
                 style={{ top: 276 + y }}
@@ -217,7 +217,7 @@ export function BrandSummaryView({ brand, name = "Sever Outdoor", short = "Sever
                 {row.delta.text}
               </p>
               <p
-                className="absolute left-[731px] w-[560px] text-[16px] leading-[22px] font-semibold tracking-[-0.014em] text-ink"
+                className="absolute left-[54.4%] right-[53px] text-[16px] leading-[22px] font-semibold tracking-[-0.014em] text-ink"
                 style={{ top: 276 + y }}
               >
                 {row.next}
@@ -225,7 +225,7 @@ export function BrandSummaryView({ brand, name = "Sever Outdoor", short = "Sever
             </div>
           );
         })}
-        <span className="absolute left-[27px] h-px w-[1288px] bg-line" style={{ top: bottom }} />
+        <span className="absolute right-[29px] left-[27px] h-px bg-line" style={{ top: bottom }} />
         <p
           className="absolute left-[27px] text-[14px] leading-[19px] font-medium tracking-[-0.004em] whitespace-pre text-muted"
           style={{ top: bottom + 38 }}

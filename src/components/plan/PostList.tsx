@@ -11,7 +11,7 @@ import { NETWORK_LABEL, POST_FORMAT_LABEL, type PlannedPost } from "@/lib/domain
  * 1344 px card, 49 px header, 53 px rows separated by a line inset 19 px on both sides.
  * Columns start at 22 (Termín), 253 (Příspěvek), 652 (Síť), 873 (Formát) and 1054 px (Stav).
  */
-const COLUMNS = "grid grid-cols-[231px_399px_221px_181px_1fr_17px] pr-[27px] pl-[22px]";
+const COLUMNS = "grid grid-cols-[231fr_399fr_221fr_181fr_250fr_17px] pr-[27px] pl-[22px]";
 
 export function PostList({ monday, posts }: { monday: Date; posts: PlannedPost[] }) {
   const from = toKey(monday);

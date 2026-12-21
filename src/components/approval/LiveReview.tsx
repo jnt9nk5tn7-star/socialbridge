@@ -6,8 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { confirmManualAction, decideAction } from "@/app/(app)/schvalovani/actions";
 import { LIVE, liveSteps } from "@/components/editor/live/shared";
-import { EditorHeader } from "@/components/editor/EditorHeader";
-import { PostStepper } from "@/components/editor/PostStepper";
+import { buttonClass, FlowPage, LiveHeader, LiveStepper } from "@/components/editor/live/ui";
 import { variantsCount } from "@/components/editor/routes";
 import { CheckIcon, PencilIcon, SendIcon } from "@/components/icons";
 import { NetworkBadge } from "@/components/ui/NetworkBadge";
@@ -79,44 +78,39 @@ export function LiveReview({
 
   const first = post.variants[0];
   return (
-    <>
-      <EditorHeader
+    <FlowPage>
+      <LiveHeader
         backHref="/schvalovani"
         backLabel="Zpět na schvalování"
         title={waiting ? "Kontrola příspěvku" : manual.length ? "Potvrzení vydání" : STATE_TEXT[post.state] ?? "Příspěvek"}
-        subtitle={`${post.title}    /    ${round?.requestedBy ? `Ke kontrole od ${round.requestedBy}` : author}`}
-        actionsTop={10}
+        subtitle={`${post.title}  ·  ${round?.requestedBy ? `Ke kontrole od ${round.requestedBy}` : author}`}
         actions={
-          <Link
-            href={first ? LIVE.variant(post.id, first.network, first.id) : LIVE.brief(post.id)}
-            className={clsx("flex h-11 w-[195px] items-center justify-center gap-2 rounded-[12px] border border-line bg-paper text-[15px] font-semibold text-ink transition-colors hover:bg-hint", FOCUS)}
-          >
-            <PencilIcon size={18} strokeWidth={1.1083} />
+          <Link href={first ? LIVE.variant(post.id, first.network, first.id) : LIVE.brief(post.id)} className={buttonClass("secondary")}>
+            <PencilIcon size={16} strokeWidth={1.1083} />
             Upravit v editoru
           </Link>
         }
       />
-      <PostStepper
-        className="mt-[15px]"
+      <LiveStepper
         steps={liveSteps({ id: post.id, author, content: variantsCount(post.variants.length), date: post.date, approver, firstVariant: first && { network: first.network, id: first.id } })}
         active={waiting ? 3 : post.state === "changes_requested" ? 1 : 4}
-        queueHref="/schvalovani"
+        fullHref={LIVE.timeline(post.id)}
       />
 
-      <div className="mt-[22px] flex gap-5">
-        <div className="flex min-w-0 flex-1 gap-5 overflow-x-auto pb-2">
+      <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-start">
+        <div className="grid min-w-0 flex-1 grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
           {post.variants.map((v) => {
             const pub = manual.find((m) => m.variantId === v.id);
             return (
-              <article key={v.id} aria-label={NETWORK_LABEL[v.network]} className="flex w-[420px] shrink-0 flex-col rounded-[20px] border border-line bg-paper px-[20px] pt-[18px] pb-[20px] shadow-[var(--shadow-card)]">
-                <div className="flex h-[41px] items-center gap-[10px]">
-                  <NetworkBadge network={v.network} size={26} />
-                  <h2 className="truncate text-[18px] leading-[25px] font-bold tracking-[-0.014em] text-ink">{v.account.name}</h2>
-                  <span className="flex h-7 items-center rounded-[9px] bg-well px-[10px] text-[12px] font-bold whitespace-nowrap text-text">
+              <article key={v.id} aria-label={NETWORK_LABEL[v.network]} className="flex flex-col rounded-[16px] border border-line bg-paper p-3 shadow-[var(--shadow-card)]">
+                <div className="flex items-center gap-2">
+                  <NetworkBadge network={v.network} size={22} />
+                  <h2 className="min-w-0 flex-1 truncate text-[14px] leading-[19px] font-bold text-ink">{v.account.name}</h2>
+                  <span className="flex h-6 items-center rounded-[7px] bg-well px-2 text-[11px] font-bold whitespace-nowrap text-text">
                     {POST_FORMAT_LABEL[v.format as PostFormat] ?? v.format}
                   </span>
                 </div>
-                <div className="mt-[16px] h-[260px] overflow-hidden rounded-[12px] bg-well">
+                <div className="mt-3 aspect-[4/3] overflow-hidden rounded-[10px] bg-well">
                   {image?.url ? (
                     // eslint-disable-next-line @next/next/no-img-element -- signed URL
                     <img src={image.url} alt="" className="size-full object-cover" />
@@ -124,12 +118,12 @@ export function LiveReview({
                     <p className="flex size-full items-center justify-center text-[15px] font-semibold text-muted">{post.media.length ? "Video" : "Bez fotky"}</p>
                   )}
                 </div>
-                <p className="mt-[18px] min-h-[96px] text-[16px] leading-[24px] font-medium tracking-[-0.014em] whitespace-pre-line text-text">
+                <p className="mt-3 text-[13px] leading-[19px] font-medium whitespace-pre-line text-text">
                   {v.caption || <span className="text-muted">Bez textu</span>}
                 </p>
-                <p className="mt-[12px] flex items-center justify-between border-t border-line pt-[14px] text-[15px] font-bold text-ink">
+                <p className="mt-auto flex items-center justify-between border-t border-line pt-2.5 text-[13px] font-bold text-ink">
                   {post.date ? weekdayShortDate(fromKey(post.date)) : "Bez data"}
-                  <span className="text-[20px] text-primary">{v.time}</span>
+                  <span className="text-[16px] text-primary">{v.time}</span>
                 </p>
 
                 {waiting && canDecide && (
@@ -143,7 +137,7 @@ export function LiveReview({
                           aria-checked={decisions[v.id] === d}
                           onClick={() => setDecisions({ ...decisions, [v.id]: d })}
                           className={clsx(
-                            "h-[40px] flex-1 rounded-[10px] border text-[14px] font-bold transition-colors",
+                            "h-9 flex-1 rounded-[9px] border text-[13px] font-bold transition-colors",
                             decisions[v.id] === d ? (d === "approved" ? "border-green bg-mint text-green" : "border-primary bg-hint text-primary") : "border-line bg-paper text-muted",
                             FOCUS,
                           )}
@@ -192,30 +186,30 @@ export function LiveReview({
           })}
         </div>
 
-        <section aria-labelledby="rozhodnuti" className="flex w-[464px] shrink-0 flex-col rounded-[18px] border border-line bg-paper px-[26px] pt-[28px] pb-[30px]">
-          <h2 id="rozhodnuti" className="text-[25px] leading-[34px] font-bold tracking-[-0.025em] text-ink">
+        <section aria-labelledby="rozhodnuti" className="flex w-full shrink-0 flex-col rounded-[16px] border border-line bg-paper p-5 shadow-[var(--shadow-card)] lg:w-[340px]">
+          <h2 id="rozhodnuti" className="text-[16px] leading-[22px] font-bold tracking-[-0.02em] text-ink">
             {waiting ? "Tvoje rozhodnutí" : STATE_TEXT[post.state] ?? "Stav"}
           </h2>
           {round?.decideBy && waiting && (
             <>
-              <p className="mt-[20px] text-[14px] font-medium text-muted">Termín pro schválení</p>
-              <p className="mt-[6px] text-[19px] font-bold text-ink">{`${longDate(fromKey(round.decideBy.slice(0, 10)))} ${round.decideBy.slice(11)}`}</p>
+              <p className="mt-3 text-[12px] font-semibold text-muted">Termín pro schválení</p>
+              <p className="mt-1 text-[15px] font-bold text-ink">{`${longDate(fromKey(round.decideBy.slice(0, 10)))} ${round.decideBy.slice(11)}`}</p>
             </>
           )}
           {round?.note && (
             <>
-              <h3 className="mt-[22px] text-[15px] font-bold text-primary">Poznámka od autora</h3>
-              <p className="mt-[8px] text-[17px] leading-[26px] font-medium whitespace-pre-line text-ink">{round.note}</p>
+              <h3 className="mt-4 text-[13px] font-bold text-primary">Poznámka od autora</h3>
+              <p className="mt-1 text-[14px] leading-[21px] font-medium whitespace-pre-line text-ink">{round.note}</p>
             </>
           )}
           {!waiting && round?.decision === "changes_requested" && round.comment && (
             <>
-              <h3 className="mt-[22px] text-[15px] font-bold text-primary">Co upravit</h3>
-              <p className="mt-[8px] text-[17px] leading-[26px] font-medium whitespace-pre-line text-ink">{round.comment}</p>
+              <h3 className="mt-4 text-[13px] font-bold text-primary">Co upravit</h3>
+              <p className="mt-1 text-[14px] leading-[21px] font-medium whitespace-pre-line text-ink">{round.comment}</p>
             </>
           )}
 
-          <p className="mt-[22px] text-[15px] leading-[21px] font-semibold text-text">
+          <p className="mt-4 text-[13px] leading-[19px] font-semibold text-text">
             {waiting
               ? canDecide
                 ? returning
@@ -234,27 +228,27 @@ export function LiveReview({
             </p>
           )}
 
-          <div className="mt-auto flex flex-col gap-[12px] pt-[24px]">
+          <div className="flex flex-col gap-2 pt-4">
             {waiting && canDecide && (
               <button
                 type="button"
                 onClick={decide}
                 disabled={pending}
-                className={clsx("flex h-[50px] items-center justify-center gap-2 rounded-[12px] bg-primary text-[15px] font-bold text-on-primary transition-[filter] hover:brightness-[1.06] disabled:opacity-60", FOCUS)}
+                className={buttonClass("primary", "w-full")}
               >
                 {returning ? <SendIcon size={18} strokeWidth={1.6625} /> : <CheckIcon />}
                 {pending ? "Ukládám…" : returning ? "Odeslat komentář a vrátit" : "Schválit a naplánovat"}
               </button>
             )}
-            <Link href="/schvalovani" className={clsx("flex h-[49px] items-center justify-center rounded-[12px] border border-primary/40 bg-paper text-[15px] font-bold text-primary hover:bg-hint", FOCUS)}>
+            <Link href="/schvalovani" className={buttonClass("outline", "w-full")}>
               Zpět na schvalování
             </Link>
-            <Link href="/plan" className={clsx("flex h-[44px] items-center justify-center rounded-[12px] text-[15px] font-semibold text-muted hover:bg-well", FOCUS)}>
+            <Link href="/plan" className={buttonClass("ghost", "w-full")}>
               Otevřít plán
             </Link>
           </div>
         </section>
       </div>
-    </>
+    </FlowPage>
   );
 }

@@ -36,7 +36,7 @@ export function PostRecordView({ post, fallback = PLAN }: { post: PostRecord; fa
           title={post.title}
           subtitle={`${NETWORK_LABEL[post.network]}    /    ${format}    /    ${postWhen(post)}`}
         />
-        <div className={clsx("absolute top-5", missingAccess ? "left-[1182px]" : "left-[1207px]")}>
+        <div className={clsx("absolute top-5", "right-0")}>
           {missingAccess ? (
             <Link
               href={renewHref(post)}
@@ -56,7 +56,7 @@ export function PostRecordView({ post, fallback = PLAN }: { post: PostRecord; fa
 
       <div className="relative mt-[31px] h-[709px]">
         {/* "Detail obsahu" */}
-        <Card as="article" shadow aria-labelledby="obsah" className="absolute top-0 left-0 h-[709px] w-[757px]">
+        <Card as="article" shadow aria-labelledby="obsah" className="absolute top-0 right-[587px] left-0 h-[709px]">
           <Media media={post.media} />
           <div className="absolute top-[445px] left-[24px] flex h-[45px] items-center gap-[11px] whitespace-nowrap">
             <NetworkBadge network={post.network} size={27} />
@@ -65,16 +65,16 @@ export function PostRecordView({ post, fallback = PLAN }: { post: PostRecord; fa
             </p>
             <p className="text-[15px] leading-[21px] font-medium tracking-[-0.014em] whitespace-pre text-muted">{` /  ${format}`}</p>
           </div>
-          <p className="absolute top-[510px] left-[24px] w-[693px] text-[19px] leading-[29px] font-medium tracking-[-0.014em] text-ink">
+          <p className="absolute top-[510px] right-[24px] left-[24px] text-[19px] leading-[29px] font-medium tracking-[-0.014em] text-ink">
             {post.caption}
           </p>
-          <span className="absolute top-[631px] left-[24px] h-px w-[707px] bg-line" />
+          <span className="absolute top-[631px] right-[26px] left-[24px] h-px bg-line" />
           <p className="absolute top-[656px] left-[24px] text-[15px] leading-[21px] font-semibold tracking-[-0.014em] whitespace-pre text-muted">
             {`${post.campaign}    /    ${post.author}`}
           </p>
         </Card>
 
-        <Card as="section" shadow aria-labelledby="panel" className="absolute top-0 left-[778px] h-[709px] w-[566px]">
+        <Card as="section" shadow aria-labelledby="panel" className="absolute top-0 right-0 h-[709px] w-[566px]">
           <Panel post={post} panel={post.panel} fallback={fallback} />
         </Card>
       </div>
@@ -95,7 +95,7 @@ function Media({ media }: { media: PostMedia }) {
         width={717}
         height={404}
         priority
-        className="absolute top-[19px] left-[19px] h-[404px] w-[717px] rounded-[13px]"
+        className="absolute top-[19px] left-[19px] h-[404px] w-[calc(100%-38px)] rounded-[13px]"
       />
     );
   }
@@ -103,7 +103,7 @@ function Media({ media }: { media: PostMedia }) {
   // Artwork colours: they stay the same in the dark theme, like a photo.
   return (
     <div
-      className="absolute top-[19px] left-[19px] h-[404px] w-[717px] overflow-hidden rounded-[13px]"
+      className="absolute top-[19px] right-[19px] left-[19px] h-[404px] overflow-hidden rounded-[13px]"
       style={{ background: espresso ? "#3b2927" : "#ffb975" }}
       aria-hidden
     >
