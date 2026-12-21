@@ -1,26 +1,556 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens from the Figma prototype "Social Bridge".
+ * Light values come from the file's "Barvy/*" variables (page 01),
+ * dark values from page 05 "Aplikace za tmy".
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #fbfaf7;
+  --paper: #ffffff;
+  --ink: #302523;
+  --text: #574944;
+  --muted: #786b64;
+  --line: #eae4de;
+
+  --primary: #bf4828; /* Terakota */
+  --on-primary: #ffffff;
+  --hint: #fcede4; /* active nav item, active filter */
+  --on-hint: #bf4828;
+
+  --espresso: #3b2927;
+  --apricot: #ffb975;
+  --sand: #fff3d9;
+  --amber: #925d19;
+
+  --nav-bg: var(--paper);
+  --nav-text: var(--text);
+  --nav-divider: var(--line);
+  --brand-tile: var(--espresso);
+  --avatar: var(--espresso);
+  --on-avatar: #ffffff;
+
+  --control-bg: var(--paper);
+  --control-border: var(--line);
+  --segment-bg: #f1eee9;
+  --segment-active: var(--paper);
+  --segment-text: var(--muted);
+  --legend-text: var(--muted);
+  --filter-text: var(--text);
+
+  /* post states: dot / chip background / chip text */
+  --state-published-dot: #398362;
+  --state-published-bg: #e7f5eb;
+  --state-published-fg: #29755b;
+  --state-scheduled-dot: #cb5935;
+  --state-scheduled-bg: #fcede4;
+  --state-scheduled-fg: #bf4828;
+  --state-pending-dot: #c58325;
+  --state-pending-bg: #fff3d9;
+  --state-pending-fg: #925d19;
+  --state-draft-dot: #8c827d;
+  --state-draft-bg: #fbfaf7;
+  --state-draft-fg: #786b64;
+  --state-changes-bg: #fce8e8;
+  --state-changes-fg: #ac3840;
+  --state-confirm-bg: #f8ebf0;
+  --state-confirm-fg: #895575;
+
+  /* month grid ("Měsíční mřížka") */
+  --cal-bg: var(--paper);
+  --cal-head: #fefdfb;
+  --cal-head-text: var(--text);
+  --cal-head-weekend: var(--muted);
+  --cal-outside: #f8f6f3;
+  --cal-outside-text: #b4a9a1;
+  --cal-weekend: #fdfbf9;
+  --cal-today: #fff8f3;
+  --cal-week-label: #9b8d85;
+
+  /* post cards in the calendar ("Příspěvek dne"), tinted by state */
+  --card-published: #edf6f0;
+  --card-scheduled: #fdf0e9;
+  --card-pending: #fff4df;
+  --card-draft: #f2f0ee;
+  --card-changes: var(--state-changes-bg);
+  --card-confirm: var(--state-confirm-bg);
+  /* "Volný termín": dashed add-post slot */
+  --slot-bg: var(--hint);
+  --slot-border: #e7ae94;
+  --slot-text: var(--primary);
+  /* week view cards and "Volno" ("Týdenní kalendář") */
+  --week-card: var(--bg);
+
+  /* post editor ("Editor variant", "Časová osa vydání") */
+  --well: var(--bg); /* inset rows: variant switch, attached media, schedule rows */
+  --field: var(--paper); /* the post text box */
+  --mint: #e7f5eb;
+  --green: #29755b;
+  --lilac: var(--state-confirm-bg);
+  --purple: var(--state-confirm-fg);
+  --step-idle: #f3f0ed;
+  --step-line: #e6dfda;
+  --step-line-done: #cb967c;
+  --bar: #eed4c5; /* bars of the hours that are not recommended ("Medián podle hodiny") */
+  --meter-track: #f2ede8; /* result meters of "Výsledek po 72 hodinách": track and the median bar */
+  --meter-median: #e3b59b;
+  /* "Médium / 8": the night-sky overlay of "Noc pod hvězdami" */
+  --night: #14255f;
+  --star: #ffffff;
+  --video-chip: #142040a6;
+  --on-video-chip: #ffffff;
+
+  --shadow-button: 0 2px 3px #0f1a3d17;
+  --shadow-card: 0 3px 4.5px #0f1a3d08;
+  --theme-transition: 320ms;
+
+  /* settings: selected option of a choice row ("Vybráno") */
+  --choice-border: #e2dad1;
+  --toggle-off: #d6cec9;
+}
+
+[data-theme="dark"] {
+  --bg: #191614;
+  --paper: #25211f; /* cards; the navigation keeps #211d1b */
+  --ink: #fff6ea;
+  --text: #e6d9ce;
+  --muted: #d4c5b9;
+  --line: #473c36;
+
+  --primary: #ff9f70;
+  --on-primary: #311d14;
+  --hint: #4d3024;
+  --on-hint: #ff9f70;
+
+  --sand: #493420;
+  --amber: #ffcf8f;
+
+  --nav-bg: #211d1b;
+  --nav-text: #e6d9ce;
+  --nav-divider: #473c36;
+  --brand-tile: #513325;
+  --avatar: #533b2e;
+  --on-avatar: #fff6ea;
+
+  --control-bg: #25211f;
+  --control-border: #473c36;
+  --segment-bg: #302a26;
+  --segment-active: #483328;
+  --segment-text: #d4c5b9;
+  --legend-text: #d4c5b9;
+  --filter-text: #e6d9ce;
+
+  --cal-bg: #25211f;
+  --cal-head: #302a26;
+  --cal-head-text: #e6d9ce;
+  --cal-head-weekend: #d4c5b9;
+  --cal-outside: #1b1816;
+  --cal-outside-text: #988a80;
+  --cal-weekend: #201c1a;
+  --cal-today: #38271f;
+  --cal-week-label: #b1a49b;
+
+  --card-published: #263c33;
+  --card-scheduled: #4a3025;
+  --card-pending: #493720;
+  --card-draft: #39332f;
+  --slot-border: #d98c66;
+  --week-card: #302a26;
+
+  --well: #302a26;
+  --field: #302a26;
+  --mint: #203c31;
+  --green: #8cdcb0;
+  --step-idle: #403730;
+  --step-line: #51453c;
+  --step-line-done: #b8795b;
+  --bar: #4d3a30;
+  --meter-track: #3a322d;
+  --meter-median: #7a5240;
+  --night: #211c19;
+  --star: #302a26;
+  --video-chip: #211c19a6;
+  --on-video-chip: #fff6ea;
+
+  /* dots from the dark legend; chip tints sampled from the dark calendar */
+  --state-published-dot: #7dceab;
+  --state-published-bg: #263c33;
+  --state-published-fg: #7dceab;
+  --state-scheduled-dot: #ff9b68;
+  --state-scheduled-bg: #4a3025;
+  --state-scheduled-fg: #ff9b68;
+  --state-pending-dot: #ffca6f;
+  --state-pending-bg: #493420;
+  --state-pending-fg: #ffca6f;
+  --state-draft-dot: #c2b2a6;
+  --state-draft-bg: #302a26;
+  --state-draft-fg: #c2b2a6;
+  --state-changes-bg: #4a2629;
+  --state-changes-fg: #ff9fa3;
+  --state-confirm-bg: #40283a;
+  --state-confirm-fg: #e3a9cc;
+
+  --choice-border: #5a4a40;
+  --toggle-off: #51453c;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: var(--bg);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-hint: var(--hint);
+  --color-on-hint: var(--on-hint);
+  --color-sand: var(--sand);
+  --color-amber: var(--amber);
+  --color-nav: var(--nav-bg);
+  --color-nav-text: var(--nav-text);
+  --color-nav-divider: var(--nav-divider);
+  --color-brand-tile: var(--brand-tile);
+  --color-avatar: var(--avatar);
+  --color-on-avatar: var(--on-avatar);
+  --color-control: var(--control-bg);
+  --color-control-border: var(--control-border);
+  --color-segment: var(--segment-bg);
+  --color-segment-active: var(--segment-active);
+  --color-segment-text: var(--segment-text);
+  --color-legend-text: var(--legend-text);
+  --color-filter-text: var(--filter-text);
+  --color-espresso: var(--espresso);
+  --color-well: var(--well);
+  --color-field: var(--field);
+  --color-mint: var(--mint);
+  --color-green: var(--green);
+  --color-lilac: var(--lilac);
+  --color-purple: var(--purple);
+  --color-step-idle: var(--step-idle);
+  --color-step-line: var(--step-line);
+  --color-step-line-done: var(--step-line-done);
+
+  --color-instagram: #df357d;
+  --color-facebook: #1877f2;
+  --color-linkedin: #0a66c2;
+  --color-tiktok: #121524;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg);
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  transition:
+    background-color var(--theme-transition) ease,
+    color var(--theme-transition) ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --theme-transition: 0ms;
+  }
+}
+
+/*
+ * Presentation website, sign-in and inquiry (Figma page "Prezentační web").
+ * Light values come from the design context; dark values were sampled
+ * from the night variants of the same frames.
+ */
+:root {
+  --web-bg: #fffcf7;
+  --web-section: #ffffff;
+  --web-raised: #ffffff;
+  --web-steps: #faf6f0;
+  --web-body: #574944;
+  --web-outline: #e4dbd2;
+  --web-field-border: #ddd3ca;
+  --web-pill-border: #dccfc5;
+  --web-pill-text: #4a352a;
+  --web-pill-dot: #4a352a;
+  --web-link-strong: #903a20;
+  --web-step-arrow: #ad8f7d;
+  --web-step-number: #ebe2da;
+  --web-tabs: #f4ede5;
+  --web-progress: #e9ddd0;
+  --web-mint: #e7f5eb;
+  --web-green: #29755b;
+  --web-error-bg: #fce8e8;
+  --web-error: #ac3840;
+  --web-error-border: #e9a5a9;
+  --web-dark-section: #30221f;
+  --web-dark-heading: #ffffff;
+  --web-dark-body: #f8e7dd;
+  --web-apricot-text: #ffb975;
+  --web-hero-0: #fffcf7;
+  --web-hero-29: #fff9f1;
+  --web-hero-55: #ffe1c1;
+  --web-hero-72: #ffc791;
+  --web-hero-100: #fce4d0;
+  --web-offer-from: #fff1e2;
+  --web-offer-to: #ffd7b0;
+  --web-cta-from: #fefbf6;
+  --web-cta-to: #f6cdb0;
+  --web-shadow-card: 0 2px 6px #7338260a, 0 18px 55px #622b1521;
+  --web-shadow-soft: 0 2px 6px #73382608, 0 10px 34px #622b1514;
+  --web-shadow-float: 0 2px 6px #7338260d, 0 10px 30px #622b1524;
+  --web-mhero-38: #fff3e7;
+  --web-mhero-100: #ffd3a8;
+  --web-mcta-to: #ffdec2;
+  /* Pohyb a interakce (Figma 38:3744) */
+  --web-primary-shade: #95361c;
+  --web-shadow-lift-sm: 0 5px 6px #1f100a24;
+  --web-shadow-lift: 0 8px 10px #1f100a24;
+  --web-shadow-lift-card: 0 14px 16px #1f100a24;
+}
+
+[data-theme="dark"] {
+  --web-bg: #191614;
+  --web-section: #26211f;
+  --web-raised: #342c28;
+  --web-steps: #241e1a;
+  --web-body: #d9cac0;
+  --web-outline: #655046;
+  --web-field-border: #4f433c;
+  --web-pill-border: #675347;
+  --web-pill-text: #ffd4ba;
+  --web-pill-dot: #ffb977;
+  --web-link-strong: #ffbf9e;
+  --web-step-arrow: #a08b7f;
+  --web-step-number: #3a312c;
+  --web-tabs: #241e1a;
+  --web-progress: #473c36;
+  --web-mint: #253e30;
+  --web-green: #7dceab;
+  --web-error-bg: #4a2629;
+  --web-error: #ff9fa3;
+  --web-error-border: #8a4a4f;
+  --web-dark-section: #15110f;
+  --web-dark-heading: #fff6ea;
+  --web-dark-body: #f8e7dd;
+  --web-apricot-text: #ffb98d;
+  --web-hero-0: #181513;
+  --web-hero-29: #1e1917;
+  --web-hero-55: #3d2820;
+  --web-hero-72: #583523;
+  --web-hero-100: #382720;
+  --web-offer-from: #342620;
+  --web-offer-to: #583220;
+  --web-cta-from: #181513;
+  --web-cta-to: #542f21;
+  --web-shadow-card: 0 2px 6px #0000001f, 0 18px 55px #00000052;
+  --web-shadow-soft: 0 2px 6px #00000014, 0 10px 34px #0000003d;
+  --web-shadow-float: 0 2px 6px #0000001a, 0 10px 30px #00000047;
+  --web-mhero-38: #27201b;
+  --web-mhero-100: #553527;
+  --web-mcta-to: #452f24;
+  --web-primary-shade: #ffb893;
+  --web-shadow-lift-card: 0 14px 16px #1f100a61;
+}
+
+@theme inline {
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+
+  --color-web-bg: var(--web-bg);
+  --color-web-section: var(--web-section);
+  --color-web-raised: var(--web-raised);
+  --color-web-steps: var(--web-steps);
+  --color-web-body: var(--web-body);
+  --color-web-outline: var(--web-outline);
+  --color-web-field-border: var(--web-field-border);
+  --color-web-pill-border: var(--web-pill-border);
+  --color-web-pill-text: var(--web-pill-text);
+  --color-web-pill-dot: var(--web-pill-dot);
+  --color-web-link-strong: var(--web-link-strong);
+  --color-web-step-arrow: var(--web-step-arrow);
+  --color-web-step-number: var(--web-step-number);
+  --color-web-tabs: var(--web-tabs);
+  --color-web-progress: var(--web-progress);
+  --color-web-mint: var(--web-mint);
+  --color-web-green: var(--web-green);
+  --color-web-error-bg: var(--web-error-bg);
+  --color-web-error: var(--web-error);
+  --color-web-error-border: var(--web-error-border);
+  --color-web-dark: var(--web-dark-section);
+  --color-web-dark-heading: var(--web-dark-heading);
+  --color-web-dark-body: var(--web-dark-body);
+  --color-web-apricot: var(--web-apricot-text);
+
+  --shadow-web-card: var(--web-shadow-card);
+  --shadow-web-soft: var(--web-shadow-soft);
+  --shadow-web-float: var(--web-shadow-float);
+  --shadow-web-lift-sm: var(--web-shadow-lift-sm);
+  --shadow-web-lift: var(--web-shadow-lift);
+  --shadow-web-lift-card: var(--web-shadow-lift-card);
+  --color-web-primary-shade: var(--web-primary-shade);
+}
+
+/* Images exported from Figma twice (day and night): show the one for the current theme. */
+html:not([data-theme="dark"]) .theme-dark-only,
+[data-theme="dark"] .theme-light-only {
+  display: none;
+}
+
+/*
+ * Website motion (Figma 38:3744 "Pohyb a interakce"): link underline 200 ms,
+ * and a 320 ms cross-fade of colours while the theme pill switches day and night.
+ */
+.web-underline {
+  position: relative;
+}
+.web-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 2px;
+  width: 0;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0;
+  transition:
+    width 200ms ease-out,
+    opacity 200ms ease-out;
+}
+:is(.group:hover, .group:focus-visible) > .web-underline::after,
+.web-underline:is(:hover, :focus-visible)::after {
+  width: 100%;
+  opacity: 1;
+}
+html.web-theme-switching .web-root,
+html.web-theme-switching .web-root * {
+  transition:
+    background-color var(--theme-transition) ease,
+    border-color var(--theme-transition) ease,
+    color var(--theme-transition) ease,
+    fill var(--theme-transition) ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .web-underline::after {
+    transition: none;
+  }
+}
+
+/*
+ * Day/night cross-fade for gradients: registered colours can be transitioned,
+ * so the hero, offer and CTA gradients fade with the rest of the page (320 ms).
+ */
+@property --web-bg { syntax: "<color>"; inherits: true; initial-value: #fbfaf7; }
+@property --web-hero-0 { syntax: "<color>"; inherits: true; initial-value: #fffcf7; }
+@property --web-hero-29 { syntax: "<color>"; inherits: true; initial-value: #fff9f1; }
+@property --web-hero-55 { syntax: "<color>"; inherits: true; initial-value: #ffe1c1; }
+@property --web-hero-72 { syntax: "<color>"; inherits: true; initial-value: #ffc791; }
+@property --web-hero-100 { syntax: "<color>"; inherits: true; initial-value: #fce4d0; }
+@property --web-mhero-38 { syntax: "<color>"; inherits: true; initial-value: #fff3e7; }
+@property --web-mhero-100 { syntax: "<color>"; inherits: true; initial-value: #ffd3a8; }
+@property --web-mcta-to { syntax: "<color>"; inherits: true; initial-value: #ffdec2; }
+@property --web-offer-from { syntax: "<color>"; inherits: true; initial-value: #fff1e2; }
+@property --web-offer-to { syntax: "<color>"; inherits: true; initial-value: #ffd7b0; }
+@property --web-cta-from { syntax: "<color>"; inherits: true; initial-value: #fefbf6; }
+@property --web-cta-to { syntax: "<color>"; inherits: true; initial-value: #f6cdb0; }
+
+html.web-theme-switching {
+  transition:
+    --web-bg var(--theme-transition) ease,
+    --web-hero-0 var(--theme-transition) ease,
+    --web-hero-29 var(--theme-transition) ease,
+    --web-hero-55 var(--theme-transition) ease,
+    --web-hero-72 var(--theme-transition) ease,
+    --web-hero-100 var(--theme-transition) ease,
+    --web-mhero-38 var(--theme-transition) ease,
+    --web-mhero-100 var(--theme-transition) ease,
+    --web-mcta-to var(--theme-transition) ease,
+    --web-offer-from var(--theme-transition) ease,
+    --web-offer-to var(--theme-transition) ease,
+    --web-cta-from var(--theme-transition) ease,
+    --web-cta-to var(--theme-transition) ease;
+}
+html.web-theme-switching .web-root,
+html.web-theme-switching .web-root * {
+  transition-property: background-color, border-color, color, fill, box-shadow !important;
+}
+
+/* Day and night screenshots stacked: the night one fades in over the day one. */
+.web-themed-night {
+  opacity: 0;
+  transition: opacity var(--theme-transition) ease !important;
+}
+[data-theme="dark"] .web-themed-night {
+  opacity: 1;
+}
+html.web-theme-switching .web-root .web-themed-night {
+  transition: opacity var(--theme-transition) ease !important;
+}
+
+/*
+ * Intro of the home page cover (Figma "▶ START / Web · den" → "Animace / Web · den"):
+ * after 320 ms everything glides up into place with Smart Animate, 870 ms,
+ * cubic-bezier(0.2, 0.78, 0.22, 1). Offsets and start opacity come per element
+ * through --intro-x, --intro-y and --intro-o.
+ */
+@keyframes web-intro-move {
+  from {
+    transform: translate(var(--intro-x, 0px), var(--intro-y, 0px));
+  }
+}
+@keyframes web-intro-fade {
+  from {
+    opacity: var(--intro-o, 1);
+  }
+}
+.web-intro {
+  animation:
+    web-intro-move 870ms cubic-bezier(0.2, 0.78, 0.22, 1) 320ms backwards,
+    web-intro-fade 870ms cubic-bezier(0.2, 0.78, 0.22, 1) 320ms backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .web-intro {
+    animation: none;
+  }
+}
+
+/* Page change on the website: dissolve, 180 ms ease-out (prototype navigation). */
+@keyframes web-page-in {
+  from {
+    opacity: 0;
+  }
+}
+.web-page-in {
+  animation: web-page-in 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .web-page-in {
+    animation: none;
+  }
+}
+
+/* Results ("Výsledky"): bars of the previous period in the charts */
+:root {
+  --bar-previous: #e5dbd1;
+  --bar-median: #eca27e; /* "Medián 6 Reels" */
+}
+
+[data-theme="dark"] {
+  --bar-previous: #4d3a30;
+  --bar-median: #d49573; /* T05 "Medián 6 Reels" */
+}
+
+/* "Míra uložení / 7 Reels" in the plan's Instagram summary: the other Reels */
+:root {
+  --bar-reel: #e2c3b1;
+}
+
+[data-theme="dark"] {
+  --bar-reel: #5c4336;
 }
