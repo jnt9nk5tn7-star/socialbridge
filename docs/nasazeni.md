@@ -113,6 +113,11 @@ Vygenerovat tajné hodnoty: `openssl rand -base64 32`.
 | `TIKTOK_AUDITED` | `false` | ne |
 | `SOCIAL_CONNECTOR_<SÍŤ>` | `mock` nebo `live` pro jednu síť | ne |
 | `APP_VERSION` | verze hlášená na `/api/health` (jinak z package.json) | ne |
+| `ANTHROPIC_API_KEY` | klíč ke Claude API pro návrhy textů („Upravit text“); bez něj se tlačítko neukáže | ne |
+
+Klíč ke Claude API: v [Claude Console](https://platform.claude.com) → Settings → API Keys vytvoř klíč (nejlépe ve vlastním workspace „Social Bridge“ s měsíčním limitem útraty) a vlož ho do Vercelu jako `ANTHROPIC_API_KEY` pro Production i Preview, typ Sensitive. Po uložení je potřeba nový deploy. Návrhy píše model `claude-opus-5-5`; jedno „Navrhnout verze“ vyjde zhruba na 1–2 Kč podle délky zadání a fotky.
+
+Doporučené časy vydání nepotřebují žádný klíč: počítají se z výsledků vlastních vydaných příspěvků profilu (aspoň 6 s čísly po 72 hodinách) a dají se vypnout v Nastavení → Publikování („Navrhovat čas vydání“).
 
 OAuth redirect URI pro Meta a TikTok: `https://<doména aplikace>/api/connections/<síť>/callback`.
 

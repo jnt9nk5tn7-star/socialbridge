@@ -12,6 +12,7 @@
     "worker": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/worker.mts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
     "clsx": "^2.1.1",

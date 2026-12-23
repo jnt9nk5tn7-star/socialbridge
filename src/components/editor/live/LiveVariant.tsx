@@ -3,7 +3,7 @@
 import clsx from "clsx";
 import { useState, useTransition } from "react";
 import { saveVariantAction } from "@/app/(app)/prispevky/actions";
-import { BookmarkIcon, ChatIcon, ClockIcon, HeartIcon, ImageIcon, SendIcon, SmallTickIcon } from "@/components/icons";
+import { BookmarkIcon, ChatIcon, ClockIcon, HeartIcon, ImageIcon, PencilIcon, SendIcon, SmallTickIcon } from "@/components/icons";
 import { NetworkBadge } from "@/components/ui/NetworkBadge";
 import { fromKey, longDate } from "@/lib/calendar";
 import type { EditorPost } from "@/lib/data/editor";
@@ -25,7 +25,7 @@ export function previewMedia(post: EditorPost): PostMedia {
 }
 
 /** How the post will look in the feed: text above the picture on LinkedIn and Facebook, below it elsewhere. */
-function FeedPreview({ post, network, name, detail, text, format }: { post: EditorPost; network: Network; name: string; detail: string; text: string; format: PostFormat }) {
+export function FeedPreview({ post, network, name, detail, text, format }: { post: EditorPost; network: Network; name: string; detail: string; text: string; format: PostFormat }) {
   const file = post.media[0];
   const tall = format === "reel" || format === "story" || (network === "tiktok" && format === "video");
   const picture = (
@@ -94,11 +94,14 @@ export function LiveVariant({
   variantId,
   author,
   approver,
+  aiTexts,
 }: {
   post: EditorPost;
   variantId: string;
   author: string;
   approver: string;
+  /** Whether "Upravit text" can ask AI for versions of the caption. */
+  aiTexts: boolean;
 }) {
   const variant = post.variants.find((v) => v.id === variantId) ?? post.variants[0];
   const [caption, setCaption] = useState(variant.caption);
@@ -200,13 +203,28 @@ export function LiveVariant({
             </label>
           </div>
 
-          <div className="mt-4 flex items-center justify-between">
+          <div className="mt-4 flex items-center">
             <label htmlFor="caption" className="text-[14px] leading-[19px] font-bold text-ink">
               Text příspěvku
             </label>
-            <span className="text-[12px] leading-[17px] font-semibold text-muted">
+            <span className="ml-auto text-[12px] leading-[17px] font-semibold text-muted">
               {caption.length.toLocaleString("cs-CZ")} / {LIMIT[variant.network].toLocaleString("cs-CZ")}
             </span>
+            {aiTexts && (
+              <button
+                type="button"
+                onClick={() => save("text")}
+                disabled={pending}
+                title="Uloží text a nabídne další verze podle zadání"
+                className={clsx(
+                  "ml-3 flex h-8 items-center gap-1.5 rounded-[9px] bg-hint px-3 text-[13px] leading-[18px] font-semibold text-primary transition-[filter] duration-200 hover:brightness-[0.97] disabled:opacity-60",
+                  FOCUS,
+                )}
+              >
+                <PencilIcon size={16} strokeWidth={1.10833} />
+                Upravit text
+              </button>
+            )}
           </div>
           <textarea
             id="caption"

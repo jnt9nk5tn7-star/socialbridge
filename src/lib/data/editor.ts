@@ -1,5 +1,5 @@
 import "server-only";
-import type { Network } from "@/lib/domain";
+import type { Network, TextOption } from "@/lib/domain";
 import type { PostFormatValue, PostStateValue } from "@/lib/supabase/database.types";
 import { check, db, ok, signedUrls, type Db } from "./client";
 import { activityText, toMember, type PersonRow } from "./people";
@@ -28,6 +28,9 @@ export type EditorVariant = {
   caption: string;
   /** HH:MM local: the variant's own time, or the post's. */
   time: string;
+  /** Captions to choose from in "Upravit text" (18), written by AI; the id of the one in use. */
+  textOptions: TextOption[];
+  selectedTextOption: string | null;
 };
 
 /** Everything the live editor edits, with the ids the writes need. */
@@ -79,7 +82,7 @@ export async function getEditorPost(postId: string, client?: Db): Promise<Editor
       .select(
         `id, workspace_id, title, brief, state, scheduled_at, approver_id, created_by,
          workspaces(time_zone),
-         post_variants(id, social_account_id, network, format, caption, scheduled_at, social_accounts(name, handle)),
+         post_variants(id, social_account_id, network, format, caption, scheduled_at, text_options, selected_text_option, social_accounts(name, handle)),
          post_media(position, variant_id, media_assets(${MEDIA_FIELDS}))`,
       )
       .eq("id", postId)
@@ -89,7 +92,7 @@ export async function getEditorPost(postId: string, client?: Db): Promise<Editor
     id: string; workspace_id: string; title: string; brief: string; state: PostStateValue; scheduled_at: string | null;
     approver_id: string | null; created_by: string | null;
     workspaces: { time_zone: string };
-    post_variants: { id: string; social_account_id: string; network: Network; format: PostFormatValue; caption: string; scheduled_at: string | null; social_accounts: { name: string; handle: string | null } }[];
+    post_variants: { id: string; social_account_id: string; network: Network; format: PostFormatValue; caption: string; scheduled_at: string | null; text_options: unknown; selected_text_option: string | null; social_accounts: { name: string; handle: string | null } }[];
     post_media: { position: number; variant_id: string | null; media_assets: MediaRow }[];
   };
   if (!row) return null;
@@ -118,6 +121,8 @@ export async function getEditorPost(postId: string, client?: Db): Promise<Editor
         format: v.format,
         caption: v.caption,
         time: v.scheduled_at ? zonedParts(v.scheduled_at, timeZone).time : local.time,
+        textOptions: Array.isArray(v.text_options) ? (v.text_options as TextOption[]) : [],
+        selectedTextOption: v.selected_text_option,
       })),
     timeZone,
   };
@@ -193,6 +198,18 @@ export async function saveVariant(
   if (!post) throw new Error("Příspěvek nenalezen.");
   await saveTimes({ post, times: { [input.variantId]: input.time } }, c);
   ok(await c.from("post_variants").update({ caption: input.caption, format: input.format }).eq("id", input.variantId), "save variant");
+}
+
+/** Stores the captions AI wrote for a variant ("Upravit text", 18). */
+export async function saveTextOptions(variantId: string, options: TextOption[], client?: Db) {
+  const c = await db(client);
+  ok(await c.from("post_variants").update({ text_options: options }).eq("id", variantId), "text options");
+}
+
+/** "Použít …" (18): the chosen caption becomes the variant's text. */
+export async function chooseTextOption(variantId: string, option: { id: string | null; text: string }, client?: Db) {
+  const c = await db(client);
+  ok(await c.from("post_variants").update({ caption: option.text, selected_text_option: option.id }).eq("id", variantId), "choose text");
 }
 
 /**
