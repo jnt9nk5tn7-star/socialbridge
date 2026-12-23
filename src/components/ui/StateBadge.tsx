@@ -10,6 +10,7 @@ const STYLE: Record<PostState, { vars: string; width: number; Icon: ComponentTyp
   draft: { vars: "draft", width: 97, Icon: PencilIcon },
   changes_requested: { vars: "changes", width: 96, Icon: ChatIcon },
   awaiting_confirmation: { vars: "confirm", width: 164, Icon: AlertIcon },
+  failed: { vars: "changes", width: 92, Icon: AlertIcon },
 };
 
 /** "Stav / …" chip: 28 px tall, 9 px radius, 12 px bold label with a 14 px icon. */

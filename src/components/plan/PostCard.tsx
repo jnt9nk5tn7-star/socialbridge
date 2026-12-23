@@ -11,6 +11,7 @@ const CARD_BG: Record<PostState, string> = {
   draft: "var(--card-draft)",
   changes_requested: "var(--card-changes)",
   awaiting_confirmation: "var(--card-confirm)",
+  failed: "var(--card-changes)",
 };
 
 export const STATE_DOT: Record<PostState, string> = {
@@ -20,6 +21,7 @@ export const STATE_DOT: Record<PostState, string> = {
   draft: "var(--state-draft-dot)",
   changes_requested: "var(--state-changes-fg)",
   awaiting_confirmation: "var(--state-confirm-fg)",
+  failed: "var(--state-changes-fg)",
 };
 
 /**

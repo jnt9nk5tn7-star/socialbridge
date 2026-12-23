@@ -27,6 +27,65 @@ describe("plan mapping", () => {
     ]);
   });
 
+  it("each card follows its own network's publication", () => {
+    const base = {
+      title: "Ranní káva",
+      scheduled_at: "2026-12-21T14:14:00Z",
+      thumbnail: null,
+      post_variants: [
+        { id: "v-ig", network: "instagram" as const, format: "photo" as const },
+        { id: "v-li", network: "linkedin" as const, format: "photo" as const, scheduled_at: "2026-12-21T14:30:00Z" },
+      ],
+    };
+    // Instagram went out (a minute late), LinkedIn still waits.
+    const partly = toPlannedPosts(
+      [{ ...base, state: "scheduled", published_at: null, publications: [
+        { variant_id: "v-ig", status: "published", published_at: "2026-12-21T14:15:10Z" },
+        { variant_id: "v-li", status: "queued", published_at: null },
+      ] }],
+      "Europe/Prague",
+    );
+    expect(partly.map((p) => [p.network, p.time, p.state])).toEqual([
+      ["instagram", "15:15", "published"],
+      ["linkedin", "15:30", "scheduled"],
+    ]);
+    // Both out: each keeps its own time, not the post's last one.
+    const all = toPlannedPosts(
+      [{ ...base, state: "published", published_at: "2026-12-21T14:30:00Z", publications: [
+        { variant_id: "v-ig", status: "published", published_at: "2026-12-21T14:14:00Z" },
+        { variant_id: "v-li", status: "published", published_at: "2026-12-21T14:30:00Z" },
+      ] }],
+      "Europe/Prague",
+    );
+    expect(all.map((p) => [p.network, p.time, p.state])).toEqual([
+      ["instagram", "15:14", "published"],
+      ["linkedin", "15:30", "published"],
+    ]);
+  });
+
+  it("a refused network shows Nevyšlo; a new attempt after it wins", () => {
+    const row = {
+      title: "Odmítnutý",
+      state: "scheduled" as const,
+      scheduled_at: "2026-12-21T14:24:00Z",
+      published_at: null,
+      thumbnail: null,
+      post_variants: [
+        { id: "v-ig", network: "instagram" as const, format: "photo" as const },
+        { id: "v-li", network: "linkedin" as const, format: "photo" as const },
+      ],
+      publications: [
+        { variant_id: "v-ig", status: "failed" as const, published_at: null },
+        { variant_id: "v-li", status: "failed" as const, published_at: null },
+        { variant_id: "v-li", status: "queued" as const, published_at: null },
+      ],
+    };
+    expect(toPlannedPosts([row], "Europe/Prague").map((p) => [p.network, p.state])).toEqual([
+      ["instagram", "failed"],
+      ["linkedin", "scheduled"],
+    ]);
+  });
+
   it("filters by local date at the edges of the day", () => {
     const rows = [{ title: "Půlnoc", state: "scheduled" as const, scheduled_at: "2026-12-31T23:30:00Z", published_at: null, thumbnail: null, post_variants: [{ id: "a", network: "facebook" as const, format: "photo" as const }] }];
     expect(toPlannedPosts(rows, "Europe/Prague", { from: "2027-01-01", to: "2027-01-31" })).toHaveLength(1);
