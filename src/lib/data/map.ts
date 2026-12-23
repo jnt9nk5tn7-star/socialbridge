@@ -1,5 +1,5 @@
 import type { PostState } from "@/lib/domain";
-import type { CampaignRow, PostFormatValue, PostRow, PostVariantRow } from "@/lib/supabase/database.types";
+import type { CampaignRow, PostFormatValue, PostRow, PostVariantRow, PublicationStatus } from "@/lib/supabase/database.types";
 import { zonedParts } from "./time";
 import type { MonthTheme, PlannedPost, PostDraft, PostFormat, PostVariant, TextOption } from "./types";
 
@@ -8,12 +8,18 @@ export function planFormat(format: PostFormatValue): PostFormat {
   return format === "carousel" || format === "reel" || format === "video" || format === "story" ? format : "photo";
 }
 
+/** What the plan needs of a variant's publication (publications.status / published_at). */
+export type PlanPublication = { variant_id: string; status: PublicationStatus; published_at: string | null };
+
 /**
  * One plan card per variant. Posts without a date are not in the plan. Inside [from, to] by local date.
+ * Each card follows its own network: a variant that is already out shows "Vydáno" and the time it went
+ * out, even while the post's other networks are still waiting.
  */
 export function toPlannedPosts(
   rows: (Pick<PostRow, "title" | "state" | "scheduled_at" | "published_at"> & {
     post_variants: (Pick<PostVariantRow, "id" | "network" | "format"> & { scheduled_at?: string | null })[];
+    publications?: PlanPublication[];
     thumbnail: string | null;
   })[],
   timeZone: string,
@@ -22,7 +28,8 @@ export function toPlannedPosts(
   const out: PlannedPost[] = [];
   for (const row of rows) {
     for (const v of row.post_variants) {
-      const when = row.published_at ?? v.scheduled_at ?? row.scheduled_at;
+      const pub = row.publications?.find((p) => p.variant_id === v.id && p.status !== "canceled");
+      const when = pub?.published_at ?? (pub ? null : row.published_at) ?? v.scheduled_at ?? row.scheduled_at;
       if (!when) continue;
       const { date, time } = zonedParts(when, timeZone);
       if (range && (date < range.from || date > range.to)) continue;
@@ -32,13 +39,21 @@ export function toPlannedPosts(
         network: v.network,
         date,
         time,
-        state: row.state as PostState,
+        state: variantState(row.state as PostState, pub?.status),
         format: planFormat(v.format),
         image: row.thumbnail ?? "",
       });
     }
   }
   return out.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.network.localeCompare(b.network));
+}
+
+function variantState(post: PostState, publication: PublicationStatus | undefined): PostState {
+  if (publication === "published") return "published";
+  if (publication === "awaiting_confirmation") return "awaiting_confirmation";
+  // The post counts as published only once every network is out; a network still on its way stays planned.
+  if (publication && post === "published") return "scheduled";
+  return post;
 }
 
 /** One theme per month of the year: the campaign running on the 15th, else the first one that touches the month. */

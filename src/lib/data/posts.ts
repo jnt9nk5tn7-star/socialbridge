@@ -2,7 +2,7 @@ import "server-only";
 import type { Network, PostState } from "@/lib/domain";
 import type { ApprovalDecision, PostFormatValue, PostRow } from "@/lib/supabase/database.types";
 import { check, db, ok, signedUrls, type Db } from "./client";
-import { toMonthThemes, toPlannedPosts, toPostDraft } from "./map";
+import { toMonthThemes, toPlannedPosts, toPostDraft, type PlanPublication } from "./map";
 import { utcRangeForLocalDays, zonedInstant, zonedParts } from "./time";
 import type { MonthTheme, PlannedPost, PostDetail, PostDraft, TextOption } from "./types";
 
@@ -25,12 +25,13 @@ export async function listPlannedPosts(
 
   let q = c
     .from("posts")
-    .select("id, title, state, scheduled_at, published_at, post_variants!inner(id, network, format, scheduled_at), post_media(position, variant_id, media_assets(storage_path, kind))")
+    .select("id, title, state, scheduled_at, published_at, post_variants!inner(id, network, format, scheduled_at), publications(variant_id, status, published_at), post_media(position, variant_id, media_assets(storage_path, kind))")
     .eq("workspace_id", params.workspaceId)
     .or(`and(scheduled_at.gte.${gte},scheduled_at.lt.${lt}),and(published_at.gte.${gte},published_at.lt.${lt})`);
   if (params.network) q = q.eq("post_variants.network", params.network);
   const rows = check(await q, "posts") as unknown as (Pick<PostRow, "id" | "title" | "state" | "scheduled_at" | "published_at"> & {
     post_variants: { id: string; network: Network; format: PostFormatValue; scheduled_at: string | null }[];
+    publications: PlanPublication[];
     post_media: { position: number; variant_id: string | null; media_assets: { storage_path: string; kind: string } | null }[];
   })[];
 
