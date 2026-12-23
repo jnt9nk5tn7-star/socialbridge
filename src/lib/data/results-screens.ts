@@ -1,6 +1,7 @@
 import "server-only";
 import type { Network, PostFormat, PostState } from "@/lib/domain";
 import { NETWORKS } from "@/lib/domain";
+import type { PublicationStatus } from "@/lib/supabase/database.types";
 import type { PlanResultsSummary, PostMedia, PostRecord, PostRecordPanel, ResultPeriod } from "@/lib/domain-results";
 import {
   buildPlanSummary,
@@ -13,7 +14,7 @@ import {
 } from "@/lib/results/build";
 import { addDaysKey, dayLabel, formatCount, formatPercent } from "@/lib/results/format";
 import { db, ok, signedUrls, type Db } from "./client";
-import { planFormat } from "./map";
+import { planFormat, variantState as variantStateOf } from "./map";
 import { zonedParts } from "./time";
 
 /**
@@ -153,7 +154,7 @@ type VariantJoin = {
     campaigns: { name: string } | null;
     post_approvals: { decided_at: string | null; decided_by: string | null; decision: string | null }[];
   } | null;
-  publications: { id: string; status: string; published_at: string | null; created_at: string }[];
+  publications: { id: string; status: PublicationStatus; published_at: string | null; created_at: string }[];
 };
 
 /** "VÝCHOD / NAD LEDOVCEM": a typographic tile for posts without a picture. */
@@ -215,7 +216,7 @@ export async function getPostRecord(
   const now = params.now ?? new Date();
 
   let panel: PostRecordPanel;
-  const variantState: PostState = publication?.status === "published" ? "published" : post.state;
+  const variantState: PostState = variantStateOf(post.state, publication?.status);
   if (publication?.status === "published" && publication.published_at) {
     const metrics = ok(await c.from("post_metrics").select(METRIC_COLUMNS).eq("publication_id", publication.id), "metrics") as unknown as MetricRow[] | null;
     const window = firstWindow(publication.published_at, metrics ?? []);

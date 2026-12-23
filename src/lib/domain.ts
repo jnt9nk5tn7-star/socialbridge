@@ -16,6 +16,8 @@ export const POST_STATES = [
   "draft",
   "changes_requested",
   "awaiting_confirmation",
+  /** Only per network in the plan: the network refused the variant or every attempt failed. */
+  "failed",
 ] as const;
 export type PostState = (typeof POST_STATES)[number];
 
@@ -26,6 +28,7 @@ export const POST_STATE_LABEL: Record<PostState, string> = {
   draft: "Koncept",
   changes_requested: "K úpravě",
   awaiting_confirmation: "Čeká na potvrzení",
+  failed: "Nevyšlo",
 };
 
 /** Shorter labels where the calendar has little room ("Ke schv." in the month grid). */

@@ -28,7 +28,9 @@ export function toPlannedPosts(
   const out: PlannedPost[] = [];
   for (const row of rows) {
     for (const v of row.post_variants) {
-      const pub = row.publications?.find((p) => p.variant_id === v.id && p.status !== "canceled");
+      // A variant scheduled again after a failure has a new publication beside the failed one: the live one wins.
+      const pubs = row.publications?.filter((p) => p.variant_id === v.id && p.status !== "canceled") ?? [];
+      const pub = pubs.find((p) => p.status !== "failed") ?? pubs[0];
       const when = pub?.published_at ?? (pub ? null : row.published_at) ?? v.scheduled_at ?? row.scheduled_at;
       if (!when) continue;
       const { date, time } = zonedParts(when, timeZone);
@@ -48,9 +50,11 @@ export function toPlannedPosts(
   return out.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.network.localeCompare(b.network));
 }
 
-function variantState(post: PostState, publication: PublicationStatus | undefined): PostState {
+/** The state one network's card shows: its own publication first, else the post's. */
+export function variantState(post: PostState, publication: PublicationStatus | null | undefined): PostState {
   if (publication === "published") return "published";
   if (publication === "awaiting_confirmation") return "awaiting_confirmation";
+  if (publication === "failed") return "failed";
   // The post counts as published only once every network is out; a network still on its way stays planned.
   if (publication && post === "published") return "scheduled";
   return post;
